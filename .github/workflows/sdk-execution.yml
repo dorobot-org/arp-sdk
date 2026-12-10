@@ -1,0 +1,44 @@
+name: SDK execution semantics
+on:
+  pull_request:
+    paths:
+      - 'packages/arp-sdk/**'
+      - 'services/robot-gateway/**'
+      - 'tools/sdk/**'
+      - '.github/workflows/sdk-execution.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fake:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        transport: [ws, zenoh]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - run: python -m venv .venv/sdk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m venv .venv/sdk311
+      - run: rustup toolchain install 1.98.1 --profile minimal
+      - name: Build one abi3 test binding for both interpreters
+        run: |
+          .venv/sdk311/bin/pip install 'maturin==1.15.0'
+          RUSTUP_TOOLCHAIN=1.98.1 .venv/sdk311/bin/maturin build --manifest-path packages/arp-sdk/rust/crates/robot-sdk-py/Cargo.toml --locked --features test-hooks --interpreter .venv/sdk311/bin/python --out dist/test-wheels
+          .venv/sdk/bin/pip install dist/test-wheels/*.whl pytest pyyaml
+          .venv/sdk311/bin/pip install dist/test-wheels/*.whl pytest pyyaml jsonschema 'websockets==17.4' 'eclipse-zenoh==1.8.0'
+          .venv/sdk311/bin/pip install --no-deps -e services/robot-gateway
+      - name: Required process and native-binding gates
+        env:
+          SDK_GATEWAY_PYTHON: ${{ github.workspace }}/.venv/sdk311/bin/python
+        run: .venv/sdk/bin/python tools/sdk/test_execution_stack.py --backend fake --transport ${{ matrix.transport }} --output out/sdk-${{ matrix.transport }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: execution-${{ matrix.transport }}
+          path: out/sdk-*

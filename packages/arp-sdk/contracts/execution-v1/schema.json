@@ -1,0 +1,3979 @@
+{
+  "backend_receipt": {
+    "$defs": {
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "accepted",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/BackendGoalId"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "rejected",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/SdkError"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "unknown",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/BackendGoalId"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "BackendReceipt"
+  },
+  "backend_snapshot": {
+    "$defs": {
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "NavigationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "completed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "final_pose": {
+            "$ref": "#/$defs/FinalPose"
+          },
+          "goal": {
+            "$ref": "#/$defs/NavigationGoal"
+          },
+          "tolerance": {
+            "$ref": "#/$defs/ArrivalTolerance"
+          }
+        },
+        "required": [
+          "goal",
+          "final_pose",
+          "tolerance",
+          "completed_at",
+          "basis"
+        ],
+        "type": "object"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "TaskPhase": {
+        "enum": [
+          "accepted",
+          "running",
+          "cancelling",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "timed_out"
+        ],
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "phase": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TaskPhase"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/NavigationResult"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      }
+    },
+    "required": [
+      "backend_goal_id",
+      "backend_instance",
+      "control_epoch"
+    ],
+    "title": "BackendSnapshot",
+    "type": "object"
+  },
+  "definition": {
+    "$defs": {
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "OperationDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "input_schema": true,
+          "name": {
+            "type": "string"
+          },
+          "observation_policy": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "required_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "result_schema": true
+        },
+        "required": [
+          "name",
+          "description",
+          "input_schema",
+          "result_schema",
+          "observation_policy",
+          "required_permissions"
+        ],
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_versions": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "definition_version": {
+        "type": "string"
+      },
+      "frames": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "operations": {
+        "items": {
+          "$ref": "#/$defs/OperationDefinition"
+        },
+        "type": "array"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "static_limits": {
+        "$ref": "#/$defs/Limits"
+      },
+      "units": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      }
+    },
+    "required": [
+      "robot_id",
+      "definition_version",
+      "backend_versions",
+      "operations",
+      "frames",
+      "units",
+      "static_limits"
+    ],
+    "title": "DeviceDefinition",
+    "type": "object"
+  },
+  "dispatch": {
+    "$defs": {
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "MoveTo": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/$defs/Limits"
+          },
+          "mode": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObservationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "mode",
+          "limits",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "TaskHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "task_id",
+          "service_epoch"
+        ],
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "hard_deadline_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "motion": {
+        "$ref": "#/$defs/MoveTo"
+      },
+      "request_id": {
+        "$ref": "#/$defs/RequestId"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "task": {
+        "$ref": "#/$defs/TaskHandle"
+      }
+    },
+    "required": [
+      "task",
+      "request_id",
+      "backend_goal_id",
+      "backend_instance",
+      "resource",
+      "control_epoch",
+      "boot_id",
+      "motion",
+      "hard_deadline_ns"
+    ],
+    "title": "DispatchRecord",
+    "type": "object"
+  },
+  "dispatch_intent": {
+    "$defs": {
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "MoveTo": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/$defs/Limits"
+          },
+          "mode": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObservationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "mode",
+          "limits",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Validated input to durable acceptance; the store allocates task/goal IDs.",
+    "properties": {
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "hard_deadline_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "motion": {
+        "$ref": "#/$defs/MoveTo"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      }
+    },
+    "required": [
+      "backend_instance",
+      "resource",
+      "control_epoch",
+      "boot_id",
+      "motion",
+      "hard_deadline_ns"
+    ],
+    "title": "DispatchIntent",
+    "type": "object"
+  },
+  "event": {
+    "$defs": {
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "Availability": {
+        "additionalProperties": false,
+        "properties": {
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "occupied": {
+            "type": "boolean"
+          },
+          "online": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "online",
+          "occupied",
+          "observed_at"
+        ],
+        "type": "object"
+      },
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Cursor": {
+        "additionalProperties": false,
+        "properties": {
+          "event_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          }
+        },
+        "required": [
+          "service_epoch",
+          "event_seq"
+        ],
+        "type": "object"
+      },
+      "Evidence": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/NotExecutedEvidence"
+              },
+              "kind": {
+                "const": "not_executed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/StopEvidence"
+              },
+              "kind": {
+                "const": "stopped",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "NavigationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "completed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "final_pose": {
+            "$ref": "#/$defs/FinalPose"
+          },
+          "goal": {
+            "$ref": "#/$defs/NavigationGoal"
+          },
+          "tolerance": {
+            "$ref": "#/$defs/ArrivalTolerance"
+          }
+        },
+        "required": [
+          "goal",
+          "final_pose",
+          "tolerance",
+          "completed_at",
+          "basis"
+        ],
+        "type": "object"
+      },
+      "NotExecutedEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "dispatch_fenced": {
+            "type": "boolean"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "task_id",
+          "control_epoch",
+          "dispatch_fenced"
+        ],
+        "type": "object"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotState": {
+        "additionalProperties": false,
+        "properties": {
+          "availability": {
+            "$ref": "#/$defs/Availability"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "robot_id",
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_timestamp",
+          "source_id",
+          "valid",
+          "availability"
+        ],
+        "type": "object"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "confirmed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "source_id",
+          "sampled_at",
+          "confirmed_at",
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "StopStatus": {
+        "enum": [
+          "not_executed",
+          "unknown",
+          "stopping",
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "task_id",
+          "service_epoch"
+        ],
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskPhase": {
+        "enum": [
+          "accepted",
+          "running",
+          "cancelling",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "timed_out"
+        ],
+        "type": "string"
+      },
+      "TaskSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "backend_goal_id": {
+            "$ref": "#/$defs/BackendGoalId"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "cursor": {
+            "$ref": "#/$defs/Cursor"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SdkError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Evidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handle": {
+            "$ref": "#/$defs/TaskHandle"
+          },
+          "phase": {
+            "$ref": "#/$defs/TaskPhase"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/NavigationResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "stop_status": {
+            "$ref": "#/$defs/StopStatus"
+          }
+        },
+        "required": [
+          "handle",
+          "phase",
+          "stop_status",
+          "control_epoch",
+          "backend_goal_id",
+          "cursor"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "task",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/TaskSnapshot"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "state",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/RobotState"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "gap",
+            "type": "string"
+          },
+          "value": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Cursor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "WireEvent"
+  },
+  "fence": {
+    "$defs": {
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "revoked": {
+        "type": "boolean"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resource",
+      "control_epoch",
+      "backend_instance",
+      "revoked"
+    ],
+    "title": "FenceReceipt",
+    "type": "object"
+  },
+  "lease": {
+    "$defs": {
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "hard_deadline_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "limits": {
+        "$ref": "#/$defs/Limits"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "sequence": {
+        "$ref": "#/$defs/U64"
+      },
+      "task_id": {
+        "$ref": "#/$defs/TaskId"
+      },
+      "valid_until_ns": {
+        "$ref": "#/$defs/U64"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resource",
+      "task_id",
+      "backend_goal_id",
+      "backend_instance",
+      "control_epoch",
+      "sequence",
+      "boot_id",
+      "hard_deadline_ns",
+      "valid_until_ns",
+      "limits"
+    ],
+    "title": "LeaseRenewal",
+    "type": "object"
+  },
+  "navigation_result": {
+    "$defs": {
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "basis": {
+        "type": "string"
+      },
+      "completed_at": {
+        "$ref": "#/$defs/SourceTime"
+      },
+      "final_pose": {
+        "$ref": "#/$defs/FinalPose"
+      },
+      "goal": {
+        "$ref": "#/$defs/NavigationGoal"
+      },
+      "tolerance": {
+        "$ref": "#/$defs/ArrivalTolerance"
+      }
+    },
+    "required": [
+      "goal",
+      "final_pose",
+      "tolerance",
+      "completed_at",
+      "basis"
+    ],
+    "title": "NavigationResult",
+    "type": "object"
+  },
+  "rearm_receipt": {
+    "$defs": {
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resource",
+      "control_epoch"
+    ],
+    "title": "RearmReceipt",
+    "type": "object"
+  },
+  "reply": {
+    "$defs": {
+      "CallId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Response": {
+        "description": "The client decodes an OK value to the expected operation-specific model.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "const": "ok",
+                "type": "string"
+              },
+              "value": true
+            },
+            "required": [
+              "status",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/SdkError"
+              },
+              "status": {
+                "const": "error",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "error"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "SchemaVersion": {
+        "enum": [
+          "robot-exec/1"
+        ],
+        "type": "string"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "call_id": {
+        "$ref": "#/$defs/CallId"
+      },
+      "outcome": {
+        "$ref": "#/$defs/Response"
+      },
+      "schema": {
+        "$ref": "#/$defs/SchemaVersion"
+      }
+    },
+    "required": [
+      "schema",
+      "call_id",
+      "outcome"
+    ],
+    "title": "Reply",
+    "type": "object"
+  },
+  "request": {
+    "$defs": {
+      "CallId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "CancelRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Cursor": {
+        "additionalProperties": false,
+        "properties": {
+          "event_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          }
+        },
+        "required": [
+          "service_epoch",
+          "event_seq"
+        ],
+        "type": "object"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "MoveTo": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/$defs/Limits"
+          },
+          "mode": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObservationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "mode",
+          "limits",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "Operation": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "discover",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "describe",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "read_state",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "subscribe_state",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Cursor"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "open_session",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  }
+                },
+                "required": [
+                  "resource"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "claim",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  },
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id",
+                  "resource"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "heartbeat",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "sequence": {
+                    "$ref": "#/$defs/U64"
+                  },
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id",
+                  "sequence"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "release_session",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "get_session",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "submit_move_to",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "control_epoch": {
+                    "$ref": "#/$defs/U64"
+                  },
+                  "definition_version": {
+                    "type": "string"
+                  },
+                  "motion": {
+                    "$ref": "#/$defs/MoveTo"
+                  },
+                  "request_id": {
+                    "$ref": "#/$defs/RequestId"
+                  },
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  },
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id",
+                  "control_epoch",
+                  "request_id",
+                  "definition_version",
+                  "resource",
+                  "motion"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "lookup_submission",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "request_id": {
+                    "$ref": "#/$defs/RequestId"
+                  }
+                },
+                "required": [
+                  "request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "get_task",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "task_id": {
+                    "$ref": "#/$defs/TaskId"
+                  }
+                },
+                "required": [
+                  "task_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "watch_task",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Cursor"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "task_id": {
+                    "$ref": "#/$defs/TaskId"
+                  }
+                },
+                "required": [
+                  "task_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "request_cancel",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "cancel_request_id": {
+                    "$ref": "#/$defs/CancelRequestId"
+                  },
+                  "service_epoch": {
+                    "$ref": "#/$defs/ServiceEpoch"
+                  },
+                  "task_id": {
+                    "$ref": "#/$defs/TaskId"
+                  }
+                },
+                "required": [
+                  "task_id",
+                  "service_epoch",
+                  "cancel_request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "stop",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  },
+                  "stop_request_id": {
+                    "$ref": "#/$defs/StopRequestId"
+                  }
+                },
+                "required": [
+                  "resource",
+                  "stop_request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "get_stop",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "stop_request_id": {
+                    "$ref": "#/$defs/StopRequestId"
+                  }
+                },
+                "required": [
+                  "stop_request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "rearm",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_epoch": {
+                    "$ref": "#/$defs/U64"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  }
+                },
+                "required": [
+                  "resource",
+                  "expected_epoch",
+                  "reason"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SchemaVersion": {
+        "enum": [
+          "robot-exec/1"
+        ],
+        "type": "string"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SessionId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "call_id": {
+        "$ref": "#/$defs/CallId"
+      },
+      "operation": {
+        "$ref": "#/$defs/Operation"
+      },
+      "robot_id": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RobotId"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "schema": {
+        "$ref": "#/$defs/SchemaVersion"
+      }
+    },
+    "required": [
+      "schema",
+      "call_id",
+      "operation"
+    ],
+    "title": "Request",
+    "type": "object"
+  },
+  "revoke": {
+    "$defs": {
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "reason": {
+        "type": "string"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resource",
+      "control_epoch",
+      "backend_instance",
+      "reason"
+    ],
+    "title": "Revoke",
+    "type": "object"
+  },
+  "session": {
+    "$defs": {
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Session": {
+        "additionalProperties": false,
+        "properties": {
+          "boot_id": {
+            "$ref": "#/$defs/BootId"
+          },
+          "claimed": {
+            "type": "boolean"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "expires_at_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "heartbeat_interval_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "session_id": {
+            "$ref": "#/$defs/SessionId"
+          }
+        },
+        "required": [
+          "session_id",
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "namespace_id",
+          "heartbeat_interval_ns",
+          "expires_at_ns",
+          "boot_id",
+          "claimed"
+        ],
+        "type": "object"
+      },
+      "SessionId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "StopHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "stop_request_id": {
+            "$ref": "#/$defs/StopRequestId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resource",
+          "stop_request_id",
+          "control_epoch"
+        ],
+        "type": "object"
+      },
+      "StopRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "released": {
+        "type": "boolean"
+      },
+      "session": {
+        "$ref": "#/$defs/Session"
+      },
+      "stop_handle": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/StopHandle"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "session",
+      "released"
+    ],
+    "title": "SessionSnapshot",
+    "type": "object"
+  },
+  "state": {
+    "$defs": {
+      "Availability": {
+        "additionalProperties": false,
+        "properties": {
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "occupied": {
+            "type": "boolean"
+          },
+          "online": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "online",
+          "occupied",
+          "observed_at"
+        ],
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "availability": {
+        "$ref": "#/$defs/Availability"
+      },
+      "frame": {
+        "type": "string"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "source_id": {
+        "type": "string"
+      },
+      "source_timestamp": {
+        "$ref": "#/$defs/SourceTime"
+      },
+      "valid": {
+        "type": "boolean"
+      },
+      "x": {
+        "format": "double",
+        "type": "number"
+      },
+      "y": {
+        "format": "double",
+        "type": "number"
+      },
+      "yaw": {
+        "format": "double",
+        "type": "number"
+      }
+    },
+    "required": [
+      "robot_id",
+      "frame",
+      "x",
+      "y",
+      "yaw",
+      "source_timestamp",
+      "source_id",
+      "valid",
+      "availability"
+    ],
+    "title": "RobotState",
+    "type": "object"
+  },
+  "stop": {
+    "$defs": {
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "confirmed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "source_id",
+          "sampled_at",
+          "confirmed_at",
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "StopHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "stop_request_id": {
+            "$ref": "#/$defs/StopRequestId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resource",
+          "stop_request_id",
+          "control_epoch"
+        ],
+        "type": "object"
+      },
+      "StopRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "StopStatus": {
+        "enum": [
+          "not_executed",
+          "unknown",
+          "stopping",
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "evidence": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/StopEvidence"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "handle": {
+        "$ref": "#/$defs/StopHandle"
+      },
+      "stop_status": {
+        "$ref": "#/$defs/StopStatus"
+      }
+    },
+    "required": [
+      "handle",
+      "stop_status"
+    ],
+    "title": "StopSnapshot",
+    "type": "object"
+  },
+  "submission_semantics": {
+    "$defs": {
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "MoveTo": {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/$defs/Limits"
+          },
+          "mode": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObservationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "mode",
+          "limits",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "definition_version": {
+        "type": "string"
+      },
+      "motion": {
+        "$ref": "#/$defs/MoveTo"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      }
+    },
+    "required": [
+      "resource",
+      "definition_version",
+      "motion"
+    ],
+    "title": "SubmissionSemantics",
+    "type": "object"
+  },
+  "task": {
+    "$defs": {
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Cursor": {
+        "additionalProperties": false,
+        "properties": {
+          "event_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          }
+        },
+        "required": [
+          "service_epoch",
+          "event_seq"
+        ],
+        "type": "object"
+      },
+      "Evidence": {
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/NotExecutedEvidence"
+              },
+              "kind": {
+                "const": "not_executed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/StopEvidence"
+              },
+              "kind": {
+                "const": "stopped",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "NavigationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "completed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "final_pose": {
+            "$ref": "#/$defs/FinalPose"
+          },
+          "goal": {
+            "$ref": "#/$defs/NavigationGoal"
+          },
+          "tolerance": {
+            "$ref": "#/$defs/ArrivalTolerance"
+          }
+        },
+        "required": [
+          "goal",
+          "final_pose",
+          "tolerance",
+          "completed_at",
+          "basis"
+        ],
+        "type": "object"
+      },
+      "NotExecutedEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "dispatch_fenced": {
+            "type": "boolean"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "task_id",
+          "control_epoch",
+          "dispatch_fenced"
+        ],
+        "type": "object"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "confirmed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "source_id",
+          "sampled_at",
+          "confirmed_at",
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "StopStatus": {
+        "enum": [
+          "not_executed",
+          "unknown",
+          "stopping",
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "task_id",
+          "service_epoch"
+        ],
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskPhase": {
+        "enum": [
+          "accepted",
+          "running",
+          "cancelling",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "timed_out"
+        ],
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "cursor": {
+        "$ref": "#/$defs/Cursor"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SdkError"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "evidence": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Evidence"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "handle": {
+        "$ref": "#/$defs/TaskHandle"
+      },
+      "phase": {
+        "$ref": "#/$defs/TaskPhase"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/NavigationResult"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "stop_status": {
+        "$ref": "#/$defs/StopStatus"
+      }
+    },
+    "required": [
+      "handle",
+      "phase",
+      "stop_status",
+      "control_epoch",
+      "backend_goal_id",
+      "cursor"
+    ],
+    "title": "TaskSnapshot",
+    "type": "object"
+  },
+  "task_fence": {
+    "$defs": {
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "retired": {
+        "type": "boolean"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resource",
+      "backend_goal_id",
+      "backend_instance",
+      "control_epoch",
+      "retired"
+    ],
+    "title": "TaskFenceReceipt",
+    "type": "object"
+  }
+}

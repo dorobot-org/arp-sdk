@@ -1,0 +1,7398 @@
+{
+  "arm_state": {
+    "$defs": {
+      "ArmState": {
+        "additionalProperties": false,
+        "description": "The arm part of the robot state, with its own source timestamp and validity.",
+        "properties": {
+          "gripper": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "joints": {
+            "$ref": "#/$defs/JointState"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "tool_pose": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolPose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joints",
+          "source_timestamp",
+          "source_id",
+          "valid"
+        ],
+        "type": "object"
+      },
+      "GripperReading": {
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "state": {
+            "$ref": "#/$defs/GripperState"
+          }
+        },
+        "required": [
+          "position",
+          "state"
+        ],
+        "type": "object"
+      },
+      "GripperState": {
+        "enum": [
+          "idle",
+          "moving",
+          "reached",
+          "blocked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "JointState": {
+        "additionalProperties": false,
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "positions": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "names",
+          "positions"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ResourceControl": {
+        "additionalProperties": false,
+        "description": "One resource's control state as the gateway holds it: its control epoch, and whether it is latched (stopped\nuntil a stop-proof rearm, which moves the epoch on). A stop latches the resource's whole stop domain.",
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "latched": {
+            "type": "boolean"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "control_epoch",
+          "latched"
+        ],
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "ToolPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "orientation": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "position": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "position",
+          "orientation",
+          "frame"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "The state of a robot without a base (an arm-only robot, such as a table-top arm): its arm part, `null` while\nthe arm reports no stamped sample, and the control state of each of its resources (arm, gripper). There is no\nbase pose to report, so none is invented; a robot with a base answers `RobotStateV2`.",
+    "properties": {
+      "arm": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ArmState"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "resources": {
+        "items": {
+          "$ref": "#/$defs/ResourceControl"
+        },
+        "type": "array"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resources"
+    ],
+    "title": "ArmRobotStateV2",
+    "type": "object"
+  },
+  "component_limits": {
+    "$defs": {
+      "ArmLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "joints": {
+            "items": {
+              "$ref": "#/$defs/JointLimit"
+            },
+            "type": "array"
+          },
+          "max_relative_step_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "motion_timeout_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "named_poses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Workspace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "joints",
+          "max_relative_step_m",
+          "motion_timeout_s",
+          "named_poses"
+        ],
+        "type": "object"
+      },
+      "GripperKind": {
+        "enum": [
+          "gripper"
+        ],
+        "type": "string"
+      },
+      "GripperLimits": {
+        "additionalProperties": false,
+        "description": "Every field is optional in the model; the gateway fills all four for an `arm_api` 1.0 gripper (spec §2.2).",
+        "properties": {
+          "command_timeout_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/UnitRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "GripperRange": {
+        "additionalProperties": false,
+        "description": "The gripper command range; `open` and `closed` are its two ends.",
+        "properties": {
+          "closed": {
+            "format": "double",
+            "type": "number"
+          },
+          "max": {
+            "format": "double",
+            "type": "number"
+          },
+          "min": {
+            "format": "double",
+            "type": "number"
+          },
+          "open": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "open",
+          "closed"
+        ],
+        "type": "object"
+      },
+      "JointLimit": {
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "upper": {
+            "format": "double",
+            "type": "number"
+          },
+          "velocity": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "lower",
+          "upper",
+          "velocity"
+        ],
+        "type": "object"
+      },
+      "MobileBaseLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "reverse_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s",
+          "reverse_speed_m_s"
+        ],
+        "type": "object"
+      },
+      "UnitRange": {
+        "additionalProperties": false,
+        "description": "A normalized range inside [0, 1] with `min < max`.",
+        "properties": {
+          "max": {
+            "format": "double",
+            "type": "number"
+          },
+          "min": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object"
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "max": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "min": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Limits per component kind, keyed by the kind (`{\"arm\": {...}}`). The key must equal the component's `kind`.",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "mobile_base": {
+            "$ref": "#/$defs/MobileBaseLimits"
+          }
+        },
+        "required": [
+          "mobile_base"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "arm": {
+            "$ref": "#/$defs/ArmLimits"
+          }
+        },
+        "required": [
+          "arm"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "gripper": {
+            "$ref": "#/$defs/GripperLimits"
+          }
+        },
+        "required": [
+          "gripper"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "ComponentLimits"
+  },
+  "definition": {
+    "$defs": {
+      "ApiVersion": {
+        "additionalProperties": false,
+        "description": "The component's own interface and its `MAJOR.MINOR` version (`nav_api` 1.5, `arm_api` 1.0).",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object"
+      },
+      "ArmLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "joints": {
+            "items": {
+              "$ref": "#/$defs/JointLimit"
+            },
+            "type": "array"
+          },
+          "max_relative_step_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "motion_timeout_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "named_poses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Workspace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "joints",
+          "max_relative_step_m",
+          "motion_timeout_s",
+          "named_poses"
+        ],
+        "type": "object"
+      },
+      "ComponentDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "api": {
+            "$ref": "#/$defs/ApiVersion"
+          },
+          "config_digest": {
+            "description": "The component's pinned configuration digest (`config_sha256` or `description_sha256`).",
+            "type": "string"
+          },
+          "frames": {
+            "description": "The robot frame names this component's frames map to.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/$defs/ComponentKind"
+          },
+          "limits": {
+            "$ref": "#/$defs/ComponentLimits"
+          },
+          "reports_rc": {
+            "description": "Base only: whether the base reports an RC (remote control) takeover, which then reaches\n`Availability.fault`. `false` also when not yet observed: never count on a report not seen.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "kind",
+          "api",
+          "config_digest",
+          "frames",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "ComponentKind": {
+        "enum": [
+          "mobile_base",
+          "arm",
+          "gripper"
+        ],
+        "type": "string"
+      },
+      "ComponentLimits": {
+        "description": "Limits per component kind, keyed by the kind (`{\"arm\": {...}}`). The key must equal the component's `kind`.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "mobile_base": {
+                "$ref": "#/$defs/MobileBaseLimits"
+              }
+            },
+            "required": [
+              "mobile_base"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "$ref": "#/$defs/ArmLimits"
+              }
+            },
+            "required": [
+              "arm"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "gripper": {
+                "$ref": "#/$defs/GripperLimits"
+              }
+            },
+            "required": [
+              "gripper"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "GripperKind": {
+        "enum": [
+          "gripper"
+        ],
+        "type": "string"
+      },
+      "GripperLimits": {
+        "additionalProperties": false,
+        "description": "Every field is optional in the model; the gateway fills all four for an `arm_api` 1.0 gripper (spec §2.2).",
+        "properties": {
+          "command_timeout_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/UnitRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "GripperRange": {
+        "additionalProperties": false,
+        "description": "The gripper command range; `open` and `closed` are its two ends.",
+        "properties": {
+          "closed": {
+            "format": "double",
+            "type": "number"
+          },
+          "max": {
+            "format": "double",
+            "type": "number"
+          },
+          "min": {
+            "format": "double",
+            "type": "number"
+          },
+          "open": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "open",
+          "closed"
+        ],
+        "type": "object"
+      },
+      "JointLimit": {
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "upper": {
+            "format": "double",
+            "type": "number"
+          },
+          "velocity": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "lower",
+          "upper",
+          "velocity"
+        ],
+        "type": "object"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "MobileBaseLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "reverse_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s",
+          "reverse_speed_m_s"
+        ],
+        "type": "object"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "OperationDefinitionV2": {
+        "additionalProperties": false,
+        "description": "The v1 operation fields plus the resources the operation needs (non-empty, ordered base < arm < gripper).",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "input_schema": true,
+          "name": {
+            "type": "string"
+          },
+          "observation_policy": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "required_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/Resource"
+            },
+            "type": "array"
+          },
+          "result_schema": true
+        },
+        "required": [
+          "name",
+          "description",
+          "input_schema",
+          "result_schema",
+          "observation_policy",
+          "required_permissions",
+          "resources"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "UnitRange": {
+        "additionalProperties": false,
+        "description": "A normalized range inside [0, 1] with `min < max`.",
+        "properties": {
+          "max": {
+            "format": "double",
+            "type": "number"
+          },
+          "min": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object"
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "max": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "min": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "The v1 definition fields plus `components`. `static_limits` equals the base component's limits.",
+    "properties": {
+      "backend_versions": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      },
+      "components": {
+        "items": {
+          "$ref": "#/$defs/ComponentDefinition"
+        },
+        "type": "array"
+      },
+      "definition_version": {
+        "type": "string"
+      },
+      "frames": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "operations": {
+        "items": {
+          "$ref": "#/$defs/OperationDefinitionV2"
+        },
+        "type": "array"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "static_limits": {
+        "$ref": "#/$defs/Limits"
+      },
+      "units": {
+        "additionalProperties": {
+          "type": "string"
+        },
+        "type": "object"
+      }
+    },
+    "required": [
+      "robot_id",
+      "definition_version",
+      "backend_versions",
+      "operations",
+      "frames",
+      "units",
+      "static_limits",
+      "components"
+    ],
+    "title": "DeviceDefinitionV2",
+    "type": "object"
+  },
+  "discovery": {
+    "$defs": {
+      "ApiVersion": {
+        "additionalProperties": false,
+        "description": "The component's own interface and its `MAJOR.MINOR` version (`nav_api` 1.5, `arm_api` 1.0).",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ],
+        "type": "object"
+      },
+      "ArmLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "joints": {
+            "items": {
+              "$ref": "#/$defs/JointLimit"
+            },
+            "type": "array"
+          },
+          "max_relative_step_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "motion_timeout_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "named_poses": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Workspace"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "joints",
+          "max_relative_step_m",
+          "motion_timeout_s",
+          "named_poses"
+        ],
+        "type": "object"
+      },
+      "ComponentDefinition": {
+        "additionalProperties": false,
+        "properties": {
+          "api": {
+            "$ref": "#/$defs/ApiVersion"
+          },
+          "config_digest": {
+            "description": "The component's pinned configuration digest (`config_sha256` or `description_sha256`).",
+            "type": "string"
+          },
+          "frames": {
+            "description": "The robot frame names this component's frames map to.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "kind": {
+            "$ref": "#/$defs/ComponentKind"
+          },
+          "limits": {
+            "$ref": "#/$defs/ComponentLimits"
+          },
+          "reports_rc": {
+            "description": "Base only: whether the base reports an RC (remote control) takeover, which then reaches\n`Availability.fault`. `false` also when not yet observed: never count on a report not seen.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "kind",
+          "api",
+          "config_digest",
+          "frames",
+          "limits"
+        ],
+        "type": "object"
+      },
+      "ComponentKind": {
+        "enum": [
+          "mobile_base",
+          "arm",
+          "gripper"
+        ],
+        "type": "string"
+      },
+      "ComponentLimits": {
+        "description": "Limits per component kind, keyed by the kind (`{\"arm\": {...}}`). The key must equal the component's `kind`.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "mobile_base": {
+                "$ref": "#/$defs/MobileBaseLimits"
+              }
+            },
+            "required": [
+              "mobile_base"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "arm": {
+                "$ref": "#/$defs/ArmLimits"
+              }
+            },
+            "required": [
+              "arm"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "gripper": {
+                "$ref": "#/$defs/GripperLimits"
+              }
+            },
+            "required": [
+              "gripper"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "DeviceDefinitionV2": {
+        "additionalProperties": false,
+        "description": "The v1 definition fields plus `components`. `static_limits` equals the base component's limits.",
+        "properties": {
+          "backend_versions": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "components": {
+            "items": {
+              "$ref": "#/$defs/ComponentDefinition"
+            },
+            "type": "array"
+          },
+          "definition_version": {
+            "type": "string"
+          },
+          "frames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "operations": {
+            "items": {
+              "$ref": "#/$defs/OperationDefinitionV2"
+            },
+            "type": "array"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "static_limits": {
+            "$ref": "#/$defs/Limits"
+          },
+          "units": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "robot_id",
+          "definition_version",
+          "backend_versions",
+          "operations",
+          "frames",
+          "units",
+          "static_limits",
+          "components"
+        ],
+        "type": "object"
+      },
+      "GripperKind": {
+        "enum": [
+          "gripper"
+        ],
+        "type": "string"
+      },
+      "GripperLimits": {
+        "additionalProperties": false,
+        "description": "Every field is optional in the model; the gateway fills all four for an `arm_api` 1.0 gripper (spec §2.2).",
+        "properties": {
+          "command_timeout_s": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "effort": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/UnitRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "position": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperRange"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "GripperRange": {
+        "additionalProperties": false,
+        "description": "The gripper command range; `open` and `closed` are its two ends.",
+        "properties": {
+          "closed": {
+            "format": "double",
+            "type": "number"
+          },
+          "max": {
+            "format": "double",
+            "type": "number"
+          },
+          "min": {
+            "format": "double",
+            "type": "number"
+          },
+          "open": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "open",
+          "closed"
+        ],
+        "type": "object"
+      },
+      "JointLimit": {
+        "additionalProperties": false,
+        "properties": {
+          "lower": {
+            "format": "double",
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          },
+          "upper": {
+            "format": "double",
+            "type": "number"
+          },
+          "velocity": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "lower",
+          "upper",
+          "velocity"
+        ],
+        "type": "object"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "MobileBaseLimits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "reverse_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s",
+          "reverse_speed_m_s"
+        ],
+        "type": "object"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "OperationDefinitionV2": {
+        "additionalProperties": false,
+        "description": "The v1 operation fields plus the resources the operation needs (non-empty, ordered base < arm < gripper).",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "input_schema": true,
+          "name": {
+            "type": "string"
+          },
+          "observation_policy": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "required_permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/Resource"
+            },
+            "type": "array"
+          },
+          "result_schema": true
+        },
+        "required": [
+          "name",
+          "description",
+          "input_schema",
+          "result_schema",
+          "observation_policy",
+          "required_permissions",
+          "resources"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "UnitRange": {
+        "additionalProperties": false,
+        "description": "A normalized range inside [0, 1] with `min < max`.",
+        "properties": {
+          "max": {
+            "format": "double",
+            "type": "number"
+          },
+          "min": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object"
+      },
+      "Workspace": {
+        "additionalProperties": false,
+        "properties": {
+          "max": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "min": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "min",
+          "max"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "One robot in a robot-exec/2 `discover` reply: the schemas it is served with, and its v2 definition when one of\nthem is robot-exec/2 (a robot-exec/1 robot is described on the v1 route).",
+    "properties": {
+      "definition": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/DeviceDefinitionV2"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "schemas": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "robot_id",
+      "schemas"
+    ],
+    "title": "DiscoveryEntry",
+    "type": "object"
+  },
+  "dispatch": {
+    "$defs": {
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "Motion": {
+        "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "move_to",
+                "type": "string"
+              },
+              "limits": {
+                "$ref": "#/$defs/Limits"
+              },
+              "mode": {
+                "$ref": "#/$defs/ObservationMode"
+              },
+              "observation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ObservationRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "x": {
+                "format": "double",
+                "type": "number"
+              },
+              "y": {
+                "format": "double",
+                "type": "number"
+              },
+              "yaw": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "frame",
+              "x",
+              "y",
+              "mode",
+              "limits",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "arm_named",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "arm_joints",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "positions": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "positions",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "arm_pose",
+                "type": "string"
+              },
+              "orientation": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "position": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "position",
+              "frame",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "dx": {
+                "format": "double",
+                "type": "number"
+              },
+              "dy": {
+                "format": "double",
+                "type": "number"
+              },
+              "dz": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "arm_relative",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "dx",
+              "dy",
+              "dz",
+              "frame",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "effort": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "position": {
+                "format": "double",
+                "type": "number"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "position",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "TaskHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "task_id",
+          "service_epoch"
+        ],
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Gateway-internal: the durable record of an accepted arm or gripper task.",
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "hard_deadline_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "motion": {
+        "$ref": "#/$defs/Motion"
+      },
+      "request_id": {
+        "$ref": "#/$defs/RequestId"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "task": {
+        "$ref": "#/$defs/TaskHandle"
+      }
+    },
+    "required": [
+      "task",
+      "request_id",
+      "backend_goal_id",
+      "backend_instance",
+      "resource",
+      "control_epoch",
+      "boot_id",
+      "motion",
+      "hard_deadline_ns"
+    ],
+    "title": "DispatchRecordV2",
+    "type": "object"
+  },
+  "dispatch_intent": {
+    "$defs": {
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "Motion": {
+        "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "move_to",
+                "type": "string"
+              },
+              "limits": {
+                "$ref": "#/$defs/Limits"
+              },
+              "mode": {
+                "$ref": "#/$defs/ObservationMode"
+              },
+              "observation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ObservationRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "x": {
+                "format": "double",
+                "type": "number"
+              },
+              "y": {
+                "format": "double",
+                "type": "number"
+              },
+              "yaw": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "frame",
+              "x",
+              "y",
+              "mode",
+              "limits",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "arm_named",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "arm_joints",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "positions": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "positions",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "arm_pose",
+                "type": "string"
+              },
+              "orientation": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "position": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "position",
+              "frame",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "dx": {
+                "format": "double",
+                "type": "number"
+              },
+              "dy": {
+                "format": "double",
+                "type": "number"
+              },
+              "dz": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "arm_relative",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "dx",
+              "dy",
+              "dz",
+              "frame",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "effort": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "position": {
+                "format": "double",
+                "type": "number"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "position",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Gateway-internal: what an arm or gripper task asks its provider to do (the base keeps robot-exec/1's\n`DispatchIntent`, whose motion is a `MoveTo`).",
+    "properties": {
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "hard_deadline_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "motion": {
+        "$ref": "#/$defs/Motion"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      }
+    },
+    "required": [
+      "backend_instance",
+      "resource",
+      "control_epoch",
+      "boot_id",
+      "motion",
+      "hard_deadline_ns"
+    ],
+    "title": "DispatchIntentV2",
+    "type": "object"
+  },
+  "event": {
+    "$defs": {
+      "AdapterStop": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/AdapterStopState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "AdapterStopState": {
+        "enum": [
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "ArmRobotStateV2": {
+        "additionalProperties": false,
+        "description": "The state of a robot without a base (an arm-only robot, such as a table-top arm): its arm part, `null` while\nthe arm reports no stamped sample, and the control state of each of its resources (arm, gripper). There is no\nbase pose to report, so none is invented; a robot with a base answers `RobotStateV2`.",
+        "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ArmState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resources": {
+            "items": {
+              "$ref": "#/$defs/ResourceControl"
+            },
+            "type": "array"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resources"
+        ],
+        "type": "object"
+      },
+      "ArmState": {
+        "additionalProperties": false,
+        "description": "The arm part of the robot state, with its own source timestamp and validity.",
+        "properties": {
+          "gripper": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "joints": {
+            "$ref": "#/$defs/JointState"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "tool_pose": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolPose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joints",
+          "source_timestamp",
+          "source_id",
+          "valid"
+        ],
+        "type": "object"
+      },
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "Availability": {
+        "additionalProperties": false,
+        "properties": {
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "occupied": {
+            "type": "boolean"
+          },
+          "online": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "online",
+          "occupied",
+          "observed_at"
+        ],
+        "type": "object"
+      },
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Cursor": {
+        "additionalProperties": false,
+        "properties": {
+          "event_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          }
+        },
+        "required": [
+          "service_epoch",
+          "event_seq"
+        ],
+        "type": "object"
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "GripperOutcome": {
+        "enum": [
+          "reached",
+          "blocked"
+        ],
+        "type": "string"
+      },
+      "GripperReading": {
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "state": {
+            "$ref": "#/$defs/GripperState"
+          }
+        },
+        "required": [
+          "position",
+          "state"
+        ],
+        "type": "object"
+      },
+      "GripperState": {
+        "enum": [
+          "idle",
+          "moving",
+          "reached",
+          "blocked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "JointState": {
+        "additionalProperties": false,
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "positions": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "names",
+          "positions"
+        ],
+        "type": "object"
+      },
+      "MeasuredGripper": {
+        "additionalProperties": false,
+        "description": "The gripper's outcome and measured opening (0 closed .. 1 open) from one stamped source sample\n(`arm_controller_contract` 1.2 `arm_status`).",
+        "properties": {
+          "outcome": {
+            "$ref": "#/$defs/GripperOutcome"
+          },
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "position",
+          "source_id",
+          "seq",
+          "sampled_at"
+        ],
+        "type": "object"
+      },
+      "MeasuredJoints": {
+        "additionalProperties": false,
+        "description": "The arm's measured joint positions when the motion ended: one source sample (`arm_controller_contract` 1.2\n`seq` and boot-monotonic stamp), and the goal tolerance every joint is within.",
+        "properties": {
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "tolerance_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source_id",
+          "seq",
+          "sampled_at",
+          "positions",
+          "tolerance_rad"
+        ],
+        "type": "object"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "NotExecutedEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "dispatch_fenced": {
+            "type": "boolean"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "task_id",
+          "control_epoch",
+          "dispatch_fenced"
+        ],
+        "type": "object"
+      },
+      "PlanSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "final_joints": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "description": "The plan's last point by joint name (arm_api `plan.final_joints`, named by the provider).",
+            "type": "object"
+          },
+          "max_joint_change_rad": {
+            "format": "double",
+            "type": "number"
+          },
+          "points": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_s",
+          "points",
+          "max_joint_change_rad",
+          "final_joints"
+        ],
+        "type": "object"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ResourceControl": {
+        "additionalProperties": false,
+        "description": "One resource's control state as the gateway holds it: its control epoch, and whether it is latched (stopped\nuntil a stop-proof rearm, which moves the epoch on). A stop latches the resource's whole stop domain.",
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "latched": {
+            "type": "boolean"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "control_epoch",
+          "latched"
+        ],
+        "type": "object"
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotStateV2": {
+        "additionalProperties": false,
+        "description": "The v1 base state plus an optional arm part.",
+        "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ArmState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null
+          },
+          "availability": {
+            "$ref": "#/$defs/Availability"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "robot_id",
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_timestamp",
+          "source_id",
+          "valid",
+          "availability"
+        ],
+        "type": "object"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopEvidenceV2": {
+        "description": "Stop evidence per resource kind (spec §2.2). `base` is the v1 evidence.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "angular_speed_rad_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "confirmed_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "base",
+                "type": "string"
+              },
+              "linear_speed_m_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "sampled_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "source_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "sampled_at",
+              "confirmed_at",
+              "linear_speed_m_s",
+              "angular_speed_rad_s"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The arm stopped: the adapter confirmed the stop after the fence, and joint samples over the window are\ncontiguous. The stillness threshold, window and maximum gap are the gateway's (not chosen in the model).",
+            "properties": {
+              "adapter_stop": {
+                "$ref": "#/$defs/AdapterStop"
+              },
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "first_seq": {
+                "$ref": "#/$defs/U64"
+              },
+              "joint_position_range_rad": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "kind": {
+                "const": "arm",
+                "type": "string"
+              },
+              "last_seq": {
+                "$ref": "#/$defs/U64"
+              },
+              "max_gap_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "samples": {
+                "$ref": "#/$defs/U64"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "window_end": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "window_start": {
+                "$ref": "#/$defs/SourceTime"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "adapter_stop",
+              "window_start",
+              "window_end",
+              "first_seq",
+              "last_seq",
+              "samples",
+              "max_gap_ns",
+              "joint_position_range_rad"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "fault": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "sampled_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "state": {
+                "$ref": "#/$defs/GripperState"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "sampled_at",
+              "state"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "StopStatus": {
+        "enum": [
+          "not_executed",
+          "unknown",
+          "stopping",
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskEvidenceV2": {
+        "description": "A task's evidence on robot-exec/2: not executed, or stopped with its resource's own stop evidence.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/NotExecutedEvidence"
+              },
+              "kind": {
+                "const": "not_executed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/StopEvidenceV2"
+              },
+              "kind": {
+                "const": "stopped",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "TaskHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "task_id",
+          "service_epoch"
+        ],
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskPhase": {
+        "enum": [
+          "accepted",
+          "running",
+          "cancelling",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "timed_out"
+        ],
+        "type": "string"
+      },
+      "TaskResult": {
+        "description": "A task's result per motion kind. `executed` is false for a `plan_only` arm motion.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "basis": {
+                "type": "string"
+              },
+              "completed_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "final_pose": {
+                "$ref": "#/$defs/FinalPose"
+              },
+              "goal": {
+                "$ref": "#/$defs/NavigationGoal"
+              },
+              "kind": {
+                "const": "navigation",
+                "type": "string"
+              },
+              "tolerance": {
+                "$ref": "#/$defs/ArrivalTolerance"
+              }
+            },
+            "required": [
+              "kind",
+              "goal",
+              "final_pose",
+              "tolerance",
+              "completed_at",
+              "basis"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`measured` is present exactly when the motion executed; a `plan_only` motion has only its plan.",
+            "properties": {
+              "executed": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "arm_motion",
+                "type": "string"
+              },
+              "measured": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeasuredJoints"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plan": {
+                "$ref": "#/$defs/PlanSummary"
+              }
+            },
+            "required": [
+              "kind",
+              "executed",
+              "plan"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`measured` is present exactly when the gripper moved; a `plan_only` command has none.",
+            "properties": {
+              "executed": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "measured": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeasuredGripper"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "executed"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "TaskSnapshotV2": {
+        "additionalProperties": false,
+        "description": "A task on robot-exec/2: the v1 fields plus its `resource`, a `TaskResult` of that resource's kind (only once\nsucceeded), and evidence of that resource for the task's own robot and epoch.",
+        "properties": {
+          "backend_goal_id": {
+            "$ref": "#/$defs/BackendGoalId"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "cursor": {
+            "$ref": "#/$defs/Cursor"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SdkError"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskEvidenceV2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handle": {
+            "$ref": "#/$defs/TaskHandle"
+          },
+          "phase": {
+            "$ref": "#/$defs/TaskPhase"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_status": {
+            "$ref": "#/$defs/StopStatus"
+          }
+        },
+        "required": [
+          "handle",
+          "resource",
+          "phase",
+          "stop_status",
+          "control_epoch",
+          "backend_goal_id",
+          "cursor"
+        ],
+        "type": "object"
+      },
+      "ToolPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "orientation": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "position": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "position",
+          "orientation",
+          "frame"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "An event on robot-exec/2: the task snapshot, the v2 robot state (`arm_state` for a robot without a base), or a\ngap in the cursor sequence.",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "task",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/TaskSnapshotV2"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "state",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/RobotStateV2"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "arm_state",
+            "type": "string"
+          },
+          "value": {
+            "$ref": "#/$defs/ArmRobotStateV2"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "gap",
+            "type": "string"
+          },
+          "value": {
+            "additionalProperties": false,
+            "properties": {
+              "cursor": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Cursor"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "WireEventV2"
+  },
+  "lease": {
+    "$defs": {
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BackendInstance": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "Gateway-internal: one lease renewal of an arm or gripper task (no MoveTo speed limits).",
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "backend_instance": {
+        "$ref": "#/$defs/BackendInstance"
+      },
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "hard_deadline_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "sequence": {
+        "$ref": "#/$defs/U64"
+      },
+      "task_id": {
+        "$ref": "#/$defs/TaskId"
+      },
+      "valid_until_ns": {
+        "$ref": "#/$defs/U64"
+      }
+    },
+    "required": [
+      "robot_id",
+      "resource",
+      "task_id",
+      "backend_goal_id",
+      "backend_instance",
+      "control_epoch",
+      "sequence",
+      "boot_id",
+      "hard_deadline_ns",
+      "valid_until_ns"
+    ],
+    "title": "LeaseRenewalV2",
+    "type": "object"
+  },
+  "motion": {
+    "$defs": {
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "move_to",
+            "type": "string"
+          },
+          "limits": {
+            "$ref": "#/$defs/Limits"
+          },
+          "mode": {
+            "$ref": "#/$defs/ObservationMode"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ObservationRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "frame",
+          "x",
+          "y",
+          "mode",
+          "limits",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "kind": {
+            "const": "arm_named",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plan_only": {
+            "type": "boolean"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "plan_only",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "kind": {
+            "const": "arm_joints",
+            "type": "string"
+          },
+          "plan_only": {
+            "type": "boolean"
+          },
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "positions",
+          "plan_only",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "arm_pose",
+            "type": "string"
+          },
+          "orientation": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "plan_only": {
+            "type": "boolean"
+          },
+          "position": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "position",
+          "frame",
+          "plan_only",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "dx": {
+            "format": "double",
+            "type": "number"
+          },
+          "dy": {
+            "format": "double",
+            "type": "number"
+          },
+          "dz": {
+            "format": "double",
+            "type": "number"
+          },
+          "frame": {
+            "type": "string"
+          },
+          "kind": {
+            "const": "arm_relative",
+            "type": "string"
+          },
+          "plan_only": {
+            "type": "boolean"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "dx",
+          "dy",
+          "dz",
+          "frame",
+          "plan_only",
+          "budget_ns"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "effort": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "kind": {
+            "const": "gripper",
+            "type": "string"
+          },
+          "plan_only": {
+            "type": "boolean"
+          },
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "position",
+          "plan_only",
+          "budget_ns"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "Motion"
+  },
+  "reply": {
+    "$defs": {
+      "CallId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Response": {
+        "description": "The client decodes an OK value to the expected operation-specific model.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "const": "ok",
+                "type": "string"
+              },
+              "value": true
+            },
+            "required": [
+              "status",
+              "value"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "error": {
+                "$ref": "#/$defs/SdkError"
+              },
+              "status": {
+                "const": "error",
+                "type": "string"
+              }
+            },
+            "required": [
+              "status",
+              "error"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "SchemaVersionV2": {
+        "description": "robot-exec/2 has its own version marker; `SchemaVersion` keeps its single v1 variant.",
+        "enum": [
+          "robot-exec/2"
+        ],
+        "type": "string"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "properties": {
+      "call_id": {
+        "$ref": "#/$defs/CallId"
+      },
+      "outcome": {
+        "$ref": "#/$defs/Response"
+      },
+      "schema": {
+        "$ref": "#/$defs/SchemaVersionV2"
+      }
+    },
+    "required": [
+      "schema",
+      "call_id",
+      "outcome"
+    ],
+    "title": "ReplyV2",
+    "type": "object"
+  },
+  "request": {
+    "$defs": {
+      "CallId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "CancelRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Cursor": {
+        "additionalProperties": false,
+        "properties": {
+          "event_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          }
+        },
+        "required": [
+          "service_epoch",
+          "event_seq"
+        ],
+        "type": "object"
+      },
+      "Limits": {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      "Motion": {
+        "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "move_to",
+                "type": "string"
+              },
+              "limits": {
+                "$ref": "#/$defs/Limits"
+              },
+              "mode": {
+                "$ref": "#/$defs/ObservationMode"
+              },
+              "observation": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ObservationRef"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "x": {
+                "format": "double",
+                "type": "number"
+              },
+              "y": {
+                "format": "double",
+                "type": "number"
+              },
+              "yaw": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "frame",
+              "x",
+              "y",
+              "mode",
+              "limits",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "arm_named",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "name",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "arm_joints",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "positions": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "positions",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "arm_pose",
+                "type": "string"
+              },
+              "orientation": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 4,
+                "minItems": 4,
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "position": {
+                "items": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 3,
+                "type": "array"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "position",
+              "frame",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "dx": {
+                "format": "double",
+                "type": "number"
+              },
+              "dy": {
+                "format": "double",
+                "type": "number"
+              },
+              "dz": {
+                "format": "double",
+                "type": "number"
+              },
+              "frame": {
+                "type": "string"
+              },
+              "kind": {
+                "const": "arm_relative",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "dx",
+              "dy",
+              "dz",
+              "frame",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "effort": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "position": {
+                "format": "double",
+                "type": "number"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "position",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ObservationMode": {
+        "enum": [
+          "static_target",
+          "observation_bound"
+        ],
+        "type": "string"
+      },
+      "ObservationRef": {
+        "additionalProperties": false,
+        "properties": {
+          "max_age_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "source_id",
+          "sample_id",
+          "source_timestamp",
+          "max_age_ns"
+        ],
+        "type": "object"
+      },
+      "OperationV2": {
+        "description": "The v1 operations without `submit_move_to`; `claim` and `stop` take sets and scopes; `submit_motion` is new.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "discover",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "describe",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "read_state",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "subscribe_state",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Cursor"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "open_session",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "claim",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "resources": {
+                    "items": {
+                      "$ref": "#/$defs/Resource"
+                    },
+                    "type": "array"
+                  },
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id",
+                  "resources"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "heartbeat",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "sequence": {
+                    "$ref": "#/$defs/U64"
+                  },
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id",
+                  "sequence"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "release_session",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "get_session",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "submit_motion",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "control_epoch": {
+                    "$ref": "#/$defs/U64"
+                  },
+                  "definition_version": {
+                    "type": "string"
+                  },
+                  "motion": {
+                    "$ref": "#/$defs/Motion"
+                  },
+                  "request_id": {
+                    "$ref": "#/$defs/RequestId"
+                  },
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  },
+                  "session_id": {
+                    "$ref": "#/$defs/SessionId"
+                  }
+                },
+                "required": [
+                  "session_id",
+                  "control_epoch",
+                  "request_id",
+                  "definition_version",
+                  "resource",
+                  "motion"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "lookup_submission",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "request_id": {
+                    "$ref": "#/$defs/RequestId"
+                  }
+                },
+                "required": [
+                  "request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "get_task",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "task_id": {
+                    "$ref": "#/$defs/TaskId"
+                  }
+                },
+                "required": [
+                  "task_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "watch_task",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "cursor": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/Cursor"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "task_id": {
+                    "$ref": "#/$defs/TaskId"
+                  }
+                },
+                "required": [
+                  "task_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "request_cancel",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "cancel_request_id": {
+                    "$ref": "#/$defs/CancelRequestId"
+                  },
+                  "service_epoch": {
+                    "$ref": "#/$defs/ServiceEpoch"
+                  },
+                  "task_id": {
+                    "$ref": "#/$defs/TaskId"
+                  }
+                },
+                "required": [
+                  "task_id",
+                  "service_epoch",
+                  "cancel_request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "stop",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "scope": {
+                    "$ref": "#/$defs/StopScope"
+                  },
+                  "stop_request_id": {
+                    "$ref": "#/$defs/StopRequestId"
+                  }
+                },
+                "required": [
+                  "scope",
+                  "stop_request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "get_stop",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "stop_request_id": {
+                    "$ref": "#/$defs/StopRequestId"
+                  }
+                },
+                "required": [
+                  "stop_request_id"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "op": {
+                "const": "rearm",
+                "type": "string"
+              },
+              "params": {
+                "additionalProperties": false,
+                "properties": {
+                  "expected_epoch": {
+                    "$ref": "#/$defs/U64"
+                  },
+                  "reason": {
+                    "type": "string"
+                  },
+                  "resource": {
+                    "$ref": "#/$defs/Resource"
+                  }
+                },
+                "required": [
+                  "resource",
+                  "expected_epoch",
+                  "reason"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "op",
+              "params"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SchemaVersionV2": {
+        "description": "robot-exec/2 has its own version marker; `SchemaVersion` keeps its single v1 variant.",
+        "enum": [
+          "robot-exec/2"
+        ],
+        "type": "string"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SessionId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "StopScope": {
+        "additionalProperties": false,
+        "description": "`{\"robot\": true}` stops the whole robot; `{\"resource\": r}` stops one resource. Exactly one is present.",
+        "properties": {
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "robot": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "A robot-exec/2 request. A v2 session is robot-wide: `open_session` names no resource and `claim` names the set.",
+    "properties": {
+      "call_id": {
+        "$ref": "#/$defs/CallId"
+      },
+      "operation": {
+        "$ref": "#/$defs/OperationV2"
+      },
+      "robot_id": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/RobotId"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "schema": {
+        "$ref": "#/$defs/SchemaVersionV2"
+      }
+    },
+    "required": [
+      "schema",
+      "call_id",
+      "operation"
+    ],
+    "title": "RequestV2",
+    "type": "object"
+  },
+  "session": {
+    "$defs": {
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ResourceClaim": {
+        "additionalProperties": false,
+        "description": "One resource a robot-exec/2 session holds, at the control epoch it was claimed in.",
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "control_epoch"
+        ],
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SessionId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "A robot-exec/2 session (spec §3.2). It is robot-wide: `open_session {}` names no resource, `claim` adds an\nordered set, and while it holds any claim it holds the robot's controller slot.",
+    "properties": {
+      "boot_id": {
+        "$ref": "#/$defs/BootId"
+      },
+      "claims": {
+        "description": "Ordered base < arm < gripper, each resource once; empty while nothing is claimed.",
+        "items": {
+          "$ref": "#/$defs/ResourceClaim"
+        },
+        "type": "array"
+      },
+      "expires_at_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "heartbeat_interval_ns": {
+        "$ref": "#/$defs/U64"
+      },
+      "namespace_id": {
+        "$ref": "#/$defs/NamespaceId"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "session_id": {
+        "$ref": "#/$defs/SessionId"
+      }
+    },
+    "required": [
+      "session_id",
+      "robot_id",
+      "namespace_id",
+      "heartbeat_interval_ns",
+      "expires_at_ns",
+      "boot_id",
+      "claims"
+    ],
+    "title": "SessionV2",
+    "type": "object"
+  },
+  "session_snapshot": {
+    "$defs": {
+      "BootId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ResourceClaim": {
+        "additionalProperties": false,
+        "description": "One resource a robot-exec/2 session holds, at the control epoch it was claimed in.",
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          }
+        },
+        "required": [
+          "resource",
+          "control_epoch"
+        ],
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SessionId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SessionV2": {
+        "additionalProperties": false,
+        "description": "A robot-exec/2 session (spec §3.2). It is robot-wide: `open_session {}` names no resource, `claim` adds an\nordered set, and while it holds any claim it holds the robot's controller slot.",
+        "properties": {
+          "boot_id": {
+            "$ref": "#/$defs/BootId"
+          },
+          "claims": {
+            "description": "Ordered base < arm < gripper, each resource once; empty while nothing is claimed.",
+            "items": {
+              "$ref": "#/$defs/ResourceClaim"
+            },
+            "type": "array"
+          },
+          "expires_at_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "heartbeat_interval_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "session_id": {
+            "$ref": "#/$defs/SessionId"
+          }
+        },
+        "required": [
+          "session_id",
+          "robot_id",
+          "namespace_id",
+          "heartbeat_interval_ns",
+          "expires_at_ns",
+          "boot_id",
+          "claims"
+        ],
+        "type": "object"
+      },
+      "StopHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "stop_request_id": {
+            "$ref": "#/$defs/StopRequestId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "resource",
+          "stop_request_id",
+          "control_epoch"
+        ],
+        "type": "object"
+      },
+      "StopRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "A robot-exec/2 session with its release state. Releasing ends every claim; each claimed resource then has the\nstop handle of its release.",
+    "properties": {
+      "released": {
+        "type": "boolean"
+      },
+      "session": {
+        "$ref": "#/$defs/SessionV2"
+      },
+      "stop_handles": {
+        "items": {
+          "$ref": "#/$defs/StopHandle"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "session",
+      "released",
+      "stop_handles"
+    ],
+    "title": "SessionSnapshotV2",
+    "type": "object"
+  },
+  "state": {
+    "$defs": {
+      "ArmState": {
+        "additionalProperties": false,
+        "description": "The arm part of the robot state, with its own source timestamp and validity.",
+        "properties": {
+          "gripper": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/GripperReading"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "joints": {
+            "$ref": "#/$defs/JointState"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "tool_pose": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ToolPose"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "joints",
+          "source_timestamp",
+          "source_id",
+          "valid"
+        ],
+        "type": "object"
+      },
+      "Availability": {
+        "additionalProperties": false,
+        "properties": {
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "observed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "occupied": {
+            "type": "boolean"
+          },
+          "online": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "online",
+          "occupied",
+          "observed_at"
+        ],
+        "type": "object"
+      },
+      "GripperReading": {
+        "additionalProperties": false,
+        "properties": {
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "state": {
+            "$ref": "#/$defs/GripperState"
+          }
+        },
+        "required": [
+          "position",
+          "state"
+        ],
+        "type": "object"
+      },
+      "GripperState": {
+        "enum": [
+          "idle",
+          "moving",
+          "reached",
+          "blocked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "JointState": {
+        "additionalProperties": false,
+        "properties": {
+          "names": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "positions": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "names",
+          "positions"
+        ],
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "ToolPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "orientation": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 4,
+            "minItems": 4,
+            "type": "array"
+          },
+          "position": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          }
+        },
+        "required": [
+          "position",
+          "orientation",
+          "frame"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "The v1 base state plus an optional arm part.",
+    "properties": {
+      "arm": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/ArmState"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null
+      },
+      "availability": {
+        "$ref": "#/$defs/Availability"
+      },
+      "frame": {
+        "type": "string"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "source_id": {
+        "type": "string"
+      },
+      "source_timestamp": {
+        "$ref": "#/$defs/SourceTime"
+      },
+      "valid": {
+        "type": "boolean"
+      },
+      "x": {
+        "format": "double",
+        "type": "number"
+      },
+      "y": {
+        "format": "double",
+        "type": "number"
+      },
+      "yaw": {
+        "format": "double",
+        "type": "number"
+      }
+    },
+    "required": [
+      "robot_id",
+      "frame",
+      "x",
+      "y",
+      "yaw",
+      "source_timestamp",
+      "source_id",
+      "valid",
+      "availability"
+    ],
+    "title": "RobotStateV2",
+    "type": "object"
+  },
+  "stop_evidence": {
+    "$defs": {
+      "AdapterStop": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/AdapterStopState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "AdapterStopState": {
+        "enum": [
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "GripperState": {
+        "enum": [
+          "idle",
+          "moving",
+          "reached",
+          "blocked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Stop evidence per resource kind (spec §2.2). `base` is the v1 evidence.",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "angular_speed_rad_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "confirmed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "kind": {
+            "const": "base",
+            "type": "string"
+          },
+          "linear_speed_m_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "source_id",
+          "sampled_at",
+          "confirmed_at",
+          "linear_speed_m_s",
+          "angular_speed_rad_s"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "The arm stopped: the adapter confirmed the stop after the fence, and joint samples over the window are\ncontiguous. The stillness threshold, window and maximum gap are the gateway's (not chosen in the model).",
+        "properties": {
+          "adapter_stop": {
+            "$ref": "#/$defs/AdapterStop"
+          },
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "first_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "joint_position_range_rad": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "kind": {
+            "const": "arm",
+            "type": "string"
+          },
+          "last_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "max_gap_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "samples": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "window_end": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "window_start": {
+            "$ref": "#/$defs/SourceTime"
+          }
+        },
+        "required": [
+          "kind",
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "source_id",
+          "adapter_stop",
+          "window_start",
+          "window_end",
+          "first_seq",
+          "last_seq",
+          "samples",
+          "max_gap_ns",
+          "joint_position_range_rad"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "fault": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "const": "gripper",
+            "type": "string"
+          },
+          "resource": {
+            "$ref": "#/$defs/Resource"
+          },
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/GripperState"
+          }
+        },
+        "required": [
+          "kind",
+          "robot_id",
+          "resource",
+          "control_epoch",
+          "source_id",
+          "sampled_at",
+          "state"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "StopEvidenceV2"
+  },
+  "stop_scope": {
+    "$defs": {
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "`{\"robot\": true}` stops the whole robot; `{\"resource\": r}` stops one resource. Exactly one is present.",
+    "properties": {
+      "resource": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Resource"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "robot": {
+        "type": [
+          "boolean",
+          "null"
+        ]
+      }
+    },
+    "title": "StopScope",
+    "type": "object"
+  },
+  "stop_snapshot": {
+    "$defs": {
+      "AdapterStop": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/AdapterStopState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "AdapterStopState": {
+        "enum": [
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "GripperState": {
+        "enum": [
+          "idle",
+          "moving",
+          "reached",
+          "blocked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "ResourceStop": {
+        "additionalProperties": false,
+        "description": "One resource's part of a stop: the epoch it stopped, its status and, once confirmed, its own evidence.",
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "evidence": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/StopEvidenceV2"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_status": {
+            "$ref": "#/$defs/StopStatus"
+          }
+        },
+        "required": [
+          "control_epoch",
+          "stop_status"
+        ],
+        "type": "object"
+      },
+      "ResourceStops": {
+        "additionalProperties": false,
+        "description": "The resources a stop covers, keyed by resource (spec §3.3 `per_resource`).",
+        "properties": {
+          "arm": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ResourceStop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ResourceStop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gripper": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ResourceStop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopEvidenceV2": {
+        "description": "Stop evidence per resource kind (spec §2.2). `base` is the v1 evidence.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "angular_speed_rad_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "confirmed_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "base",
+                "type": "string"
+              },
+              "linear_speed_m_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "sampled_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "source_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "sampled_at",
+              "confirmed_at",
+              "linear_speed_m_s",
+              "angular_speed_rad_s"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The arm stopped: the adapter confirmed the stop after the fence, and joint samples over the window are\ncontiguous. The stillness threshold, window and maximum gap are the gateway's (not chosen in the model).",
+            "properties": {
+              "adapter_stop": {
+                "$ref": "#/$defs/AdapterStop"
+              },
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "first_seq": {
+                "$ref": "#/$defs/U64"
+              },
+              "joint_position_range_rad": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "kind": {
+                "const": "arm",
+                "type": "string"
+              },
+              "last_seq": {
+                "$ref": "#/$defs/U64"
+              },
+              "max_gap_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "samples": {
+                "$ref": "#/$defs/U64"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "window_end": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "window_start": {
+                "$ref": "#/$defs/SourceTime"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "adapter_stop",
+              "window_start",
+              "window_end",
+              "first_seq",
+              "last_seq",
+              "samples",
+              "max_gap_ns",
+              "joint_position_range_rad"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "fault": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "sampled_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "state": {
+                "$ref": "#/$defs/GripperState"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "sampled_at",
+              "state"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "StopRequestId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "StopScope": {
+        "additionalProperties": false,
+        "description": "`{\"robot\": true}` stops the whole robot; `{\"resource\": r}` stops one resource. Exactly one is present.",
+        "properties": {
+          "resource": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Resource"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "robot": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "StopStatus": {
+        "enum": [
+          "not_executed",
+          "unknown",
+          "stopping",
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "A robot-exec/2 stop (spec §3.3). The robot-level status is the weakest resource's, so it is `confirmed` only when\nevery resource is confirmed with its own evidence.",
+    "properties": {
+      "per_resource": {
+        "$ref": "#/$defs/ResourceStops"
+      },
+      "robot_id": {
+        "$ref": "#/$defs/RobotId"
+      },
+      "scope": {
+        "$ref": "#/$defs/StopScope"
+      },
+      "stop_request_id": {
+        "$ref": "#/$defs/StopRequestId"
+      },
+      "stop_status": {
+        "$ref": "#/$defs/StopStatus"
+      }
+    },
+    "required": [
+      "robot_id",
+      "stop_request_id",
+      "scope",
+      "stop_status",
+      "per_resource"
+    ],
+    "title": "StopSnapshotV2",
+    "type": "object"
+  },
+  "task": {
+    "$defs": {
+      "AdapterStop": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/$defs/AdapterStopState"
+          }
+        },
+        "required": [
+          "id",
+          "state"
+        ],
+        "type": "object"
+      },
+      "AdapterStopState": {
+        "enum": [
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "BackendGoalId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "Cursor": {
+        "additionalProperties": false,
+        "properties": {
+          "event_seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          }
+        },
+        "required": [
+          "service_epoch",
+          "event_seq"
+        ],
+        "type": "object"
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "GripperOutcome": {
+        "enum": [
+          "reached",
+          "blocked"
+        ],
+        "type": "string"
+      },
+      "GripperState": {
+        "enum": [
+          "idle",
+          "moving",
+          "reached",
+          "blocked",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "MeasuredGripper": {
+        "additionalProperties": false,
+        "description": "The gripper's outcome and measured opening (0 closed .. 1 open) from one stamped source sample\n(`arm_controller_contract` 1.2 `arm_status`).",
+        "properties": {
+          "outcome": {
+            "$ref": "#/$defs/GripperOutcome"
+          },
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "position",
+          "source_id",
+          "seq",
+          "sampled_at"
+        ],
+        "type": "object"
+      },
+      "MeasuredJoints": {
+        "additionalProperties": false,
+        "description": "The arm's measured joint positions when the motion ended: one source sample (`arm_controller_contract` 1.2\n`seq` and boot-monotonic stamp), and the goal tolerance every joint is within.",
+        "properties": {
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "tolerance_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source_id",
+          "seq",
+          "sampled_at",
+          "positions",
+          "tolerance_rad"
+        ],
+        "type": "object"
+      },
+      "NamespaceId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "NotExecutedEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "control_epoch": {
+            "$ref": "#/$defs/U64"
+          },
+          "dispatch_fenced": {
+            "type": "boolean"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "task_id",
+          "control_epoch",
+          "dispatch_fenced"
+        ],
+        "type": "object"
+      },
+      "PlanSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "final_joints": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "description": "The plan's last point by joint name (arm_api `plan.final_joints`, named by the provider).",
+            "type": "object"
+          },
+          "max_joint_change_rad": {
+            "format": "double",
+            "type": "number"
+          },
+          "points": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_s",
+          "points",
+          "max_joint_change_rad",
+          "final_joints"
+        ],
+        "type": "object"
+      },
+      "RequestId": {
+        "additionalProperties": false,
+        "properties": {
+          "namespace_id": {
+            "$ref": "#/$defs/NamespaceId"
+          },
+          "sequence": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "namespace_id",
+          "sequence"
+        ],
+        "type": "object"
+      },
+      "Resource": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "RetryAdvice": {
+        "enum": [
+          "never",
+          "query",
+          "retry_same_request"
+        ],
+        "type": "string"
+      },
+      "RobotId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SdkError": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/RequestId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retry_advice": {
+            "$ref": "#/$defs/RetryAdvice"
+          },
+          "submission": {
+            "$ref": "#/$defs/SubmissionState"
+          },
+          "task_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TaskId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "category",
+          "retry_advice",
+          "submission",
+          "detail"
+        ],
+        "type": "object"
+      },
+      "ServiceEpoch": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "StopEvidenceV2": {
+        "description": "Stop evidence per resource kind (spec §2.2). `base` is the v1 evidence.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "angular_speed_rad_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "confirmed_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "kind": {
+                "const": "base",
+                "type": "string"
+              },
+              "linear_speed_m_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "sampled_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "source_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "sampled_at",
+              "confirmed_at",
+              "linear_speed_m_s",
+              "angular_speed_rad_s"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "The arm stopped: the adapter confirmed the stop after the fence, and joint samples over the window are\ncontiguous. The stillness threshold, window and maximum gap are the gateway's (not chosen in the model).",
+            "properties": {
+              "adapter_stop": {
+                "$ref": "#/$defs/AdapterStop"
+              },
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "first_seq": {
+                "$ref": "#/$defs/U64"
+              },
+              "joint_position_range_rad": {
+                "additionalProperties": {
+                  "format": "double",
+                  "type": "number"
+                },
+                "type": "object"
+              },
+              "kind": {
+                "const": "arm",
+                "type": "string"
+              },
+              "last_seq": {
+                "$ref": "#/$defs/U64"
+              },
+              "max_gap_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "samples": {
+                "$ref": "#/$defs/U64"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "window_end": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "window_start": {
+                "$ref": "#/$defs/SourceTime"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "adapter_stop",
+              "window_start",
+              "window_end",
+              "first_seq",
+              "last_seq",
+              "samples",
+              "max_gap_ns",
+              "joint_position_range_rad"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "control_epoch": {
+                "$ref": "#/$defs/U64"
+              },
+              "fault": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "resource": {
+                "$ref": "#/$defs/Resource"
+              },
+              "robot_id": {
+                "$ref": "#/$defs/RobotId"
+              },
+              "sampled_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "state": {
+                "$ref": "#/$defs/GripperState"
+              }
+            },
+            "required": [
+              "kind",
+              "robot_id",
+              "resource",
+              "control_epoch",
+              "source_id",
+              "sampled_at",
+              "state"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "StopStatus": {
+        "enum": [
+          "not_executed",
+          "unknown",
+          "stopping",
+          "confirmed"
+        ],
+        "type": "string"
+      },
+      "SubmissionState": {
+        "enum": [
+          "not_submitted",
+          "unknown",
+          "accepted",
+          "rejected"
+        ],
+        "type": "string"
+      },
+      "TaskEvidenceV2": {
+        "description": "A task's evidence on robot-exec/2: not executed, or stopped with its resource's own stop evidence.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/NotExecutedEvidence"
+              },
+              "kind": {
+                "const": "not_executed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "evidence": {
+                "$ref": "#/$defs/StopEvidenceV2"
+              },
+              "kind": {
+                "const": "stopped",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "evidence"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "TaskHandle": {
+        "additionalProperties": false,
+        "properties": {
+          "robot_id": {
+            "$ref": "#/$defs/RobotId"
+          },
+          "service_epoch": {
+            "$ref": "#/$defs/ServiceEpoch"
+          },
+          "task_id": {
+            "$ref": "#/$defs/TaskId"
+          }
+        },
+        "required": [
+          "robot_id",
+          "task_id",
+          "service_epoch"
+        ],
+        "type": "object"
+      },
+      "TaskId": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:-]+$",
+        "type": "string"
+      },
+      "TaskPhase": {
+        "enum": [
+          "accepted",
+          "running",
+          "cancelling",
+          "succeeded",
+          "failed",
+          "cancelled",
+          "timed_out"
+        ],
+        "type": "string"
+      },
+      "TaskResult": {
+        "description": "A task's result per motion kind. `executed` is false for a `plan_only` arm motion.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "basis": {
+                "type": "string"
+              },
+              "completed_at": {
+                "$ref": "#/$defs/SourceTime"
+              },
+              "final_pose": {
+                "$ref": "#/$defs/FinalPose"
+              },
+              "goal": {
+                "$ref": "#/$defs/NavigationGoal"
+              },
+              "kind": {
+                "const": "navigation",
+                "type": "string"
+              },
+              "tolerance": {
+                "$ref": "#/$defs/ArrivalTolerance"
+              }
+            },
+            "required": [
+              "kind",
+              "goal",
+              "final_pose",
+              "tolerance",
+              "completed_at",
+              "basis"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`measured` is present exactly when the motion executed; a `plan_only` motion has only its plan.",
+            "properties": {
+              "executed": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "arm_motion",
+                "type": "string"
+              },
+              "measured": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeasuredJoints"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "plan": {
+                "$ref": "#/$defs/PlanSummary"
+              }
+            },
+            "required": [
+              "kind",
+              "executed",
+              "plan"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "`measured` is present exactly when the gripper moved; a `plan_only` command has none.",
+            "properties": {
+              "executed": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "gripper",
+                "type": "string"
+              },
+              "measured": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeasuredGripper"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "executed"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "additionalProperties": false,
+    "description": "A task on robot-exec/2: the v1 fields plus its `resource`, a `TaskResult` of that resource's kind (only once\nsucceeded), and evidence of that resource for the task's own robot and epoch.",
+    "properties": {
+      "backend_goal_id": {
+        "$ref": "#/$defs/BackendGoalId"
+      },
+      "control_epoch": {
+        "$ref": "#/$defs/U64"
+      },
+      "cursor": {
+        "$ref": "#/$defs/Cursor"
+      },
+      "error": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/SdkError"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "evidence": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TaskEvidenceV2"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "handle": {
+        "$ref": "#/$defs/TaskHandle"
+      },
+      "phase": {
+        "$ref": "#/$defs/TaskPhase"
+      },
+      "resource": {
+        "$ref": "#/$defs/Resource"
+      },
+      "result": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TaskResult"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "stop_status": {
+        "$ref": "#/$defs/StopStatus"
+      }
+    },
+    "required": [
+      "handle",
+      "resource",
+      "phase",
+      "stop_status",
+      "control_epoch",
+      "backend_goal_id",
+      "cursor"
+    ],
+    "title": "TaskSnapshotV2",
+    "type": "object"
+  },
+  "task_result": {
+    "$defs": {
+      "ArrivalTolerance": {
+        "additionalProperties": false,
+        "properties": {
+          "position_m": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "position_m",
+          "yaw_rad"
+        ],
+        "type": "object"
+      },
+      "FinalPose": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_timestamp": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y",
+          "yaw",
+          "source_id",
+          "source_timestamp"
+        ],
+        "type": "object"
+      },
+      "GripperOutcome": {
+        "enum": [
+          "reached",
+          "blocked"
+        ],
+        "type": "string"
+      },
+      "MeasuredGripper": {
+        "additionalProperties": false,
+        "description": "The gripper's outcome and measured opening (0 closed .. 1 open) from one stamped source sample\n(`arm_controller_contract` 1.2 `arm_status`).",
+        "properties": {
+          "outcome": {
+            "$ref": "#/$defs/GripperOutcome"
+          },
+          "position": {
+            "format": "double",
+            "type": "number"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "position",
+          "source_id",
+          "seq",
+          "sampled_at"
+        ],
+        "type": "object"
+      },
+      "MeasuredJoints": {
+        "additionalProperties": false,
+        "description": "The arm's measured joint positions when the motion ended: one source sample (`arm_controller_contract` 1.2\n`seq` and boot-monotonic stamp), and the goal tolerance every joint is within.",
+        "properties": {
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "tolerance_rad": {
+            "format": "double",
+            "type": "number"
+          }
+        },
+        "required": [
+          "source_id",
+          "seq",
+          "sampled_at",
+          "positions",
+          "tolerance_rad"
+        ],
+        "type": "object"
+      },
+      "NavigationGoal": {
+        "additionalProperties": false,
+        "properties": {
+          "frame": {
+            "type": "string"
+          },
+          "x": {
+            "format": "double",
+            "type": "number"
+          },
+          "y": {
+            "format": "double",
+            "type": "number"
+          },
+          "yaw": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "frame",
+          "x",
+          "y"
+        ],
+        "type": "object"
+      },
+      "PlanSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "final_joints": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "description": "The plan's last point by joint name (arm_api `plan.final_joints`, named by the provider).",
+            "type": "object"
+          },
+          "max_joint_change_rad": {
+            "format": "double",
+            "type": "number"
+          },
+          "points": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_s",
+          "points",
+          "max_joint_change_rad",
+          "final_joints"
+        ],
+        "type": "object"
+      },
+      "SourceTime": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_domain": {
+            "type": "string"
+          },
+          "uncertainty_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "value_ns": {
+            "$ref": "#/$defs/U64"
+          }
+        },
+        "required": [
+          "value_ns",
+          "clock_domain",
+          "uncertainty_ns"
+        ],
+        "type": "object"
+      },
+      "U64": {
+        "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
+        "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "A task's result per motion kind. `executed` is false for a `plan_only` arm motion.",
+    "oneOf": [
+      {
+        "additionalProperties": false,
+        "properties": {
+          "basis": {
+            "type": "string"
+          },
+          "completed_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "final_pose": {
+            "$ref": "#/$defs/FinalPose"
+          },
+          "goal": {
+            "$ref": "#/$defs/NavigationGoal"
+          },
+          "kind": {
+            "const": "navigation",
+            "type": "string"
+          },
+          "tolerance": {
+            "$ref": "#/$defs/ArrivalTolerance"
+          }
+        },
+        "required": [
+          "kind",
+          "goal",
+          "final_pose",
+          "tolerance",
+          "completed_at",
+          "basis"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "`measured` is present exactly when the motion executed; a `plan_only` motion has only its plan.",
+        "properties": {
+          "executed": {
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "arm_motion",
+            "type": "string"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MeasuredJoints"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "$ref": "#/$defs/PlanSummary"
+          }
+        },
+        "required": [
+          "kind",
+          "executed",
+          "plan"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "`measured` is present exactly when the gripper moved; a `plan_only` command has none.",
+        "properties": {
+          "executed": {
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "gripper",
+            "type": "string"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MeasuredGripper"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "executed"
+        ],
+        "type": "object"
+      }
+    ],
+    "title": "TaskResult"
+  }
+}

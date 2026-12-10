@@ -1,0 +1,496 @@
+{
+  "schema": "nav-source-vectors/1",
+  "cases": [
+    {
+      "name": "large-sequence",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "9007199254740993",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "0"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": true
+    },
+    {
+      "name": "bool-sequence",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": true,
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "0"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "numeric-sequence",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": 1,
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "0"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "leading-zero",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "01",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "0"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "unknown-field",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "9007199254740993",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "0"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ],
+        "surprise": true
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "numeric-mode",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "9007199254740993",
+        "boot_id": "boot",
+        "simulated": 1,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "0"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "0"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "interval-underflow",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "9007199254740993",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "100",
+          "uncertainty_ns": "101"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "1",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "101"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "101"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "101"
+            },
+            "max_gap_ns": "0",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "uncertain-gap-underreported",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "1",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "150",
+          "uncertainty_ns": "60"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "3",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "150",
+              "uncertainty_ns": "60"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "10"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "200",
+              "uncertainty_ns": "10"
+            },
+            "max_gap_ns": "40",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    },
+    {
+      "name": "uncertain-gap-lower-bound",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "1",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "150",
+          "uncertainty_ns": "60"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "3",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "150",
+              "uncertainty_ns": "60"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "100",
+              "uncertainty_ns": "10"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "200",
+              "uncertainty_ns": "10"
+            },
+            "max_gap_ns": "60",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": true
+    },
+    {
+      "name": "endpoint-width-gap-underreported",
+      "basis": {
+        "schema": "nav-source/1",
+        "source_id": "imu",
+        "source_instance": "i1",
+        "generation": "0",
+        "seq": "1",
+        "boot_id": "boot",
+        "simulated": true,
+        "valid": true,
+        "reason": "",
+        "config_revision": "test",
+        "reset_ref": null,
+        "source_timestamp": {
+          "clock_domain": "boot",
+          "value_ns": "155",
+          "uncertainty_ns": "55"
+        },
+        "dependencies": [
+          {
+            "role": "imu",
+            "source_id": "imu",
+            "source_instance": "i1",
+            "generation": "0",
+            "first_seq": "1",
+            "last_seq": "11",
+            "source_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "155",
+              "uncertainty_ns": "55"
+            },
+            "first_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "150",
+              "uncertainty_ns": "50"
+            },
+            "last_timestamp": {
+              "clock_domain": "boot",
+              "value_ns": "160",
+              "uncertainty_ns": "50"
+            },
+            "max_gap_ns": "20",
+            "complete": true
+          }
+        ]
+      },
+      "parse_ok": false
+    }
+  ]
+}

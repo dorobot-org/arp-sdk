@@ -1,0 +1,58 @@
+[build-system]
+requires = ["maturin==1.15.0"]
+build-backend = "maturin"
+
+[project]
+name = "arp-sdk"
+version = "0.2.0a2"
+description = "Native execution client and shared robot model with thin Python bindings"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+dependencies = []
+
+[project.optional-dependencies]
+ws = ["websockets>=15"]
+zenoh = ["eclipse-zenoh==1.8.0"]
+# The conformance driver/bridge/sim nodes import `dora`; the SDK itself does
+# not, so this is an extra rather than a hard dependency.
+#
+# On x86_64 Linux this resolves to the fleet release: upstream 1.0.1 rebuilt
+# with the pyo3 floor lowered from abi3-py311 to abi3-py310. It has to, because
+# every dora 1.x release on PyPI declares Requires-Python >=3.11, and ROS 2
+# Humble is Python 3.10 -- so on a Humble host the PyPI wheel is not merely
+# wrong, it is uninstallable. Everywhere else, fall back to PyPI.
+#
+# This installs the LIBRARY ONLY. Running a dataflow also needs the matching
+# `dora` CLI, which no wheel carries. Use `tools/install-dora.sh` to get both;
+# a skewed CLI fails at runtime as ConnectionResetError [Errno 104], naming
+# nothing about versions.
+#
+# Release: https://github.com/open-robot-stack/dora/releases/tag/v1.0.1-fleet-py310
+# Source:  https://github.com/open-robot-stack/dora/tree/fleet/abi3-py310
+dora = [
+    "dora-rs @ https://github.com/open-robot-stack/dora/releases/download/v1.0.1-fleet-py310/dora_rs-1.0.1-cp310-abi3-manylinux_2_34_x86_64.whl ; platform_machine == 'x86_64' and sys_platform == 'linux'",
+    "dora-rs>=1.0.1,<1.1 ; platform_machine != 'x86_64' or sys_platform != 'linux'",
+]
+# PyYAML: the dora dataflow template (conformance/transports/dataflow_template.py)
+# writes dataflow YAML, and the conformance tests import it at collection.
+dev = ["pytest>=7.0", "PyYAML>=6"]
+
+[tool.maturin]
+manifest-path = "rust/crates/robot-sdk-py/Cargo.toml"
+module-name = "arp_sdk._native"
+python-source = "."
+python-packages = ["arp_sdk", "open_robot_sdk"]
+features = ["extension-module"]
+include = ["arp_sdk/**/*.pyi", "arp_sdk/py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "slow: spawns a real dora dataflow; seconds per test, not milliseconds",
+]
+
+[project.urls]
+Homepage = "https://github.com/dorobot-org/arp-sdk"
+Repository = "https://github.com/dorobot-org/arp-sdk"
+Issues = "https://github.com/dorobot-org/arp-sdk/issues"

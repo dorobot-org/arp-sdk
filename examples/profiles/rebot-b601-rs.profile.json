@@ -1,0 +1,40 @@
+{
+  "robot_id": "rebot-b601-rs",
+  "definition_version": "1",
+  "simulation": true,
+  "versions": {
+    "schema": "robot-exec/2",
+    "core": "0.2.0a2",
+    "package": "rebot-b601-rs-dora-node/REPLACE-WITH-TESTED-REVISION"
+  },
+  "components": [
+    {
+      "resource": "arm",
+      "kind": "arm",
+      "provider": "arm-exec/2",
+      "capabilities": {
+        "api": "arm_api",
+        "min_version": [1, 0],
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "component_robot": "b601_rs"
+      },
+      "frames": {"base": "arm_base"},
+      "endpoint": {"host": "127.0.0.1", "port": 9990, "timeout_s": 1.0, "token_env": "ARP_ARM_TOKEN"},
+      "stop_evidence": {
+        "simulated": true,
+        "stillness_rad": 0.01,
+        "window_ns": 10000000,
+        "max_gap_ns": 10000000,
+        "max_age_ns": 50000000
+      },
+      "execution": {
+        "simulated": true,
+        "health_ttl_ns": 300000000,
+        "lease_ttl_ns": 200000000,
+        "renewal_period_ns": 50000000,
+        "rearm_budgets_ns": {"adapter": 100000000, "relay": 200000000, "provider": 300000000}
+      }
+    },
+    {"resource": "gripper", "kind": "gripper", "provider": "arm-exec/2"}
+  ]
+}

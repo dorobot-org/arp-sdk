@@ -1,0 +1,35 @@
+[project]
+name = "robot-gateway"
+version = "0.2.0a2"
+description = "Safe, authenticated external control plane over arp_sdk.fleet"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "arp-sdk==0.2.0a2",
+    "jsonschema>=4.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+execution-network = ["eclipse-zenoh==1.8.0", "websockets==17.4"]
+
+[project.scripts]
+robot-gateway = "robot_gateway.app:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["robot_gateway*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+"robot_gateway.providers" = ["execution_v2.schema.json", "arm_exec_v2.schema.json", "arm_exec_v2.schema.json.sha256", "arm_errors.json"]
+
+[project.urls]
+Homepage = "https://github.com/dorobot-org/arp-sdk"
+Repository = "https://github.com/dorobot-org/arp-sdk"
+Issues = "https://github.com/dorobot-org/arp-sdk/issues"

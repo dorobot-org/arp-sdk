@@ -1,0 +1,1323 @@
+{
+  "Authorization": {
+    "fields": {
+      "applied_fence_seq": {
+        "type": "u64"
+      },
+      "attempt_id": {
+        "one_of": [
+          {
+            "type": "null"
+          },
+          {
+            "type": "id"
+          }
+        ]
+      },
+      "control_epoch": {
+        "one_of": [
+          {
+            "type": "null"
+          },
+          {
+            "min": 1,
+            "type": "u64"
+          }
+        ]
+      },
+      "gate_instance": {
+        "type": "id"
+      },
+      "last_fence": {
+        "one_of": [
+          {
+            "type": "null"
+          },
+          {
+            "ref": "DriverFenceApplied"
+          }
+        ]
+      },
+      "state": {
+        "enum": [
+          "disarmed",
+          "arming",
+          "armed"
+        ]
+      }
+    }
+  },
+  "Binding": {
+    "fields": {
+      "backend_instance": {
+        "type": "id"
+      },
+      "boot_id": {
+        "type": "id"
+      },
+      "driver_instance": {
+        "type": "id"
+      },
+      "gate_instance": {
+        "type": "id"
+      },
+      "graph_id": {
+        "type": "id"
+      },
+      "resource": {
+        "type": "id"
+      },
+      "robot_id": {
+        "type": "id"
+      }
+    }
+  },
+  "DriverArm": {
+    "one_of": [
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "driver_instance": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "discover"
+            ]
+          },
+          "operation_id": {
+            "type": "id"
+          },
+          "resource": {
+            "type": "id"
+          },
+          "robot_id": {
+            "type": "id"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          },
+          "valid_until_ns": {
+            "min": 1,
+            "type": "u64"
+          }
+        }
+      },
+      {
+        "fields": {
+          "bind_nonce": {
+            "type": "id"
+          },
+          "binding": {
+            "ref": "Binding"
+          },
+          "kind": {
+            "enum": [
+              "bind_disarmed"
+            ]
+          },
+          "operation_id": {
+            "type": "id"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          },
+          "valid_until_ns": {
+            "min": 1,
+            "type": "u64"
+          }
+        }
+      },
+      {
+        "checks": [
+          [
+            "eq",
+            "binding",
+            "attempt.binding"
+          ],
+          [
+            "eq",
+            "simulated",
+            "attempt.simulated"
+          ]
+        ],
+        "fields": {
+          "attempt": {
+            "ref": "RearmAttempt"
+          },
+          "binding": {
+            "ref": "Binding"
+          },
+          "fence_seq": {
+            "min": 1,
+            "type": "u64"
+          },
+          "kind": {
+            "enum": [
+              "prepare_arm"
+            ]
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "DriverBound": {
+    "fields": {
+      "bind_nonce": {
+        "type": "id"
+      },
+      "binding": {
+        "ref": "Binding"
+      },
+      "kind": {
+        "enum": [
+          "bound"
+        ]
+      },
+      "operation_id": {
+        "type": "id"
+      },
+      "simulated": {
+        "type": "bool"
+      },
+      "state": {
+        "enum": [
+          "disarmed"
+        ]
+      },
+      "v": {
+        "enum": [
+          2
+        ]
+      }
+    }
+  },
+  "DriverCommand": {
+    "one_of": [
+      {
+        "checks": [
+          [
+            "lt",
+            "issued_at_ns",
+            "valid_until_ns"
+          ]
+        ],
+        "fields": {
+          "binding": {
+            "ref": "Binding"
+          },
+          "issued_at_ns": {
+            "type": "u64"
+          },
+          "kind": {
+            "enum": [
+              "health"
+            ]
+          },
+          "sequence": {
+            "min": 1,
+            "type": "u64"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          },
+          "valid_until_ns": {
+            "min": 1,
+            "type": "u64"
+          }
+        }
+      },
+      {
+        "checks": [
+          [
+            "lt",
+            "issued_at_ns",
+            "valid_until_ns"
+          ],
+          [
+            "le",
+            "valid_until_ns",
+            "hard_deadline_ns"
+          ],
+          [
+            "le",
+            "valid_until_ns",
+            "gate_lease_ns"
+          ]
+        ],
+        "fields": {
+          "backend_goal_id": {
+            "type": "id"
+          },
+          "binding": {
+            "ref": "Binding"
+          },
+          "cmd_seq": {
+            "min": 1,
+            "type": "u64"
+          },
+          "control_epoch": {
+            "min": 1,
+            "type": "u64"
+          },
+          "fence_seq": {
+            "min": 1,
+            "type": "u64"
+          },
+          "gate_lease_ns": {
+            "min": 1,
+            "type": "u64"
+          },
+          "hard_deadline_ns": {
+            "min": 1,
+            "type": "u64"
+          },
+          "issued_at_ns": {
+            "type": "u64"
+          },
+          "kind": {
+            "enum": [
+              "motion"
+            ]
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "task_id": {
+            "type": "id"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          },
+          "valid_until_ns": {
+            "min": 1,
+            "type": "u64"
+          },
+          "vx": {
+            "type": "number"
+          },
+          "wz": {
+            "type": "number"
+          }
+        }
+      },
+      {
+        "checks": [
+          [
+            "eq",
+            "kind",
+            "request.kind"
+          ],
+          [
+            "eq",
+            "binding",
+            "request.binding"
+          ],
+          [
+            "eq",
+            "simulated",
+            "request.simulated"
+          ]
+        ],
+        "fields": {
+          "binding": {
+            "ref": "Binding"
+          },
+          "fence_seq": {
+            "min": 1,
+            "type": "u64"
+          },
+          "kind": {
+            "enum": [
+              "retire",
+              "revoke"
+            ]
+          },
+          "request": {
+            "ref": "FenceRequest"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          }
+        }
+      },
+      {
+        "fields": {
+          "binding": {
+            "ref": "Binding"
+          },
+          "kind": {
+            "enum": [
+              "idle_zero"
+            ]
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          }
+        }
+      },
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "driver_instance": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "stop_unbound"
+            ]
+          },
+          "operation_id": {
+            "type": "id"
+          },
+          "resource": {
+            "type": "id"
+          },
+          "robot_id": {
+            "type": "id"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "v": {
+            "enum": [
+              2
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "DriverDiscovery": {
+    "fields": {
+      "bind_nonce": {
+        "type": "id"
+      },
+      "boot_id": {
+        "type": "id"
+      },
+      "driver_instance": {
+        "type": "id"
+      },
+      "kind": {
+        "enum": [
+          "discovery"
+        ]
+      },
+      "operation_id": {
+        "type": "id"
+      },
+      "resource": {
+        "type": "id"
+      },
+      "robot_id": {
+        "type": "id"
+      },
+      "simulated": {
+        "type": "bool"
+      },
+      "state": {
+        "enum": [
+          "disarmed",
+          "arming",
+          "armed"
+        ]
+      },
+      "v": {
+        "enum": [
+          2
+        ]
+      },
+      "valid_until_ns": {
+        "min": 1,
+        "type": "u64"
+      }
+    }
+  },
+  "DriverFeedback": {
+    "fields": {
+      "angular_speed_rad_s": {
+        "min": 0,
+        "type": "number"
+      },
+      "armed": {
+        "type": "bool"
+      },
+      "authorization": {
+        "ref": "Authorization"
+      },
+      "binding": {
+        "ref": "Binding"
+      },
+      "fault_clear": {
+        "type": "bool"
+      },
+      "kind": {
+        "enum": [
+          "feedback"
+        ]
+      },
+      "linear_speed_m_s": {
+        "min": 0,
+        "type": "number"
+      },
+      "local_reset_ready": {
+        "type": "bool"
+      },
+      "measurement_error": {
+        "fields": {
+          "angular_rad_s": {
+            "min": 0,
+            "type": "number"
+          },
+          "linear_m_s": {
+            "min": 0,
+            "type": "number"
+          }
+        }
+      },
+      "reason": {
+        "type": "text"
+      },
+      "sample_seq": {
+        "min": 1,
+        "type": "u64"
+      },
+      "simulated": {
+        "type": "bool"
+      },
+      "source_id": {
+        "type": "id"
+      },
+      "source_timestamp": {
+        "one_of": [
+          {
+            "type": "null"
+          },
+          {
+            "ref": "SourceTime"
+          }
+        ]
+      },
+      "sources": {
+        "fields": {
+          "linear_motion": {
+            "ref": "Observation"
+          },
+          "system": {
+            "ref": "Observation"
+          },
+          "yaw_motion": {
+            "ref": "Observation"
+          }
+        }
+      },
+      "v": {
+        "enum": [
+          2
+        ]
+      },
+      "valid": {
+        "type": "bool"
+      }
+    }
+  },
+  "DriverFenceApplied": {
+    "checks": [
+      [
+        "eq",
+        "fence_seq",
+        "applied_fence_seq"
+      ]
+    ],
+    "fields": {
+      "applied_fence_seq": {
+        "min": 1,
+        "type": "u64"
+      },
+      "fence_seq": {
+        "min": 1,
+        "type": "u64"
+      },
+      "request": {
+        "ref": "FenceRequest"
+      }
+    }
+  },
+  "FenceAck": {
+    "checks": [
+      [
+        "eq",
+        "fence_seq",
+        "applied_fence_seq"
+      ],
+      [
+        "eq",
+        "request.binding.robot_id",
+        "receipt.robot_id"
+      ],
+      [
+        "eq",
+        "request.binding.resource",
+        "receipt.resource"
+      ],
+      [
+        "eq",
+        "request.binding.backend_instance",
+        "receipt.backend_instance"
+      ],
+      [
+        "eq",
+        "request.control_epoch",
+        "receipt.control_epoch"
+      ]
+    ],
+    "fields": {
+      "ack_at_ns": {
+        "type": "u64"
+      },
+      "applied_fence_seq": {
+        "min": 1,
+        "type": "u64"
+      },
+      "fence_seq": {
+        "min": 1,
+        "type": "u64"
+      },
+      "receipt": {
+        "ref": "Receipt"
+      },
+      "request": {
+        "ref": "FenceRequest"
+      }
+    }
+  },
+  "FenceContext": {
+    "checks": [
+      [
+        "eq",
+        "receipt_boot_id",
+        "ack.request.binding.boot_id"
+      ],
+      [
+        "le",
+        "ack.ack_at_ns",
+        "receipt_ns"
+      ]
+    ],
+    "fields": {
+      "ack": {
+        "ref": "FenceAck"
+      },
+      "receipt_boot_id": {
+        "type": "id"
+      },
+      "receipt_ns": {
+        "type": "u64"
+      }
+    }
+  },
+  "FenceRequest": {
+    "one_of": [
+      {
+        "fields": {
+          "backend_goal_id": {
+            "type": "id"
+          },
+          "binding": {
+            "ref": "Binding"
+          },
+          "control_epoch": {
+            "min": 1,
+            "type": "u64"
+          },
+          "kind": {
+            "enum": [
+              "retire"
+            ]
+          },
+          "operation_id": {
+            "type": "id"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "task_id": {
+            "type": "id"
+          }
+        }
+      },
+      {
+        "fields": {
+          "binding": {
+            "ref": "Binding"
+          },
+          "control_epoch": {
+            "min": 1,
+            "type": "u64"
+          },
+          "kind": {
+            "enum": [
+              "revoke"
+            ]
+          },
+          "operation_id": {
+            "type": "id"
+          },
+          "simulated": {
+            "type": "bool"
+          },
+          "stop_revision": {
+            "type": "u64"
+          }
+        }
+      }
+    ]
+  },
+  "FenceSuperseded": {
+    "fields": {
+      "ack_pending": {
+        "type": "bool"
+      },
+      "binding": {
+        "ref": "Binding"
+      },
+      "current_fence_seq": {
+        "min": 1,
+        "type": "u64"
+      },
+      "current_operation_id": {
+        "type": "id"
+      },
+      "requested_operation_id": {
+        "type": "id"
+      },
+      "simulated": {
+        "type": "bool"
+      }
+    }
+  },
+  "HealthPulse": {
+    "checks": [
+      [
+        "lt",
+        "issued_at_ns",
+        "valid_until_ns"
+      ]
+    ],
+    "fields": {
+      "binding": {
+        "ref": "Binding"
+      },
+      "issued_at_ns": {
+        "type": "u64"
+      },
+      "sequence": {
+        "min": 1,
+        "type": "u64"
+      },
+      "simulated": {
+        "type": "bool"
+      },
+      "valid_until_ns": {
+        "min": 1,
+        "type": "u64"
+      }
+    }
+  },
+  "NavReply": {
+    "fields": {
+      "id": {
+        "type": "id"
+      },
+      "ok": {
+        "type": "bool"
+      },
+      "v": {
+        "enum": [
+          "nav-exec/2"
+        ]
+      },
+      "value": {
+        "type": "json"
+      }
+    },
+    "optional": {
+      "error": {
+        "type": "json"
+      }
+    }
+  },
+  "NavRequest": {
+    "fields": {
+      "id": {
+        "type": "id"
+      },
+      "op": {
+        "enum": [
+          "describe",
+          "dispatch",
+          "lookup",
+          "cancel",
+          "read_state",
+          "renew",
+          "retire",
+          "revoke",
+          "rearm",
+          "state",
+          "evidence",
+          "health"
+        ]
+      },
+      "params": {
+        "type": "json"
+      },
+      "token": {
+        "max": 8192,
+        "type": "text"
+      },
+      "v": {
+        "enum": [
+          "nav-exec/2"
+        ]
+      }
+    }
+  },
+  "Observation": {
+    "fields": {
+      "seq": {
+        "type": "u64"
+      },
+      "source_id": {
+        "type": "id"
+      },
+      "source_instance": {
+        "type": "id"
+      },
+      "source_timestamp": {
+        "one_of": [
+          {
+            "type": "null"
+          },
+          {
+            "ref": "SourceTime"
+          }
+        ]
+      },
+      "valid": {
+        "type": "bool"
+      },
+      "values": {
+        "map": {
+          "one_of": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "bool"
+            }
+          ]
+        },
+        "max": 32
+      }
+    }
+  },
+  "RearmAttempt": {
+    "checks": [
+      [
+        "lt",
+        "expected_epoch",
+        "new_epoch"
+      ],
+      [
+        "lt",
+        "D_driver",
+        "D_gate"
+      ],
+      [
+        "lt",
+        "D_gate",
+        "D_relay"
+      ],
+      [
+        "lt",
+        "D_relay",
+        "D_provider"
+      ]
+    ],
+    "fields": {
+      "D_driver": {
+        "min": 1,
+        "type": "u64"
+      },
+      "D_gate": {
+        "min": 1,
+        "type": "u64"
+      },
+      "D_provider": {
+        "min": 1,
+        "type": "u64"
+      },
+      "D_relay": {
+        "min": 1,
+        "type": "u64"
+      },
+      "attempt_id": {
+        "type": "id"
+      },
+      "binding": {
+        "ref": "Binding"
+      },
+      "expected_epoch": {
+        "min": 1,
+        "type": "u64"
+      },
+      "new_epoch": {
+        "min": 1,
+        "type": "u64"
+      },
+      "reason": {
+        "type": "text"
+      },
+      "simulated": {
+        "type": "bool"
+      },
+      "stop_revision": {
+        "type": "u64"
+      }
+    }
+  },
+  "Receipt": {
+    "one_of": [
+      {
+        "fields": {
+          "backend_goal_id": {
+            "type": "id"
+          },
+          "backend_instance": {
+            "type": "id"
+          },
+          "control_epoch": {
+            "min": 1,
+            "type": "u64"
+          },
+          "resource": {
+            "type": "id"
+          },
+          "retired": {
+            "enum": [
+              true
+            ]
+          },
+          "robot_id": {
+            "type": "id"
+          }
+        }
+      },
+      {
+        "fields": {
+          "backend_instance": {
+            "type": "id"
+          },
+          "control_epoch": {
+            "min": 1,
+            "type": "u64"
+          },
+          "resource": {
+            "type": "id"
+          },
+          "revoked": {
+            "enum": [
+              true
+            ]
+          },
+          "robot_id": {
+            "type": "id"
+          }
+        }
+      }
+    ]
+  },
+  "SourceBinding": {
+    "one_of": [
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "challenge_id": {
+            "type": "id"
+          },
+          "deadline_ns": {
+            "min": 1,
+            "type": "u64"
+          },
+          "graph_id": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "challenge"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "sha256"
+          },
+          "protocol": {
+            "enum": [
+              "source.binding/v1"
+            ]
+          }
+        }
+      },
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "challenge_id": {
+            "type": "id"
+          },
+          "graph_id": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "hello"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "sha256"
+          },
+          "node_id": {
+            "type": "id"
+          },
+          "protocol": {
+            "enum": [
+              "source.binding/v1"
+            ]
+          },
+          "source_instance": {
+            "type": "id"
+          }
+        }
+      },
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "challenge_id": {
+            "type": "id"
+          },
+          "graph_id": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "install"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "sha256"
+          },
+          "protocol": {
+            "enum": [
+              "source.binding/v1"
+            ]
+          },
+          "roster": {
+            "map": {
+              "type": "id"
+            },
+            "max": 256
+          },
+          "roster_sha256": {
+            "type": "sha256"
+          }
+        }
+      },
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "challenge_id": {
+            "type": "id"
+          },
+          "graph_id": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "installed",
+              "activated"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "sha256"
+          },
+          "node_id": {
+            "type": "id"
+          },
+          "protocol": {
+            "enum": [
+              "source.binding/v1"
+            ]
+          },
+          "roster_sha256": {
+            "type": "sha256"
+          },
+          "source_instance": {
+            "type": "id"
+          }
+        }
+      },
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "challenge_id": {
+            "type": "id"
+          },
+          "graph_id": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "activate"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "sha256"
+          },
+          "protocol": {
+            "enum": [
+              "source.binding/v1"
+            ]
+          },
+          "roster_sha256": {
+            "type": "sha256"
+          }
+        }
+      },
+      {
+        "fields": {
+          "boot_id": {
+            "type": "id"
+          },
+          "challenge_id": {
+            "type": "id"
+          },
+          "graph_id": {
+            "type": "id"
+          },
+          "kind": {
+            "enum": [
+              "abort"
+            ]
+          },
+          "manifest_sha256": {
+            "type": "sha256"
+          },
+          "protocol": {
+            "enum": [
+              "source.binding/v1"
+            ]
+          },
+          "reason": {
+            "type": "text"
+          }
+        }
+      }
+    ]
+  },
+  "SourceTime": {
+    "checks": [
+      [
+        "le",
+        "uncertainty_ns",
+        "value_ns"
+      ]
+    ],
+    "fields": {
+      "clock_domain": {
+        "type": "id"
+      },
+      "uncertainty_ns": {
+        "type": "u64"
+      },
+      "value_ns": {
+        "type": "u64"
+      }
+    }
+  },
+  "StopEnvelope": {
+    "checks": [
+      [
+        "eq",
+        "binding",
+        "fence.ack.request.binding"
+      ],
+      [
+        "eq",
+        "simulated",
+        "fence.ack.request.simulated"
+      ],
+      [
+        "eq",
+        "evidence.robot_id",
+        "binding.robot_id"
+      ],
+      [
+        "eq",
+        "evidence.resource",
+        "binding.resource"
+      ],
+      [
+        "eq",
+        "evidence.control_epoch",
+        "fence.ack.request.control_epoch"
+      ]
+    ],
+    "fields": {
+      "binding": {
+        "ref": "Binding"
+      },
+      "evidence": {
+        "ref": "StopEvidence"
+      },
+      "fence": {
+        "ref": "FenceContext"
+      },
+      "roles": {
+        "fields": {
+          "linear_motion": {
+            "ref": "StopRole"
+          },
+          "system": {
+            "ref": "StopRole"
+          },
+          "yaw_motion": {
+            "ref": "StopRole"
+          }
+        }
+      },
+      "simulated": {
+        "type": "bool"
+      },
+      "v": {
+        "enum": [
+          2
+        ]
+      }
+    }
+  },
+  "StopEvidence": {
+    "fields": {
+      "angular_speed_rad_s": {
+        "min": 0,
+        "type": "number"
+      },
+      "confirmed_at": {
+        "ref": "SourceTime"
+      },
+      "control_epoch": {
+        "min": 1,
+        "type": "u64"
+      },
+      "linear_speed_m_s": {
+        "min": 0,
+        "type": "number"
+      },
+      "resource": {
+        "type": "id"
+      },
+      "robot_id": {
+        "type": "id"
+      },
+      "sampled_at": {
+        "ref": "SourceTime"
+      },
+      "source_id": {
+        "type": "id"
+      }
+    }
+  },
+  "StopRole": {
+    "checks": [
+      [
+        "le",
+        "first_seq",
+        "last_seq"
+      ]
+    ],
+    "fields": {
+      "first_seq": {
+        "type": "u64"
+      },
+      "first_timestamp": {
+        "ref": "SourceTime"
+      },
+      "last_seq": {
+        "type": "u64"
+      },
+      "last_timestamp": {
+        "ref": "SourceTime"
+      },
+      "max_gap_ns": {
+        "type": "u64"
+      },
+      "max_speed": {
+        "min": 0,
+        "type": "number"
+      },
+      "source_id": {
+        "type": "id"
+      },
+      "source_instance": {
+        "type": "id"
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+[
+  {"name":"describe","valid":true,"wire":"{\"schema\":\"robot-exec/1\",\"call_id\":\"c0\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}","canonical":"{\"schema\":\"robot-exec/1\",\"call_id\":\"c0\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}"},
+  {"name":"heartbeat-u64-max","valid":true,"wire":"{\"schema\":\"robot-exec/1\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"heartbeat\",\"params\":{\"session_id\":\"s1\",\"sequence\":\"18446744073709551615\"}}}"},
+  {"name":"heartbeat-overflow","valid":false,"wire":"{\"schema\":\"robot-exec/1\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"heartbeat\",\"params\":{\"session_id\":\"s1\",\"sequence\":\"18446744073709551616\"}}}"},
+  {"name":"duplicate-call-id","valid":false,"wire":"{\"schema\":\"robot-exec/1\",\"call_id\":\"c0\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}"},
+  {"name":"unknown-version","valid":false,"wire":"{\"schema\":\"robot-exec/2\",\"call_id\":\"c0\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}"}
+]

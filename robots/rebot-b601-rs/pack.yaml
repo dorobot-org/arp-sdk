@@ -1,0 +1,54 @@
+apiVersion: openrobot.dev/v1alpha1
+kind: RobotPack
+
+metadata:
+  name: rebot-b601-rs
+  version: 1.0.0
+
+# reBot B601-RS: a table-top six-joint arm (RobStride motors on CAN) with its
+# gripper, packaged by rebot-b601-rs-dora-node as a dora-moveit arm package.
+# robot-gateway serves it as an arm-only robot-exec/2 robot: its ArmProvider
+# speaks arm-exec/2 over robot-local UDP to dora-moveit's arm_command in
+# managed mode. Example profile: examples/profiles/rebot-b601-rs.profile.json.
+#
+# The verbs below are robot-exec/2 operations (protocol robot-exec/2), not
+# robot-control-v1 vendor verbs: arm_move and gripper are the operations of
+# the robot's DeviceDefinitionV2, submitted with submit_motion.
+#
+# No base: the robot drives nowhere, so it provides no navigation capability
+# and an app that requires robot.navigation.* is refused before any motion.
+# Arm and gripper motion are full_actuation, so an app capped at safe_motion
+# cannot bind them.
+#
+# No hardware e-stop is claimed. `stop` is the SDK's stop (whole robot or one
+# resource), confirmed only by the arm's own stop evidence; the arm's e-stop
+# stays with the operator, outside the SDK.
+robot:
+  vendor: rebot
+  model: b601-rs
+  embodiment: manipulator
+
+safetyPrimitives:
+  - name: stop
+    verb: stop
+  - name: heartbeat
+    verb: heartbeat
+  - name: release-control
+    verb: release_session
+
+provides:
+  capabilities:
+    - id: robot.manipulation.arm-move
+      version: 1.0.0
+      operations:
+        start: {protocol: robot-exec/2, verb: arm_move, safetyTier: full_actuation}
+        cancel: {protocol: robot-exec/2, verb: request_cancel, safetyTier: full_actuation}
+    - id: robot.manipulation.gripper
+      version: 1.0.0
+      operations:
+        start: {protocol: robot-exec/2, verb: gripper, safetyTier: full_actuation}
+        cancel: {protocol: robot-exec/2, verb: request_cancel, safetyTier: full_actuation}
+    - id: robot.state.snapshot
+      version: 1.0.0
+      operations:
+        start: {protocol: robot-exec/2, verb: read_state, safetyTier: observe}

@@ -1,0 +1,18 @@
+id: open-robot-conformance-zenoh-bridge
+version: 0.1.0
+class_path: arp_sdk.conformance.zenoh_bridge_node.node:ZenohBridgeNode
+spec_version: "1.0.0"
+vendor: demo
+model: conformance-zenoh-bridge
+inputs:
+  - cmd_response   # from vendor_node
+  - capabilities   # from vendor_node
+  - state          # from vendor_node
+  - safety_event   # from vendor_node
+outputs:
+  - cmd_request    # to vendor_node
+config:
+  robot_id: ""                          # scopes the key prefix
+  zenoh_listen: "tcp/127.0.0.1:0"       # loopback only — no multicast
+  zenoh_connect: ""                     # peer mode; harness connects in
+restart_policy: never

@@ -1,0 +1,374 @@
+{
+ "$id": "https://open-robot-stack.invalid/contracts/capabilities/schema.json",
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "api": {
+      "const": "nav_api"
+     }
+    },
+    "required": [
+     "api"
+    ]
+   },
+   "then": {
+    "properties": {
+     "config_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+     },
+     "limits": {
+      "properties": {
+       "max_angular": {
+        "minimum": 0,
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max_linear": {
+        "minimum": 0,
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "max_reverse": {
+        "minimum": 0,
+        "type": [
+         "number",
+         "null"
+        ]
+       },
+       "reverse": {
+        "type": [
+         "boolean",
+         "null"
+        ]
+       }
+      },
+      "required": [
+       "max_linear",
+       "max_angular",
+       "max_reverse",
+       "reverse"
+      ]
+     },
+     "rc": {
+      "type": [
+       "boolean",
+       "null"
+      ]
+     },
+     "resources": {
+      "const": [
+       "base"
+      ]
+     }
+    },
+    "required": [
+     "config_sha256"
+    ]
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "api": {
+      "const": "arm_api"
+     }
+    },
+    "required": [
+     "api"
+    ]
+   },
+   "then": {
+    "properties": {
+     "chains": {
+      "items": {
+       "properties": {
+        "commandable": {
+         "type": "boolean"
+        },
+        "joints": {
+         "items": {
+          "properties": {
+           "lower": {
+            "type": "number"
+           },
+           "name": {
+            "minLength": 1,
+            "type": "string"
+           },
+           "upper": {
+            "type": "number"
+           },
+           "velocity": {
+            "exclusiveMinimum": 0,
+            "type": "number"
+           }
+          },
+          "required": [
+           "name",
+           "lower",
+           "upper",
+           "velocity"
+          ],
+          "type": "object"
+         },
+         "minItems": 1,
+         "type": "array"
+        },
+        "name": {
+         "minLength": 1,
+         "type": "string"
+        },
+        "named_poses": {
+         "items": {
+          "minLength": 1,
+          "type": "string"
+         },
+         "type": "array",
+         "uniqueItems": true
+        }
+       },
+       "required": [
+        "name",
+        "commandable",
+        "joints",
+        "named_poses"
+       ],
+       "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+     },
+     "description_sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+     },
+     "end_effector": {
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "properties": {
+         "kind": {
+          "const": "gripper"
+         }
+        },
+        "required": [
+         "kind"
+        ],
+        "type": "object"
+       }
+      ]
+     },
+     "limits": {
+      "properties": {
+       "max_relative_step_m": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+       },
+       "motion_timeout_s": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+       },
+       "workspace": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "properties": {
+           "max": {
+            "items": {
+             "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+           },
+           "min": {
+            "items": {
+             "type": "number"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+           }
+          },
+          "required": [
+           "min",
+           "max"
+          ],
+          "type": "object"
+         }
+        ]
+       }
+      },
+      "required": [
+       "max_relative_step_m",
+       "workspace",
+       "motion_timeout_s"
+      ]
+     },
+     "resources": {
+      "enum": [
+       [
+        "arm"
+       ],
+       [
+        "arm",
+        "gripper"
+       ]
+      ]
+     },
+     "tolerances": {
+      "properties": {
+       "ee_timeout_s": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+       }
+      },
+      "type": "object"
+     }
+    },
+    "required": [
+     "description_sha256",
+     "chains",
+     "end_effector",
+     "tolerances"
+    ]
+   }
+  }
+ ],
+ "description": "The shared top-level shape of a component's read-only capabilities reply (spec \u00a71.1). Unknown fields are allowed: a newer minor may add them. Rules a schema cannot state (one commandable chain, lower < upper, Nav limits all null or all numbers, resources following end_effector, the pin) are checked by robot_gateway.providers.capabilities.check_capabilities; see README.md.",
+ "properties": {
+  "api": {
+   "enum": [
+    "nav_api",
+    "arm_api"
+   ]
+  },
+  "commands": {
+   "additionalProperties": {
+    "properties": {
+     "params": {
+      "type": "object"
+     },
+     "ports": {
+      "items": {
+       "minLength": 1,
+       "type": "string"
+      },
+      "type": "array",
+      "uniqueItems": true
+     }
+    },
+    "required": [
+     "ports",
+     "params"
+    ],
+    "type": "object"
+   },
+   "type": "object"
+  },
+  "frames": {
+   "items": {
+    "minLength": 1,
+    "type": "string"
+   },
+   "minItems": 1,
+   "type": "array",
+   "uniqueItems": true
+  },
+  "instance_id": {
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+   "type": "string"
+  },
+  "limits": {
+   "type": "object"
+  },
+  "ports": {
+   "properties": {
+    "app": {
+     "maximum": 65535,
+     "minimum": 1,
+     "type": [
+      "integer",
+      "null"
+     ]
+    },
+    "operator": {
+     "maximum": 65535,
+     "minimum": 1,
+     "type": "integer"
+    }
+   },
+   "required": [
+    "operator",
+    "app"
+   ],
+   "type": "object"
+  },
+  "resources": {
+   "items": {
+    "enum": [
+     "base",
+     "arm",
+     "gripper"
+    ]
+   },
+   "minItems": 1,
+   "type": "array",
+   "uniqueItems": true
+  },
+  "robot": {
+   "minLength": 1,
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "units": {
+   "additionalProperties": {
+    "type": "string"
+   },
+   "properties": {
+    "angle": {
+     "const": "rad"
+    },
+    "position": {
+     "const": "m"
+    }
+   },
+   "required": [
+    "position",
+    "angle"
+   ],
+   "type": "object"
+  },
+  "version": {
+   "pattern": "^(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})$",
+   "type": "string"
+  }
+ },
+ "required": [
+  "api",
+  "version",
+  "robot",
+  "instance_id",
+  "resources",
+  "commands",
+  "limits",
+  "frames",
+  "units",
+  "ports"
+ ],
+ "title": "Component capabilities (nav_api 1.5, arm_api 1.0)",
+ "type": "object"
+}

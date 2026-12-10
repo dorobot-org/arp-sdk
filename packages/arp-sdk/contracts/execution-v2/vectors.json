@@ -1,0 +1,8725 @@
+{
+ "comment": "robot-exec/2 vectors. models: each value with the model kind that must accept or refuse it (robot_model::validate_value, _native.validate_model / decode_model). wire: robot-exec/2 requests for validate_request_v2, with the canonical encoding where given. Values follow contracts/capabilities/vectors.json.",
+ "models": [
+  {
+   "name": "definition_base_arm_gripper",
+   "kind": "DeviceDefinitionV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": true
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_base_only",
+   "kind": "DeviceDefinitionV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     }
+    ],
+    "frames": [
+     "map"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "gripper_limits_empty",
+   "kind": "ComponentLimits",
+   "valid": true,
+   "value": {
+    "gripper": {}
+   }
+  },
+  {
+   "name": "gripper_limits_arm_api_1_0",
+   "kind": "ComponentLimits",
+   "valid": true,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "motion_move_to",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "move_to",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": null,
+    "mode": "static_target",
+    "observation": null,
+    "limits": {
+     "linear_speed_m_s": 0.2,
+     "angular_speed_rad_s": 0.1
+    },
+    "budget_ns": "60000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_named",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "arm_named",
+    "name": "home",
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_joints",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "arm_joints",
+    "positions": {
+     "j1": 0.0,
+     "j2": 0.5,
+     "j3": -0.5,
+     "j4": 1.0
+    },
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_pose",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "arm_pose",
+    "position": [
+     0.3,
+     0.0,
+     0.4
+    ],
+    "orientation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "frame": "arm_base",
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_relative",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "arm_relative",
+    "dx": 0.02,
+    "dy": 0.0,
+    "dz": -0.01,
+    "frame": "arm_base",
+    "plan_only": true,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_gripper",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "gripper",
+    "position": 1.0,
+    "effort": null,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "stop_scope_robot",
+   "kind": "StopScope",
+   "valid": true,
+   "value": {
+    "robot": true
+   }
+  },
+  {
+   "name": "stop_scope_resource",
+   "kind": "StopScope",
+   "valid": true,
+   "value": {
+    "resource": "arm"
+   }
+  },
+  {
+   "name": "result_arm_motion",
+   "kind": "TaskResult",
+   "valid": true,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.499
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_gripper",
+   "kind": "TaskResult",
+   "valid": true,
+   "value": {
+    "kind": "gripper",
+    "executed": true,
+    "measured": {
+     "outcome": "blocked",
+     "position": 0.42,
+     "source_id": "arm",
+     "seq": "43",
+     "sampled_at": {
+      "value_ns": "5100",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_base",
+   "kind": "StopEvidenceV2",
+   "valid": true,
+   "value": {
+    "kind": "base",
+    "robot_id": "r1",
+    "resource": "base",
+    "control_epoch": "3",
+    "source_id": "chassis",
+    "sampled_at": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "confirmed_at": {
+     "value_ns": "2100",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "linear_speed_m_s": 0.0,
+    "angular_speed_rad_s": 0.0
+   }
+  },
+  {
+   "name": "stop_evidence_arm",
+   "kind": "StopEvidenceV2",
+   "valid": true,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "confirmed"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "2200",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "40",
+    "last_seq": "44",
+    "samples": "5",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": 0.0004,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_gripper_estop",
+   "kind": "StopEvidenceV2",
+   "valid": true,
+   "value": {
+    "kind": "gripper",
+    "robot_id": "r1",
+    "resource": "gripper",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "sampled_at": {
+     "value_ns": "2100",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "state": "failed",
+    "fault": "estop"
+   }
+  },
+  {
+   "name": "state_base_and_arm",
+   "kind": "RobotStateV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": 0.0,
+    "source_timestamp": {
+     "value_ns": "1000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "source_id": "pose_fuser",
+    "valid": true,
+    "availability": {
+     "online": true,
+     "fault": null,
+     "occupied": false,
+     "observed_at": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    },
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    }
+   }
+  },
+  {
+   "name": "state_base_only",
+   "kind": "RobotStateV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": 0.0,
+    "source_timestamp": {
+     "value_ns": "1000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "source_id": "pose_fuser",
+    "valid": true,
+    "availability": {
+     "online": true,
+     "fault": null,
+     "occupied": false,
+     "observed_at": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    },
+    "arm": null
+   }
+  },
+  {
+   "name": "definition_duplicate_resource",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_components_out_of_order",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_resource_not_named_for_kind",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "manipulator",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_without_base",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_arm_gripper_without_base",
+   "kind": "DeviceDefinitionV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.0,
+     "angular_speed_rad_s": 0.0
+    },
+    "components": [
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_arm_only",
+   "kind": "DeviceDefinitionV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     }
+    ],
+    "frames": [
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.0,
+     "angular_speed_rad_s": 0.0
+    },
+    "components": [
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_arm_only_with_linear_speed",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.0
+    },
+    "components": [
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_arm_only_with_angular_speed",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     }
+    ],
+    "frames": [
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.0,
+     "angular_speed_rad_s": 0.1
+    },
+    "components": [
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_gripper_without_arm",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_limits_kind_mismatch",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_component_frame_not_a_robot_frame",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_component_frames_empty",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_static_limits_differ_from_base",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.5,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_operation_resources_empty",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": []
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_operation_resources_unordered",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "arm",
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_operation_resources_repeated",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base",
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_operation_resource_not_a_component",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base",
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_units_not_m_and_rad",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "deg"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_position_unit_missing",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_config_digest_not_hex",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_api_version_not_major_minor",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_unknown_field",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ],
+    "extra": 1
+   }
+  },
+  {
+   "name": "definition_component_unknown_field",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "extra": 1,
+      "reports_rc": false
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "arm_limits_lower_above_upper",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": 3.0,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_lower_equals_upper",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": 2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_velocity_zero",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 0.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_joint_names_repeated",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      },
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_joints_empty",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_workspace_inverted",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": {
+      "min": [
+       0.0,
+       0.0,
+       1.0
+      ],
+      "max": [
+       1.0,
+       1.0,
+       0.0
+      ]
+     },
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_motion_timeout_zero",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 0.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "arm_limits_step_negative",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "arm": {
+     "joints": [
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": -0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "gripper_position_min_not_below_max",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 1.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "gripper_position_bound_outside_unit",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.5,
+      "open": 1.5,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "gripper_position_open_not_an_end",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 0.5,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "gripper_position_open_equals_closed",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 0.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "gripper_effort_min_not_below_max",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 1.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "gripper_effort_negative",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": -0.1,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    }
+   }
+  },
+  {
+   "name": "gripper_unknown_key",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0,
+     "aperture_m": 0.08
+    }
+   }
+  },
+  {
+   "name": "gripper_negative_timeout",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": -1.0
+    }
+   }
+  },
+  {
+   "name": "gripper_zero_timeout",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 0.0
+    }
+   }
+  },
+  {
+   "name": "limits_two_kinds",
+   "kind": "ComponentLimits",
+   "valid": false,
+   "value": {
+    "gripper": {
+     "kind": "gripper",
+     "position": {
+      "min": 0.0,
+      "max": 1.0,
+      "open": 1.0,
+      "closed": 0.0
+     },
+     "effort": {
+      "min": 0.0,
+      "max": 1.0
+     },
+     "command_timeout_s": 5.0
+    },
+    "arm": {
+     "joints": [
+      {
+       "lower": -2.8,
+       "name": "j1",
+       "upper": 2.8,
+       "velocity": 2.0
+      },
+      {
+       "lower": -1.5,
+       "name": "j2",
+       "upper": 2.0,
+       "velocity": 1.5
+      },
+      {
+       "lower": -2.2,
+       "name": "j3",
+       "upper": 1.2,
+       "velocity": 2.5
+      },
+      {
+       "lower": -2.0,
+       "name": "j4",
+       "upper": 2.6,
+       "velocity": 3.0
+      }
+     ],
+     "max_relative_step_m": 0.1,
+     "workspace": null,
+     "motion_timeout_s": 30.0,
+     "named_poses": [
+      "home",
+      "ready",
+      "safe"
+     ]
+    }
+   }
+  },
+  {
+   "name": "motion_gripper_position_outside_unit",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "position": 1.2,
+    "effort": null,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_gripper_effort_outside_unit",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "position": 1.0,
+    "effort": -0.5,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_joints_empty",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_joints",
+    "positions": {},
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_joints_empty_name",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_joints",
+    "positions": {
+     "j1": 0.0,
+     "j2": 0.5,
+     "j3": -0.5,
+     "j4": 1.0,
+     "": 0.1
+    },
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_pose_orientation_not_unit",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_pose",
+    "position": [
+     0.3,
+     0.0,
+     0.4
+    ],
+    "orientation": [
+     0,
+     0,
+     0,
+     2.0
+    ],
+    "frame": "arm_base",
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_pose_frame_empty",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_pose",
+    "position": [
+     0.3,
+     0.0,
+     0.4
+    ],
+    "orientation": [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ],
+    "frame": "",
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_named_empty",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_named",
+    "name": "",
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_budget_zero",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_named",
+    "name": "home",
+    "plan_only": false,
+    "budget_ns": "0",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_arm_plan_only_missing",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_named",
+    "name": "home",
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_move_to_budget_zero",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "move_to",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": null,
+    "mode": "static_target",
+    "observation": null,
+    "limits": {
+     "linear_speed_m_s": 0.2,
+     "angular_speed_rad_s": 0.1
+    },
+    "budget_ns": "0",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_unknown_kind",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_dance",
+    "name": "home",
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_unknown_field",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "arm_relative",
+    "dx": 0.02,
+    "dy": 0.0,
+    "dz": -0.01,
+    "frame": "arm_base",
+    "plan_only": true,
+    "budget_ns": "30000000000",
+    "valid_until": null,
+    "speed": 1.0
+   }
+  },
+  {
+   "name": "stop_scope_both",
+   "kind": "StopScope",
+   "valid": false,
+   "value": {
+    "robot": true,
+    "resource": "arm"
+   }
+  },
+  {
+   "name": "stop_scope_neither",
+   "kind": "StopScope",
+   "valid": false,
+   "value": {}
+  },
+  {
+   "name": "stop_scope_robot_false",
+   "kind": "StopScope",
+   "valid": false,
+   "value": {
+    "robot": false
+   }
+  },
+  {
+   "name": "stop_scope_robot_null_only",
+   "kind": "StopScope",
+   "valid": false,
+   "value": {
+    "robot": null
+   }
+  },
+  {
+   "name": "stop_scope_unknown_field",
+   "kind": "StopScope",
+   "valid": false,
+   "value": {
+    "robot": true,
+    "all": true
+   }
+  },
+  {
+   "name": "stop_evidence_arm_samples_not_contiguous",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "confirmed"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "2200",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "40",
+    "last_seq": "44",
+    "samples": "4",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": 0.0004,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_arm_last_before_first",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "confirmed"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "2200",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "45",
+    "last_seq": "44",
+    "samples": "5",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": 0.0004,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_arm_window_reversed",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "confirmed"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "1900",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "40",
+    "last_seq": "44",
+    "samples": "5",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": 0.0004,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_arm_window_two_domains",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "confirmed"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "2200",
+     "clock_domain": "other",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "40",
+    "last_seq": "44",
+    "samples": "5",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": 0.0004,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_arm_range_negative",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "confirmed"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "2200",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "40",
+    "last_seq": "44",
+    "samples": "5",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": -0.1,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_arm_not_confirmed",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "arm",
+    "robot_id": "r1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "adapter_stop": {
+     "id": "stop-7",
+     "state": "stopping"
+    },
+    "window_start": {
+     "value_ns": "2000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "window_end": {
+     "value_ns": "2200",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "first_seq": "40",
+    "last_seq": "44",
+    "samples": "5",
+    "max_gap_ns": "50000000",
+    "joint_position_range_rad": {
+     "j1": 0.0004,
+     "j2": 0.0,
+     "j3": 0.001,
+     "j4": 0.0
+    }
+   }
+  },
+  {
+   "name": "stop_evidence_gripper_moving",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "robot_id": "r1",
+    "resource": "gripper",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "sampled_at": {
+     "value_ns": "2100",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "state": "moving",
+    "fault": null
+   }
+  },
+  {
+   "name": "stop_evidence_gripper_failed_other_fault",
+   "kind": "StopEvidenceV2",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "robot_id": "r1",
+    "resource": "gripper",
+    "control_epoch": "3",
+    "source_id": "arm",
+    "sampled_at": {
+     "value_ns": "2100",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "state": "failed",
+    "fault": "overcurrent"
+   }
+  },
+  {
+   "name": "result_arm_motion_negative_duration",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": -1.0,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.499
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_gripper_unknown_outcome",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "executed": true,
+    "measured": {
+     "outcome": "open",
+     "position": 0.42,
+     "source_id": "arm",
+     "seq": "43",
+     "sampled_at": {
+      "value_ns": "5100",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    }
+   }
+  },
+  {
+   "name": "state_arm_names_and_positions_differ",
+   "kind": "RobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": 0.0,
+    "source_timestamp": {
+     "value_ns": "1000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "source_id": "pose_fuser",
+    "valid": true,
+    "availability": {
+     "online": true,
+     "fault": null,
+     "occupied": false,
+     "observed_at": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    },
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    }
+   }
+  },
+  {
+   "name": "state_arm_repeated_joint",
+   "kind": "RobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": 0.0,
+    "source_timestamp": {
+     "value_ns": "1000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "source_id": "pose_fuser",
+    "valid": true,
+    "availability": {
+     "online": true,
+     "fault": null,
+     "occupied": false,
+     "observed_at": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    },
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j1",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    }
+   }
+  },
+  {
+   "name": "state_arm_tool_orientation_not_unit",
+   "kind": "RobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "frame": "map",
+    "x": 1.0,
+    "y": 2.0,
+    "yaw": 0.0,
+    "source_timestamp": {
+     "value_ns": "1000",
+     "clock_domain": "local_boot_monotonic:b1",
+     "uncertainty_ns": "0"
+    },
+    "source_id": "pose_fuser",
+    "valid": true,
+    "availability": {
+     "online": true,
+     "fault": null,
+     "occupied": false,
+     "observed_at": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    },
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       0.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    }
+   }
+  },
+  {
+   "name": "arm_state_robot_with_sample",
+   "kind": "ArmRobotStateV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    },
+    "resources": [
+     {
+      "resource": "arm",
+      "control_epoch": "3",
+      "latched": false
+     },
+     {
+      "resource": "gripper",
+      "control_epoch": "3",
+      "latched": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "arm_state_robot_without_sample",
+   "kind": "ArmRobotStateV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "arm": null,
+    "resources": [
+     {
+      "resource": "arm",
+      "control_epoch": "4",
+      "latched": true
+     },
+     {
+      "resource": "gripper",
+      "control_epoch": "4",
+      "latched": true
+     }
+    ]
+   }
+  },
+  {
+   "name": "arm_state_robot_with_base_pose",
+   "kind": "ArmRobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    },
+    "x": 1.0,
+    "resources": [
+     {
+      "resource": "arm",
+      "control_epoch": "3",
+      "latched": false
+     },
+     {
+      "resource": "gripper",
+      "control_epoch": "3",
+      "latched": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "arm_state_robot_names_and_positions_differ",
+   "kind": "ArmRobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    },
+    "resources": [
+     {
+      "resource": "arm",
+      "control_epoch": "3",
+      "latched": false
+     },
+     {
+      "resource": "gripper",
+      "control_epoch": "3",
+      "latched": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "arm_state_robot_repeated_resource",
+   "kind": "ArmRobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    },
+    "resources": [
+     {
+      "resource": "arm",
+      "control_epoch": "3",
+      "latched": false
+     },
+     {
+      "resource": "arm",
+      "control_epoch": "3",
+      "latched": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "arm_state_robot_without_resources",
+   "kind": "ArmRobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    },
+    "resources": []
+   }
+  },
+  {
+   "name": "arm_state_robot_missing_resources",
+   "kind": "ArmRobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    }
+   }
+  },
+  {
+   "name": "arm_state_robot_epoch_not_a_decimal_string",
+   "kind": "ArmRobotStateV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "arm": {
+     "joints": {
+      "names": [
+       "j1",
+       "j2",
+       "j3",
+       "j4"
+      ],
+      "positions": [
+       0.0,
+       0.5,
+       -0.5,
+       1.0
+      ]
+     },
+     "tool_pose": {
+      "position": [
+       0.3,
+       0.0,
+       0.4
+      ],
+      "orientation": [
+       0.0,
+       0.0,
+       0.0,
+       1.0
+      ],
+      "frame": "arm_base"
+     },
+     "gripper": {
+      "position": 1.0,
+      "state": "idle"
+     },
+     "source_timestamp": {
+      "value_ns": "1000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "source_id": "arm",
+     "valid": true
+    },
+    "resources": [
+     {
+      "resource": "arm",
+      "control_epoch": 3,
+      "latched": false
+     },
+     {
+      "resource": "gripper",
+      "control_epoch": "3",
+      "latched": false
+     }
+    ]
+   }
+  },
+  {
+   "name": "session_v2_base_and_arm",
+   "kind": "SessionV2",
+   "value": {
+    "session_id": "s-1",
+    "robot_id": "r1",
+    "namespace_id": "ns-1",
+    "heartbeat_interval_ns": "80000000",
+    "expires_at_ns": "300000000",
+    "boot_id": "boot-1",
+    "claims": [
+     {
+      "resource": "base",
+      "control_epoch": "2"
+     },
+     {
+      "resource": "arm",
+      "control_epoch": "5"
+     }
+    ]
+   },
+   "valid": true
+  },
+  {
+   "name": "session_v2_unclaimed",
+   "kind": "SessionV2",
+   "value": {
+    "session_id": "s-1",
+    "robot_id": "r1",
+    "namespace_id": "ns-1",
+    "heartbeat_interval_ns": "80000000",
+    "expires_at_ns": "300000000",
+    "boot_id": "boot-1",
+    "claims": []
+   },
+   "valid": true
+  },
+  {
+   "name": "session_snapshot_v2_released",
+   "kind": "SessionSnapshotV2",
+   "value": {
+    "session": {
+     "session_id": "s-1",
+     "robot_id": "r1",
+     "namespace_id": "ns-1",
+     "heartbeat_interval_ns": "80000000",
+     "expires_at_ns": "300000000",
+     "boot_id": "boot-1",
+     "claims": []
+    },
+    "released": true,
+    "stop_handles": [
+     {
+      "robot_id": "r1",
+      "resource": "arm",
+      "stop_request_id": "ns-1:release-s-1-arm",
+      "control_epoch": "5"
+     }
+    ]
+   },
+   "valid": true
+  },
+  {
+   "name": "session_v2_claims_out_of_order",
+   "kind": "SessionV2",
+   "value": {
+    "session_id": "s-1",
+    "robot_id": "r1",
+    "namespace_id": "ns-1",
+    "heartbeat_interval_ns": "80000000",
+    "expires_at_ns": "300000000",
+    "boot_id": "boot-1",
+    "claims": [
+     {
+      "resource": "arm",
+      "control_epoch": "5"
+     },
+     {
+      "resource": "base",
+      "control_epoch": "2"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "session_v2_claims_repeated",
+   "kind": "SessionV2",
+   "value": {
+    "session_id": "s-1",
+    "robot_id": "r1",
+    "namespace_id": "ns-1",
+    "heartbeat_interval_ns": "80000000",
+    "expires_at_ns": "300000000",
+    "boot_id": "boot-1",
+    "claims": [
+     {
+      "resource": "base",
+      "control_epoch": "2"
+     },
+     {
+      "resource": "base",
+      "control_epoch": "2"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "session_v2_claims_unknown_resource",
+   "kind": "SessionV2",
+   "value": {
+    "session_id": "s-1",
+    "robot_id": "r1",
+    "namespace_id": "ns-1",
+    "heartbeat_interval_ns": "80000000",
+    "expires_at_ns": "300000000",
+    "boot_id": "boot-1",
+    "claims": [
+     {
+      "resource": "lidar",
+      "control_epoch": "1"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "session_snapshot_v2_released_but_claiming",
+   "kind": "SessionSnapshotV2",
+   "value": {
+    "session": {
+     "session_id": "s-1",
+     "robot_id": "r1",
+     "namespace_id": "ns-1",
+     "heartbeat_interval_ns": "80000000",
+     "expires_at_ns": "300000000",
+     "boot_id": "boot-1",
+     "claims": [
+      {
+       "resource": "base",
+       "control_epoch": "2"
+      },
+      {
+       "resource": "arm",
+       "control_epoch": "5"
+      }
+     ]
+    },
+    "released": true,
+    "stop_handles": [
+     {
+      "robot_id": "r1",
+      "resource": "arm",
+      "stop_request_id": "ns-1:release-s-1-arm",
+      "control_epoch": "5"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "session_snapshot_v2_stop_handle_other_robot",
+   "kind": "SessionSnapshotV2",
+   "value": {
+    "session": {
+     "session_id": "s-1",
+     "robot_id": "r1",
+     "namespace_id": "ns-1",
+     "heartbeat_interval_ns": "80000000",
+     "expires_at_ns": "300000000",
+     "boot_id": "boot-1",
+     "claims": []
+    },
+    "released": true,
+    "stop_handles": [
+     {
+      "robot_id": "r2",
+      "resource": "arm",
+      "stop_request_id": "ns-1:release-s-1-arm",
+      "control_epoch": "5"
+     }
+    ]
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_robot_partial",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "unknown",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r1",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     },
+     "arm": {
+      "control_epoch": "3",
+      "stop_status": "unknown",
+      "evidence": null
+     },
+     "gripper": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     }
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "stop_snapshot_v2_robot_confirmed",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "confirmed",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r1",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     },
+     "arm": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "arm",
+       "robot_id": "r1",
+       "resource": "arm",
+       "control_epoch": "3",
+       "source_id": "arm",
+       "adapter_stop": {
+        "id": "stop-7",
+        "state": "confirmed"
+       },
+       "window_start": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "window_end": {
+        "value_ns": "2200",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "first_seq": "40",
+       "last_seq": "44",
+       "samples": "5",
+       "max_gap_ns": "50000000",
+       "joint_position_range_rad": {
+        "j1": 0.0004,
+        "j2": 0.0,
+        "j3": 0.001,
+        "j4": 0.0
+       }
+      }
+     },
+     "gripper": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "gripper",
+       "robot_id": "r1",
+       "resource": "gripper",
+       "control_epoch": "3",
+       "source_id": "arm",
+       "sampled_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "state": "failed",
+       "fault": "estop"
+      }
+     }
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "stop_snapshot_v2_arm_domain",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "resource": "gripper"
+    },
+    "stop_status": "stopping",
+    "per_resource": {
+     "arm": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     },
+     "gripper": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     }
+    }
+   },
+   "valid": true
+  },
+  {
+   "name": "stop_snapshot_v2_confirmed_while_one_unknown",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "confirmed",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r1",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     },
+     "arm": {
+      "control_epoch": "3",
+      "stop_status": "unknown",
+      "evidence": null
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_stopping_while_one_unknown",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "stopping",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     },
+     "arm": {
+      "control_epoch": "3",
+      "stop_status": "unknown",
+      "evidence": null
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_confirmed_without_evidence",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "confirmed",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": null
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_evidence_before_confirmed",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "stopping",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r1",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_evidence_of_another_resource",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "confirmed",
+    "per_resource": {
+     "arm": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r1",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_evidence_of_another_epoch",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "confirmed",
+    "per_resource": {
+     "base": {
+      "control_epoch": "4",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r1",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_evidence_of_another_robot",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "confirmed",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "confirmed",
+      "evidence": {
+       "kind": "base",
+       "robot_id": "r2",
+       "resource": "base",
+       "control_epoch": "3",
+       "source_id": "chassis",
+       "sampled_at": {
+        "value_ns": "2000",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "confirmed_at": {
+        "value_ns": "2100",
+        "clock_domain": "local_boot_monotonic:b1",
+        "uncertainty_ns": "0"
+       },
+       "linear_speed_m_s": 0.0,
+       "angular_speed_rad_s": 0.0
+      }
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_empty",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "unknown",
+    "per_resource": {}
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_not_executed",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "not_executed",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "not_executed",
+      "evidence": null
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_scope_resource_missing",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "resource": "arm"
+    },
+    "stop_status": "stopping",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "stop_snapshot_v2_unknown_resource",
+   "kind": "StopSnapshotV2",
+   "value": {
+    "robot_id": "r1",
+    "stop_request_id": "ns-1:stop-1",
+    "scope": {
+     "robot": true
+    },
+    "stop_status": "stopping",
+    "per_resource": {
+     "base": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     },
+     "wheel": {
+      "control_epoch": "3",
+      "stop_status": "stopping",
+      "evidence": null
+     }
+    }
+   },
+   "valid": false
+  },
+  {
+   "name": "definition_base_without_reports_rc",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      }
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_arm_reports_rc",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": true
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      },
+      "reports_rc": false
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "definition_reports_rc_not_a_boolean",
+   "kind": "DeviceDefinitionV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "definition_version": "2",
+    "backend_versions": {
+     "nav_api": "nav-exec/2",
+     "nav_api_version": "1.5",
+     "nav_config_sha256": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+     "arm_api_version": "1.0",
+     "arm_description_sha256": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7"
+    },
+    "operations": [
+     {
+      "name": "move_to",
+      "description": "move to",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.move_to"
+      ],
+      "resources": [
+       "base"
+      ]
+     },
+     {
+      "name": "arm_move",
+      "description": "arm move",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.arm.move"
+      ],
+      "resources": [
+       "arm"
+      ]
+     },
+     {
+      "name": "gripper",
+      "description": "gripper",
+      "input_schema": {},
+      "result_schema": {},
+      "observation_policy": "static_target",
+      "required_permissions": [
+       "execution.gripper.move"
+      ],
+      "resources": [
+       "gripper"
+      ]
+     }
+    ],
+    "frames": [
+     "map",
+     "arm_base"
+    ],
+    "units": {
+     "position": "m",
+     "angle": "rad"
+    },
+    "static_limits": {
+     "linear_speed_m_s": 0.3,
+     "angular_speed_rad_s": 0.1472072816879318
+    },
+    "components": [
+     {
+      "resource": "base",
+      "kind": "mobile_base",
+      "api": {
+       "name": "nav_api",
+       "version": "1.5"
+      },
+      "config_digest": "41abc8410b6fd1bd7d0597f1ea25d94069decfc7a9c0bb37bdfaaf048cd0ece2",
+      "frames": [
+       "map"
+      ],
+      "limits": {
+       "mobile_base": {
+        "linear_speed_m_s": 0.3,
+        "angular_speed_rad_s": 0.1472072816879318,
+        "reverse_speed_m_s": 0.2
+       }
+      },
+      "reports_rc": null
+     },
+     {
+      "resource": "arm",
+      "kind": "arm",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "arm": {
+        "joints": [
+         {
+          "lower": -2.8,
+          "name": "j1",
+          "upper": 2.8,
+          "velocity": 2.0
+         },
+         {
+          "lower": -1.5,
+          "name": "j2",
+          "upper": 2.0,
+          "velocity": 1.5
+         },
+         {
+          "lower": -2.2,
+          "name": "j3",
+          "upper": 1.2,
+          "velocity": 2.5
+         },
+         {
+          "lower": -2.0,
+          "name": "j4",
+          "upper": 2.6,
+          "velocity": 3.0
+         }
+        ],
+        "max_relative_step_m": 0.1,
+        "workspace": null,
+        "motion_timeout_s": 30.0,
+        "named_poses": [
+         "home",
+         "ready",
+         "safe"
+        ]
+       }
+      }
+     },
+     {
+      "resource": "gripper",
+      "kind": "gripper",
+      "api": {
+       "name": "arm_api",
+       "version": "1.0"
+      },
+      "config_digest": "6b0d282d5508747b52c40754ee154794a3308d0e935fc311d16421ec2a7adab7",
+      "frames": [
+       "arm_base"
+      ],
+      "limits": {
+       "gripper": {
+        "kind": "gripper",
+        "position": {
+         "min": 0.0,
+         "max": 1.0,
+         "open": 1.0,
+         "closed": 0.0
+        },
+        "effort": {
+         "min": 0.0,
+         "max": 1.0
+        },
+        "command_timeout_s": 5.0
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "name": "result_arm_motion_plan_only",
+   "kind": "TaskResult",
+   "valid": true,
+   "value": {
+    "kind": "arm_motion",
+    "executed": false,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": null
+   }
+  },
+  {
+   "name": "result_arm_motion_executed_without_measured",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": null
+   }
+  },
+  {
+   "name": "result_arm_motion_plan_only_with_measured",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": false,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.499
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_arm_motion_outside_tolerance",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.6
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_arm_motion_measured_other_joints",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.0,
+      "j3": 0.5
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_arm_motion_plan_without_joints",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {}
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.499
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_arm_motion_negative_tolerance",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "arm",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.499
+     },
+     "tolerance_rad": -0.01
+    }
+   }
+  },
+  {
+   "name": "result_arm_motion_measured_without_source",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "arm_motion",
+    "executed": true,
+    "plan": {
+     "duration_s": 2.5,
+     "points": 50,
+     "max_joint_change_rad": 0.4,
+     "final_joints": {
+      "j1": 0.0,
+      "j2": 0.5
+     }
+    },
+    "measured": {
+     "source_id": "",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "5000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "positions": {
+      "j1": 0.001,
+      "j2": 0.499
+     },
+     "tolerance_rad": 0.01
+    }
+   }
+  },
+  {
+   "name": "result_gripper_without_stamp",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "executed": true,
+    "measured": {
+     "outcome": "blocked",
+     "position": 0.42,
+     "source_id": "arm",
+     "seq": "43"
+    }
+   }
+  },
+  {
+   "name": "result_gripper_position_outside_unit",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "executed": true,
+    "measured": {
+     "outcome": "blocked",
+     "position": 1.5,
+     "source_id": "arm",
+     "seq": "43",
+     "sampled_at": {
+      "value_ns": "5100",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    }
+   }
+  },
+  {
+   "name": "task_snapshot_v2_base_succeeded",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "base",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "navigation",
+     "goal": {
+      "frame": "map",
+      "x": 1.0,
+      "y": 2.0,
+      "yaw": null
+     },
+     "final_pose": {
+      "frame": "map",
+      "x": 1.02,
+      "y": 1.99,
+      "yaw": 0.0,
+      "source_id": "loc",
+      "source_timestamp": {
+       "value_ns": "4000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      }
+     },
+     "tolerance": {
+      "position_m": 0.1,
+      "yaw_rad": 0.1
+     },
+     "completed_at": {
+      "value_ns": "4000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "basis": "arrival"
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_arm_succeeded",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "arm_motion",
+     "executed": true,
+     "plan": {
+      "duration_s": 2.5,
+      "points": 50,
+      "max_joint_change_rad": 0.4,
+      "final_joints": {
+       "j1": 0.0,
+       "j2": 0.5
+      }
+     },
+     "measured": {
+      "source_id": "arm",
+      "seq": "42",
+      "sampled_at": {
+       "value_ns": "5000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "positions": {
+       "j1": 0.001,
+       "j2": 0.499
+      },
+      "tolerance_rad": 0.01
+     }
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_arm_plan_only",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "arm_motion",
+     "executed": false,
+     "plan": {
+      "duration_s": 2.5,
+      "points": 50,
+      "max_joint_change_rad": 0.4,
+      "final_joints": {
+       "j1": 0.0,
+       "j2": 0.5
+      }
+     },
+     "measured": null
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_gripper_succeeded",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "gripper",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "gripper",
+     "executed": true,
+     "measured": {
+      "outcome": "blocked",
+      "position": 0.42,
+      "source_id": "arm",
+      "seq": "43",
+      "sampled_at": {
+       "value_ns": "5100",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      }
+     }
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_base_cancelled_with_base_evidence",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "base",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "kind": "base",
+      "robot_id": "r1",
+      "resource": "base",
+      "control_epoch": "3",
+      "source_id": "chassis",
+      "sampled_at": {
+       "value_ns": "2000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "confirmed_at": {
+       "value_ns": "2100",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "linear_speed_m_s": 0.0,
+      "angular_speed_rad_s": 0.0
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_arm_cancelled_with_arm_evidence",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "kind": "arm",
+      "robot_id": "r1",
+      "resource": "arm",
+      "control_epoch": "3",
+      "source_id": "arm",
+      "adapter_stop": {
+       "id": "stop-7",
+       "state": "confirmed"
+      },
+      "window_start": {
+       "value_ns": "2000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "window_end": {
+       "value_ns": "2200",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "first_seq": "40",
+      "last_seq": "44",
+      "samples": "5",
+      "max_gap_ns": "50000000",
+      "joint_position_range_rad": {
+       "j1": 0.0004,
+       "j2": 0.0,
+       "j3": 0.001,
+       "j4": 0.0
+      }
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_gripper_cancelled_with_gripper_evidence",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "gripper",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "kind": "gripper",
+      "robot_id": "r1",
+      "resource": "gripper",
+      "control_epoch": "3",
+      "source_id": "arm",
+      "sampled_at": {
+       "value_ns": "2100",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "state": "failed",
+      "fault": "estop"
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_arm_running_stop_unknown",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "running",
+    "stop_status": "unknown",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_not_executed",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "failed",
+    "stop_status": "not_executed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "not_executed",
+     "evidence": {
+      "task_id": "t-1",
+      "control_epoch": "3",
+      "dispatch_fenced": true
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_result_of_another_kind",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "navigation",
+     "goal": {
+      "frame": "map",
+      "x": 1.0,
+      "y": 2.0,
+      "yaw": null
+     },
+     "final_pose": {
+      "frame": "map",
+      "x": 1.02,
+      "y": 1.99,
+      "yaw": 0.0,
+      "source_id": "loc",
+      "source_timestamp": {
+       "value_ns": "4000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      }
+     },
+     "tolerance": {
+      "position_m": 0.1,
+      "yaw_rad": 0.1
+     },
+     "completed_at": {
+      "value_ns": "4000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "basis": "arrival"
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_navigation_result_on_gripper",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "gripper",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "navigation",
+     "goal": {
+      "frame": "map",
+      "x": 1.0,
+      "y": 2.0,
+      "yaw": null
+     },
+     "final_pose": {
+      "frame": "map",
+      "x": 1.02,
+      "y": 1.99,
+      "yaw": 0.0,
+      "source_id": "loc",
+      "source_timestamp": {
+       "value_ns": "4000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      }
+     },
+     "tolerance": {
+      "position_m": 0.1,
+      "yaw_rad": 0.1
+     },
+     "completed_at": {
+      "value_ns": "4000",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     },
+     "basis": "arrival"
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_result_before_success",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "running",
+    "stop_status": "unknown",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "arm_motion",
+     "executed": true,
+     "plan": {
+      "duration_s": 2.5,
+      "points": 50,
+      "max_joint_change_rad": 0.4,
+      "final_joints": {
+       "j1": 0.0,
+       "j2": 0.5
+      }
+     },
+     "measured": {
+      "source_id": "arm",
+      "seq": "42",
+      "sampled_at": {
+       "value_ns": "5000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "positions": {
+       "j1": 0.001,
+       "j2": 0.499
+      },
+      "tolerance_rad": 0.01
+     }
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_evidence_of_another_resource",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "kind": "gripper",
+      "robot_id": "r1",
+      "resource": "gripper",
+      "control_epoch": "3",
+      "source_id": "arm",
+      "sampled_at": {
+       "value_ns": "2100",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "state": "failed",
+      "fault": "estop"
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_evidence_of_another_epoch",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "4",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "kind": "arm",
+      "robot_id": "r1",
+      "resource": "arm",
+      "control_epoch": "3",
+      "source_id": "arm",
+      "adapter_stop": {
+       "id": "stop-7",
+       "state": "confirmed"
+      },
+      "window_start": {
+       "value_ns": "2000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "window_end": {
+       "value_ns": "2200",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "first_seq": "40",
+      "last_seq": "44",
+      "samples": "5",
+      "max_gap_ns": "50000000",
+      "joint_position_range_rad": {
+       "j1": 0.0004,
+       "j2": 0.0,
+       "j3": 0.001,
+       "j4": 0.0
+      }
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_evidence_of_another_robot",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "kind": "arm",
+      "robot_id": "r2",
+      "resource": "arm",
+      "control_epoch": "3",
+      "source_id": "arm",
+      "adapter_stop": {
+       "id": "stop-7",
+       "state": "confirmed"
+      },
+      "window_start": {
+       "value_ns": "2000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "window_end": {
+       "value_ns": "2200",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "first_seq": "40",
+      "last_seq": "44",
+      "samples": "5",
+      "max_gap_ns": "50000000",
+      "joint_position_range_rad": {
+       "j1": 0.0004,
+       "j2": 0.0,
+       "j3": 0.001,
+       "j4": 0.0
+      }
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_v1_base_evidence_without_kind",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "base",
+    "phase": "cancelled",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "stopped",
+     "evidence": {
+      "robot_id": "r1",
+      "resource": "base",
+      "control_epoch": "3",
+      "source_id": "chassis",
+      "sampled_at": {
+       "value_ns": "2000",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "confirmed_at": {
+       "value_ns": "2100",
+       "clock_domain": "local_boot_monotonic:b1",
+       "uncertainty_ns": "0"
+      },
+      "linear_speed_m_s": 0.0,
+      "angular_speed_rad_s": 0.0
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_not_executed_of_another_task",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "failed",
+    "stop_status": "not_executed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": {
+     "kind": "not_executed",
+     "evidence": {
+      "task_id": "t-2",
+      "control_epoch": "3",
+      "dispatch_fenced": true
+     }
+    },
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_unknown_resource",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "wheel",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_unknown_field",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": null,
+    "error": null,
+    "extra": 1
+   }
+  },
+  {
+   "name": "result_gripper_plan_only",
+   "kind": "TaskResult",
+   "valid": true,
+   "value": {
+    "kind": "gripper",
+    "executed": false,
+    "measured": null
+   }
+  },
+  {
+   "name": "result_gripper_executed_without_measured",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "executed": true,
+    "measured": null
+   }
+  },
+  {
+   "name": "result_gripper_plan_only_with_measured",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "gripper",
+    "executed": false,
+    "measured": {
+     "outcome": "blocked",
+     "position": 0.42,
+     "source_id": "arm",
+     "seq": "43",
+     "sampled_at": {
+      "value_ns": "5100",
+      "clock_domain": "local_boot_monotonic:b1",
+      "uncertainty_ns": "0"
+     }
+    }
+   }
+  },
+  {
+   "name": "task_snapshot_v2_gripper_plan_only",
+   "kind": "TaskSnapshotV2",
+   "valid": true,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "gripper",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": {
+     "kind": "gripper",
+     "executed": false,
+     "measured": null
+    },
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_base_succeeded_without_result",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "base",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_arm_succeeded_without_result",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "arm",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "task_snapshot_v2_gripper_succeeded_without_result",
+   "kind": "TaskSnapshotV2",
+   "valid": false,
+   "value": {
+    "handle": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "resource": "gripper",
+    "phase": "succeeded",
+    "stop_status": "confirmed",
+    "control_epoch": "3",
+    "backend_goal_id": "g-1",
+    "cursor": {
+     "service_epoch": "se-1",
+     "event_seq": "7"
+    },
+    "result": null,
+    "evidence": null,
+    "error": null
+   }
+  },
+  {
+   "name": "dispatch_intent_v2_arm",
+   "kind": "DispatchIntentV2",
+   "valid": true,
+   "value": {
+    "backend_instance": "arm-inst-1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "arm_named",
+     "name": "home",
+     "plan_only": false,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_intent_v2_gripper_plan_only",
+   "kind": "DispatchIntentV2",
+   "valid": true,
+   "value": {
+    "backend_instance": "arm-inst-1",
+    "resource": "gripper",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "gripper",
+     "position": 1.0,
+     "effort": null,
+     "plan_only": true,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_intent_v2_move_to",
+   "kind": "DispatchIntentV2",
+   "valid": false,
+   "value": {
+    "backend_instance": "arm-inst-1",
+    "resource": "base",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "move_to",
+     "frame": "map",
+     "x": 1.0,
+     "y": 2.0,
+     "yaw": null,
+     "mode": "static_target",
+     "observation": null,
+     "limits": {
+      "linear_speed_m_s": 0.2,
+      "angular_speed_rad_s": 0.1
+     },
+     "budget_ns": "60000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_intent_v2_kind_not_resource",
+   "kind": "DispatchIntentV2",
+   "valid": false,
+   "value": {
+    "backend_instance": "arm-inst-1",
+    "resource": "gripper",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "arm_named",
+     "name": "home",
+     "plan_only": false,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_intent_v2_unknown_field",
+   "kind": "DispatchIntentV2",
+   "valid": false,
+   "value": {
+    "backend_instance": "arm-inst-1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "arm_named",
+     "name": "home",
+     "plan_only": false,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000",
+    "plan_only": false
+   }
+  },
+  {
+   "name": "dispatch_record_v2_arm",
+   "kind": "DispatchRecordV2",
+   "valid": true,
+   "value": {
+    "task": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "request_id": {
+     "namespace_id": "ns-1",
+     "sequence": "4"
+    },
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "arm_named",
+     "name": "home",
+     "plan_only": false,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_record_v2_gripper",
+   "kind": "DispatchRecordV2",
+   "valid": true,
+   "value": {
+    "task": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "request_id": {
+     "namespace_id": "ns-1",
+     "sequence": "4"
+    },
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "resource": "gripper",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "gripper",
+     "position": 1.0,
+     "effort": null,
+     "plan_only": true,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_record_v2_move_to",
+   "kind": "DispatchRecordV2",
+   "valid": false,
+   "value": {
+    "task": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "request_id": {
+     "namespace_id": "ns-1",
+     "sequence": "4"
+    },
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "resource": "base",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "move_to",
+     "frame": "map",
+     "x": 1.0,
+     "y": 2.0,
+     "yaw": null,
+     "mode": "static_target",
+     "observation": null,
+     "limits": {
+      "linear_speed_m_s": 0.2,
+      "angular_speed_rad_s": 0.1
+     },
+     "budget_ns": "60000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_record_v2_kind_not_resource",
+   "kind": "DispatchRecordV2",
+   "valid": false,
+   "value": {
+    "task": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "request_id": {
+     "namespace_id": "ns-1",
+     "sequence": "4"
+    },
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "gripper",
+     "position": 1.0,
+     "effort": null,
+     "plan_only": true,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "dispatch_record_v2_bad_motion",
+   "kind": "DispatchRecordV2",
+   "valid": false,
+   "value": {
+    "task": {
+     "robot_id": "r1",
+     "task_id": "t-1",
+     "service_epoch": "se-1"
+    },
+    "request_id": {
+     "namespace_id": "ns-1",
+     "sequence": "4"
+    },
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "resource": "arm",
+    "control_epoch": "3",
+    "boot_id": "boot-1",
+    "motion": {
+     "kind": "arm_named",
+     "name": "",
+     "plan_only": false,
+     "budget_ns": "30000000000",
+     "valid_until": null
+    },
+    "hard_deadline_ns": "5000000000"
+   }
+  },
+  {
+   "name": "lease_renewal_v2_arm",
+   "kind": "LeaseRenewalV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "resource": "arm",
+    "task_id": "t-1",
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "control_epoch": "3",
+    "sequence": "2",
+    "boot_id": "boot-1",
+    "hard_deadline_ns": "5000000000",
+    "valid_until_ns": "4000000000"
+   }
+  },
+  {
+   "name": "lease_renewal_v2_gripper",
+   "kind": "LeaseRenewalV2",
+   "valid": true,
+   "value": {
+    "robot_id": "r1",
+    "resource": "gripper",
+    "task_id": "t-1",
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "control_epoch": "3",
+    "sequence": "2",
+    "boot_id": "boot-1",
+    "hard_deadline_ns": "5000000000",
+    "valid_until_ns": "4000000000"
+   }
+  },
+  {
+   "name": "lease_renewal_v2_base",
+   "kind": "LeaseRenewalV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "resource": "base",
+    "task_id": "t-1",
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "control_epoch": "3",
+    "sequence": "2",
+    "boot_id": "boot-1",
+    "hard_deadline_ns": "5000000000",
+    "valid_until_ns": "4000000000"
+   }
+  },
+  {
+   "name": "lease_renewal_v2_beyond_hard_deadline",
+   "kind": "LeaseRenewalV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "resource": "arm",
+    "task_id": "t-1",
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "control_epoch": "3",
+    "sequence": "2",
+    "boot_id": "boot-1",
+    "hard_deadline_ns": "5000000000",
+    "valid_until_ns": "5000000001"
+   }
+  },
+  {
+   "name": "lease_renewal_v2_with_limits",
+   "kind": "LeaseRenewalV2",
+   "valid": false,
+   "value": {
+    "robot_id": "r1",
+    "resource": "arm",
+    "task_id": "t-1",
+    "backend_goal_id": "g-1",
+    "backend_instance": "arm-inst-1",
+    "control_epoch": "3",
+    "sequence": "2",
+    "boot_id": "boot-1",
+    "hard_deadline_ns": "5000000000",
+    "valid_until_ns": "4000000000",
+    "limits": {
+     "linear_speed_m_s": 0.2,
+     "angular_speed_rad_s": 0.1
+    }
+   }
+  }
+ ],
+ "wire": [
+  {
+   "name": "describe",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}"
+  },
+  {
+   "name": "discover_without_robot",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":null,\"operation\":{\"op\":\"discover\",\"params\":{}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":null,\"operation\":{\"op\":\"discover\",\"params\":{}}}"
+  },
+  {
+   "name": "open_session_robot_wide",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"open_session\",\"params\":{}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"open_session\",\"params\":{}}}"
+  },
+  {
+   "name": "claim_base_arm_gripper",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"claim\",\"params\":{\"session_id\":\"s1\",\"resources\":[\"base\",\"arm\",\"gripper\"]}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"claim\",\"params\":{\"session_id\":\"s1\",\"resources\":[\"base\",\"arm\",\"gripper\"]}}}"
+  },
+  {
+   "name": "submit_motion_arm_named",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"arm\",\"motion\":{\"kind\":\"arm_named\",\"name\":\"home\",\"plan_only\":false,\"budget_ns\":\"30000000000\",\"valid_until\":null}}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"arm\",\"motion\":{\"kind\":\"arm_named\",\"name\":\"home\",\"plan_only\":false,\"budget_ns\":\"30000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "submit_motion_gripper_u64_max_epoch",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"18446744073709551615\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"gripper\",\"motion\":{\"kind\":\"gripper\",\"position\":1.0,\"effort\":0.5,\"plan_only\":false,\"budget_ns\":\"5000000000\",\"valid_until\":null}}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"18446744073709551615\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"gripper\",\"motion\":{\"kind\":\"gripper\",\"position\":1.0,\"effort\":0.5,\"plan_only\":false,\"budget_ns\":\"5000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "stop_robot",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"stop\",\"params\":{\"scope\":{\"robot\":true},\"stop_request_id\":\"stop-1\"}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"stop\",\"params\":{\"scope\":{\"robot\":true},\"stop_request_id\":\"stop-1\"}}}"
+  },
+  {
+   "name": "stop_resource",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"stop\",\"params\":{\"scope\":{\"resource\":\"arm\"},\"stop_request_id\":\"stop-2\"}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"stop\",\"params\":{\"scope\":{\"resource\":\"arm\"},\"stop_request_id\":\"stop-2\"}}}"
+  },
+  {
+   "name": "rearm_arm",
+   "valid": true,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"rearm\",\"params\":{\"resource\":\"arm\",\"expected_epoch\":\"3\",\"reason\":\"operator checked\"}}}",
+   "canonical": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"rearm\",\"params\":{\"resource\":\"arm\",\"expected_epoch\":\"3\",\"reason\":\"operator checked\"}}}"
+  },
+  {
+   "name": "v1_schema_on_v2",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/1\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}"
+  },
+  {
+   "name": "submit_move_to_is_v1_only",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_move_to\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"base\",\"motion\":{\"frame\":\"map\",\"x\":1.0,\"y\":2.0,\"yaw\":null,\"mode\":\"static_target\",\"observation\":null,\"limits\":{\"linear_speed_m_s\":0.2,\"angular_speed_rad_s\":0.1},\"budget_ns\":\"1\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "v1_claim_shape",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"claim\",\"params\":{\"session_id\":\"s1\",\"resource\":\"base\"}}}"
+  },
+  {
+   "name": "v1_stop_shape",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"stop\",\"params\":{\"resource\":\"base\",\"stop_request_id\":\"stop-1\"}}}"
+  },
+  {
+   "name": "open_session_with_resource",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"open_session\",\"params\":{\"resource\":\"base\"}}}"
+  },
+  {
+   "name": "claim_empty",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"claim\",\"params\":{\"session_id\":\"s1\",\"resources\":[]}}}"
+  },
+  {
+   "name": "claim_unordered",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"claim\",\"params\":{\"session_id\":\"s1\",\"resources\":[\"arm\",\"base\"]}}}"
+  },
+  {
+   "name": "claim_repeated",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"claim\",\"params\":{\"session_id\":\"s1\",\"resources\":[\"arm\",\"arm\"]}}}"
+  },
+  {
+   "name": "submit_motion_resource_mismatch",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"base\",\"motion\":{\"kind\":\"arm_named\",\"name\":\"home\",\"plan_only\":false,\"budget_ns\":\"30000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "submit_motion_invalid_motion",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"gripper\",\"motion\":{\"kind\":\"gripper\",\"position\":1.5,\"effort\":0.5,\"plan_only\":false,\"budget_ns\":\"5000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "submit_motion_empty_definition_version",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"\",\"resource\":\"arm\",\"motion\":{\"kind\":\"arm_named\",\"name\":\"home\",\"plan_only\":false,\"budget_ns\":\"30000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "stop_scope_both",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"stop\",\"params\":{\"scope\":{\"robot\":true,\"resource\":\"arm\"},\"stop_request_id\":\"s\"}}}"
+  },
+  {
+   "name": "describe_without_robot",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":null,\"operation\":{\"op\":\"describe\",\"params\":{}}}"
+  },
+  {
+   "name": "sequence_overflow",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551616\"},\"definition_version\":\"2\",\"resource\":\"arm\",\"motion\":{\"kind\":\"arm_named\",\"name\":\"home\",\"plan_only\":false,\"budget_ns\":\"30000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "duplicate_call_id",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"call_id\":\"c2\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}"
+  },
+  {
+   "name": "duplicate_key_inside_motion",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"submit_motion\",\"params\":{\"session_id\":\"s1\",\"control_epoch\":\"7\",\"request_id\":{\"namespace_id\":\"ns1\",\"sequence\":\"18446744073709551615\"},\"definition_version\":\"2\",\"resource\":\"arm\",\"motion\":{\"kind\":\"arm_named\",\"name\":\"home\",\"name\":\"safe\",\"plan_only\":false,\"budget_ns\":\"30000000000\",\"valid_until\":null}}}}"
+  },
+  {
+   "name": "trailing_json",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"describe\",\"params\":{}}}{}"
+  },
+  {
+   "name": "rearm_empty_reason",
+   "valid": false,
+   "wire": "{\"schema\":\"robot-exec/2\",\"call_id\":\"c1\",\"robot_id\":\"r1\",\"operation\":{\"op\":\"rearm\",\"params\":{\"resource\":\"arm\",\"expected_epoch\":\"3\",\"reason\":\"\"}}}"
+  }
+ ]
+}

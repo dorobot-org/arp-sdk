@@ -1,0 +1,28 @@
+{
+  "profiles": ["rebot-b601-rs.profile.json"],
+  "store": {
+    "path": "state/tasks.sqlite",
+    "namespace_ttl_ns": 30000000000,
+    "history_ttl_ns": 60000000000,
+    "max_tasks": 100
+  },
+  "clock": {"suspend_tolerance_ns": 100000000},
+  "settings": {
+    "session_timeout_ns": 3000000000,
+    "heartbeat_interval_ns": 1000000000,
+    "gate_lease_ns": 100000000,
+    "renewal_period_ns": 40000000,
+    "provider_timeout_s": 1.0
+  },
+  "principals": [{"subject": "operator", "token_env": "ARP_MCP_TOKEN"}],
+  "grants": [{"principal": "operator", "robot_glob": "rebot-b601-rs", "verb_allow": ["execution.*"]}],
+  "supervise_period_s": 0.02,
+  "mcp": {
+    "transport": "http",
+    "host": "127.0.0.1",
+    "port": 8765,
+    "mount_path": "/mcp",
+    "allow_rearm": false,
+    "keepalive_idle_s": null
+  }
+}

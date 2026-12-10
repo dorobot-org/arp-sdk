@@ -1,0 +1,102 @@
+# ARP SDK component lock.
+#
+# Every upstream is pinned by revision. `digest: unresolved` marks a pin whose
+# artifact digest has not been verified yet: a known gap, not an accepted one.
+# Repository heads below were read on 2026-12-10; a head is what this lock
+# was written against, not a claim that the pair was tested together unless
+# the entry says so.
+
+distribution: arp-sdk@0.2.0a2
+
+components:
+  arp-sdk:
+    # The Rust core and its Python binding (arp_sdk, plus the open_robot_sdk
+    # compatibility shim), published as prebuilt abi3 wheels.
+    repository: https://github.com/dorobot-org/arp-sdk
+    version: 0.2.0a2
+    core_version: 0.2.0-alpha.2
+    # schema_version is the wheel manifest's frozen marker; the same binding
+    # also serves robot-exec/2 (_native.schema_versions lists both).
+    schema_version: robot-exec/1
+    schema_versions: [robot-exec/1, robot-exec/2]
+    release: https://github.com/dorobot-org/arp-sdk/releases/tag/v0.2.0a2
+    tag: v0.2.0a2
+    prerelease: true
+    published: true
+    revision: 55a5af87c3f439bdb20b645383ed3db69e48a7fa       # updated on public release build
+    checksums: SHA256SUMS.txt (release asset)
+    abi: cp310-abi3, manylinux_2_34
+    wheels:
+      x86_64:
+        artifact: arp_sdk-0.2.0a2-cp310-abi3-manylinux_2_34_x86_64.whl
+        digest: sha256:b3b7cdda0efcc4aa565da82f311aaa358a96572ada67c00f9b32e0941cc8ad7b
+        bytes: 6317507
+        verification: sdk-wheel-x86_64.json (release asset), offline install without build tools on CPython 3.10 and 3.11
+      aarch64:
+        artifact: arp_sdk-0.2.0a2-cp310-abi3-manylinux_2_34_aarch64.whl
+        digest: sha256:c877370da7242a4a40919e71d8e0e41b7b9f9c4bc57288b80b77fe4df1da27f1
+        bytes: 6568433
+        verification: sdk-wheel-aarch64.json (release asset), offline install without build tools on CPython 3.10 and 3.11
+    hardware_validation: not in the release record
+    aiep_conformance: false
+
+  dora-nav:
+    # Dora Nav: mapping, localization and path following; its nav-exec/2
+    # endpoint is what robot-gateway's NavProvider speaks to.
+    repository: https://github.com/dora-rs/dora-nav
+    branch: main
+    revision: 5702eef7b83810b8c723b9e2d93fce42da470e18
+    published: true             # public source; no release artifact
+    digest: unresolved
+
+  dora-moveit:
+    # Arm planning and dora-moveit's arm_command, the arm-exec/2 endpoint
+    # robot-gateway's ArmProvider speaks to (arm_api 1.0, arm-exec/2).
+    repository: https://github.com/dora-rs/dora-moveit
+    branch: master
+    revision: 442ff01450cb46327ac443fc915ea18f465f3e00
+    published: true             # public source; no release artifact
+    digest: unresolved
+
+  octos-robot-skills:
+    # Agent skills that drive robots through this repository's MCP adapter.
+    repository: https://github.com/dorarobotics/octos-robot-skills
+    branch: main
+    revision: de188f3ca724bfe94a4b8125e0aeda5d986fe5cd
+    published: true
+    digest: unresolved
+
+  # Robot packages. Each pairs with a pack under robots/ and an example
+  # profile under examples/profiles/.
+  tracer-mini-dora-node:
+    repository: https://github.com/dorobot-org/tracer-mini-dora-node
+    branch: master
+    revision: 7ebfc21be89f728df63203d195fedc5b0a0c8103
+    published: true
+    digest: unresolved
+
+  hunter-se-dora-node:
+    repository: https://github.com/dorobot-org/hunter-se-dora-node
+    branch: master
+    revision: 892544019f873cde1142b176953a304bdf8eb738
+    published: true
+    digest: unresolved
+
+  rebot-b601-dora-node:
+    repository: https://github.com/dorobot-org/rebot-b601-dora-node
+    branch: main
+    revision: 3c5e2c529d87e8dd94acf8a381242199bcac7c06
+    published: true
+    digest: unresolved
+
+  dora:
+    version: 1.0.1
+    # 1.0.1 is the official PyPI release; dora-rs and dora-rs-cli both publish
+    # it. Install the CLI into the same environment as the binding: they share
+    # a wire protocol that is not stable across releases, and a mismatched pair
+    # fails the node handshake rather than erroring clearly.
+    #
+    # PyPI publishes cp311-abi3 wheels only. Deployment targets on Python 3.10
+    # -- such as ROS 2 Humble robots -- install a cp310 wheel of the same
+    # version via tools/install-dora.sh.
+    digest: unresolved

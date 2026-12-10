@@ -1,0 +1,26 @@
+# Software fixture ONLY. No values in this file authorize physical motion.
+robot_id: sdk-sim-base
+resource: base
+simulation: true
+definition_version: nav-sim-1
+endpoint:
+  host: 127.0.0.1
+  port: 12001 # runtime fixture substitutes a free loopback port
+  timeout_s: 0.5
+  token_env: SDK_SIM_NAV_TOKEN
+versions:
+  schema: robot-exec/1
+  nav_api: nav-exec/1
+  nav: 72050cb964584c20f691c15c4627de6aaedd9bc7
+  core: 0.2.0a1
+  package: sdk-sim-base/1
+frames: [map]
+limits:
+  linear_speed_m_s: 0.5
+  angular_speed_rad_s: 0.8
+sources:
+  pose: simulated-localization
+  localization: simulated-localization
+  chassis: simulated-encoder
+  clock: local_boot_monotonic
+max_state_age_ns: 500000000

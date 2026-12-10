@@ -1,0 +1,66 @@
+name: SDK native wheels
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'packages/arp-sdk/**'
+      - 'tools/sdk/**'
+      - '.github/workflows/sdk-wheels.yml'
+permissions:
+  contents: read
+jobs:
+  wheel:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: aarch64
+            runner: ubuntu-24.04-arm
+            rustup_sha256: e3853c5a252fca15252d07cb23a1bdd9377a8c6f3efa01531109281ae47f841c
+            image: quay.io/pypa/manylinux_2_34_aarch64@sha256:727834d2b8a5093cbd36a1c44e5aabcf96c1f5a9a058761bdd8abfdc09a6744e
+          - arch: x86_64
+            runner: ubuntu-24.04
+            rustup_sha256: 20a06e644b0d9bd2fbdbfd52d42540bdde820ea7df86e92e533c073da0cdd43c
+            image: quay.io/pypa/manylinux_2_34_x86_64@sha256:c5d05c480c5f1ba66da5b5efce59724e6f772e7263de45c59ceff0aff3e1de19
+    runs-on: ${{ matrix.runner }}
+    container: ${{ matrix.image }}
+    env:
+      SDK_BUILD_PYTHON: /opt/python/cp311-cp311/bin/python
+      RUSTUP_TOOLCHAIN: '1.98.1'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fixed native build tools
+        run: |
+          curl --fail --location --output /tmp/rustup-init https://static.rust-lang.org/rustup/archive/1.28.2/${{ matrix.arch }}-unknown-linux-gnu/rustup-init
+          echo '${{ matrix.rustup_sha256 }}  /tmp/rustup-init' | sha256sum --check
+          chmod +x /tmp/rustup-init
+          /tmp/rustup-init -y --profile minimal --default-toolchain 1.98.1 --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          /opt/python/cp311-cp311/bin/python -m pip install -r tools/sdk/wheel-tools.txt
+      # The job container runs as another user than the checkout's owner; git refuses
+      # such a repository unless it is trusted (the audit records the source revision).
+      - name: Trust the checkout for git
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Build and audit production wheel without test hooks
+        run: tools/sdk/build_wheels.sh dist/sdk-wheelhouse
+      - name: Offline install on both Python versions, no compiler path
+        run: |
+          /opt/python/cp311-cp311/bin/python tools/sdk/verify_wheel.py --wheelhouse dist/sdk-wheelhouse \
+            --python /opt/python/cp310-cp310/bin/python --python /opt/python/cp311-cp311/bin/python \
+            --report out/sdk-wheel-${{ matrix.arch }}.json
+      - name: Binding, logging and typing tests against installed wheel
+        run: |
+          /opt/python/cp311-cp311/bin/python -m pip install dist/sdk-wheelhouse/*.whl 'pytest==9.2.0' 'PyYAML==6.0.4'
+          # Test the installed wheel: the source tree has no compiled _native, and pytest's
+          # default import mode would put it first. The tests' conftest refuses any other copy.
+          export OPEN_ROBOT_SDK_EXPECTED_ORIGIN="$(cd / && /opt/python/cp311-cp311/bin/python -c 'import arp_sdk, os; print(os.path.dirname(arp_sdk.__file__))')"
+          /opt/python/cp311-cp311/bin/python -m pytest --import-mode=append packages/arp-sdk/tests/execution/test_binding_values.py packages/arp-sdk/tests/execution/test_logging.py packages/arp-sdk/tests/execution/test_typing.py packages/arp-sdk/tests/execution/test_wheel_install.py -q
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sdk-native-${{ matrix.arch }}
+          path: |
+            dist/sdk-wheelhouse/
+            out/sdk-wheel-*.json
+# Artifact retention only. Release publication is a separate approval/action.
+# macOS intentionally absent until CPU and minimum deployment target are chosen.

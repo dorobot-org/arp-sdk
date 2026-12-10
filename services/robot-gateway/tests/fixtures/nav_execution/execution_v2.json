@@ -1,0 +1,429 @@
+[
+  {
+    "name": "Binding",
+    "kind": "Binding",
+    "raw": "{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"}",
+    "valid": true,
+    "canonical": "{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"}"
+  },
+  {
+    "name": "SourceTime",
+    "kind": "SourceTime",
+    "raw": "{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"}",
+    "valid": true,
+    "canonical": "{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"}"
+  },
+  {
+    "name": "FenceRequest",
+    "kind": "FenceRequest",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}"
+  },
+  {
+    "name": "FenceAck",
+    "kind": "FenceAck",
+    "raw": "{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}",
+    "valid": true,
+    "canonical": "{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}"
+  },
+  {
+    "name": "FenceContext",
+    "kind": "FenceContext",
+    "raw": "{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"111\"}",
+    "valid": true,
+    "canonical": "{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"111\"}"
+  },
+  {
+    "name": "RearmAttempt",
+    "kind": "RearmAttempt",
+    "raw": "{\"D_driver\":\"200\",\"D_gate\":\"220\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"2\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"}",
+    "valid": true,
+    "canonical": "{\"D_driver\":\"200\",\"D_gate\":\"220\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"2\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"}"
+  },
+  {
+    "name": "HealthPulse",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"9007199254740993\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"9007199254740993\",\"simulated\":true,\"valid_until_ns\":\"200\"}"
+  },
+  {
+    "name": "DriverCommand",
+    "kind": "DriverCommand",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"kind\":\"health\",\"sequence\":\"9007199254740993\",\"simulated\":true,\"v\":2,\"valid_until_ns\":\"200\"}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"kind\":\"health\",\"sequence\":\"9007199254740993\",\"simulated\":true,\"v\":2,\"valid_until_ns\":\"200\"}"
+  },
+  {
+    "name": "DriverArm",
+    "kind": "DriverArm",
+    "raw": "{\"attempt\":{\"D_driver\":\"200\",\"D_gate\":\"220\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"2\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"},\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fence_seq\":\"1\",\"kind\":\"prepare_arm\",\"simulated\":true,\"v\":2}",
+    "valid": true,
+    "canonical": "{\"attempt\":{\"D_driver\":\"200\",\"D_gate\":\"220\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"2\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"},\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fence_seq\":\"1\",\"kind\":\"prepare_arm\",\"simulated\":true,\"v\":2}"
+  },
+  {
+    "name": "FenceSuperseded",
+    "kind": "FenceSuperseded",
+    "raw": "{\"ack_pending\":true,\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"current_fence_seq\":\"2\",\"current_operation_id\":\"stop-2\",\"requested_operation_id\":\"stop-1\",\"simulated\":true}",
+    "valid": true,
+    "canonical": "{\"ack_pending\":true,\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"current_fence_seq\":\"2\",\"current_operation_id\":\"stop-2\",\"requested_operation_id\":\"stop-1\",\"simulated\":true}"
+  },
+  {
+    "name": "SourceBinding",
+    "kind": "SourceBinding",
+    "raw": "{\"boot_id\":\"boot\",\"challenge_id\":\"challenge\",\"deadline_ns\":\"400\",\"graph_id\":\"graph\",\"kind\":\"challenge\",\"manifest_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"protocol\":\"source.binding/v1\"}",
+    "valid": true,
+    "canonical": "{\"boot_id\":\"boot\",\"challenge_id\":\"challenge\",\"deadline_ns\":\"400\",\"graph_id\":\"graph\",\"kind\":\"challenge\",\"manifest_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"protocol\":\"source.binding/v1\"}"
+  },
+  {
+    "name": "NavRequest",
+    "kind": "NavRequest",
+    "raw": "{\"id\":\"rpc\",\"op\":\"describe\",\"params\":{},\"token\":\"secret-test-only\",\"v\":\"nav-exec/2\"}",
+    "valid": true,
+    "canonical": "{\"id\":\"rpc\",\"op\":\"describe\",\"params\":{},\"token\":\"secret-test-only\",\"v\":\"nav-exec/2\"}"
+  },
+  {
+    "name": "NavReply",
+    "kind": "NavReply",
+    "raw": "{\"id\":\"rpc\",\"ok\":true,\"v\":\"nav-exec/2\",\"value\":null}",
+    "valid": true,
+    "canonical": "{\"id\":\"rpc\",\"ok\":true,\"v\":\"nav-exec/2\",\"value\":null}"
+  },
+  {
+    "name": "bad-seq-'0'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"0\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'00'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"00\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'01'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"01\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'-1'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"-1\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'+1'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"+1\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'18446744073709551616'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"18446744073709551616\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'1.0'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"1.0\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-'1e2'",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"1e2\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-''",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-True",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":true,\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-1",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":1,\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-1.0",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":1.0,\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "bad-seq-None",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":null,\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "u64-max",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"18446744073709551615\",\"simulated\":true,\"valid_until_ns\":\"200\"}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"18446744073709551615\",\"simulated\":true,\"valid_until_ns\":\"200\"}"
+  },
+  {
+    "name": "missing-mode",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"9007199254740993\",\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "mode-as-int",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"9007199254740993\",\"simulated\":1,\"valid_until_ns\":\"200\"}",
+    "valid": false
+  },
+  {
+    "name": "extra",
+    "kind": "Binding",
+    "raw": "{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"extra\":\"bad\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"}",
+    "valid": false
+  },
+  {
+    "name": "empty-id",
+    "kind": "Binding",
+    "raw": "{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"}",
+    "valid": false
+  },
+  {
+    "name": "invalid-id",
+    "kind": "Binding",
+    "raw": "{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"d/other\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"}",
+    "valid": false
+  },
+  {
+    "name": "no-deadline-extension",
+    "kind": "RearmAttempt",
+    "raw": "{\"D_driver\":\"200\",\"D_gate\":\"200\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"2\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"}",
+    "valid": false
+  },
+  {
+    "name": "epoch-must-advance",
+    "kind": "RearmAttempt",
+    "raw": "{\"D_driver\":\"200\",\"D_gate\":\"220\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"1\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"}",
+    "valid": false
+  },
+  {
+    "name": "ack-not-applied",
+    "kind": "FenceAck",
+    "raw": "{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"2\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}",
+    "valid": false
+  },
+  {
+    "name": "receipt-wrong-scope",
+    "kind": "FenceAck",
+    "raw": "{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"arm\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}",
+    "valid": false
+  },
+  {
+    "name": "receipt-before-ack",
+    "kind": "FenceContext",
+    "raw": "{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"109\"}",
+    "valid": false
+  },
+  {
+    "name": "wrong-boot",
+    "kind": "FenceContext",
+    "raw": "{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"other\",\"receipt_ns\":\"111\"}",
+    "valid": false
+  },
+  {
+    "name": "negative-interval",
+    "kind": "SourceTime",
+    "raw": "{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"101\",\"value_ns\":\"100\"}",
+    "valid": false
+  },
+  {
+    "name": "deadline-ended",
+    "kind": "HealthPulse",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"issued_at_ns\":\"100\",\"sequence\":\"9007199254740993\",\"simulated\":true,\"valid_until_ns\":\"100\"}",
+    "valid": false
+  },
+  {
+    "name": "retire-fields-on-revoke",
+    "kind": "FenceRequest",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\",\"task_id\":\"task\"}",
+    "valid": false
+  },
+  {
+    "name": "wrong-protocol",
+    "kind": "NavRequest",
+    "raw": "{\"id\":\"rpc\",\"op\":\"describe\",\"params\":{},\"token\":\"secret-test-only\",\"v\":\"nav-exec/1\"}",
+    "valid": false
+  },
+  {
+    "name": "bool-version",
+    "kind": "DriverArm",
+    "raw": "{\"attempt\":{\"D_driver\":\"200\",\"D_gate\":\"220\",\"D_provider\":\"260\",\"D_relay\":\"240\",\"attempt_id\":\"attempt\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"expected_epoch\":\"1\",\"new_epoch\":\"2\",\"reason\":\"operator\",\"simulated\":true,\"stop_revision\":\"0\"},\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fence_seq\":\"1\",\"kind\":\"prepare_arm\",\"simulated\":true,\"v\":true}",
+    "valid": false
+  },
+  {
+    "name": "wrong-hash",
+    "kind": "SourceBinding",
+    "raw": "{\"boot_id\":\"boot\",\"challenge_id\":\"challenge\",\"deadline_ns\":\"400\",\"graph_id\":\"graph\",\"kind\":\"challenge\",\"manifest_sha256\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\",\"protocol\":\"source.binding/v1\"}",
+    "valid": false
+  },
+  {
+    "name": "duplicate-key",
+    "kind": "Binding",
+    "raw": "{\"robot_id\":\"a\",\"robot_id\":\"b\"}",
+    "valid": false
+  },
+  {
+    "name": "duplicate-nested",
+    "kind": "NavRequest",
+    "raw": "{\"v\":\"nav-exec/2\",\"id\":\"rpc\",\"token\":\"t\",\"op\":\"describe\",\"params\":{\"x\":1,\"x\":2}}",
+    "valid": false
+  },
+  {
+    "name": "non-finite",
+    "kind": "NavReply",
+    "raw": "{\"v\":\"nav-exec/2\",\"id\":\"rpc\",\"ok\":true,\"value\":NaN}",
+    "valid": false
+  },
+  {
+    "name": "trailing",
+    "kind": "Binding",
+    "raw": "{\"robot_id\": \"robot\", \"resource\": \"base\", \"boot_id\": \"boot\", \"backend_instance\": \"nav\", \"gate_instance\": \"gate\", \"driver_instance\": \"driver\", \"graph_id\": \"graph\"}null",
+    "valid": false
+  },
+  {
+    "name": "invalid-utf8-placeholder",
+    "kind": "Binding",
+    "raw": "{\"robot_id\":\"\\ud800\"}",
+    "valid": false
+  },
+  {
+    "name": "same-id-different-content",
+    "kind": "FenceRequest",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"2\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"2\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}"
+  },
+  {
+    "name": "idle",
+    "kind": "DriverCommand",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"idle_zero\",\"simulated\":true,\"v\":2}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"idle_zero\",\"simulated\":true,\"v\":2}"
+  },
+  {
+    "name": "motion",
+    "kind": "DriverCommand",
+    "raw": "{\"backend_goal_id\":\"goal\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"cmd_seq\":\"1\",\"control_epoch\":\"2\",\"fence_seq\":\"1\",\"gate_lease_ns\":\"160\",\"hard_deadline_ns\":\"200\",\"issued_at_ns\":\"100\",\"kind\":\"motion\",\"simulated\":true,\"task_id\":\"task\",\"v\":2,\"valid_until_ns\":\"150\",\"vx\":0.2,\"wz\":0.0}",
+    "valid": true,
+    "canonical": "{\"backend_goal_id\":\"goal\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"cmd_seq\":\"1\",\"control_epoch\":\"2\",\"fence_seq\":\"1\",\"gate_lease_ns\":\"160\",\"hard_deadline_ns\":\"200\",\"issued_at_ns\":\"100\",\"kind\":\"motion\",\"simulated\":true,\"task_id\":\"task\",\"v\":2,\"valid_until_ns\":\"150\",\"vx\":0.2,\"wz\":0.0}"
+  },
+  {
+    "name": "motion-beyond-lease",
+    "kind": "DriverCommand",
+    "raw": "{\"backend_goal_id\":\"goal\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"cmd_seq\":\"1\",\"control_epoch\":\"2\",\"fence_seq\":\"1\",\"gate_lease_ns\":\"160\",\"hard_deadline_ns\":\"200\",\"issued_at_ns\":\"100\",\"kind\":\"motion\",\"simulated\":true,\"task_id\":\"task\",\"v\":2,\"valid_until_ns\":\"170\",\"vx\":0.2,\"wz\":0.0}",
+    "valid": false
+  },
+  {
+    "name": "fence-command",
+    "kind": "DriverCommand",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fence_seq\":\"2\",\"kind\":\"revoke\",\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"2\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"},\"simulated\":true,\"v\":2}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fence_seq\":\"2\",\"kind\":\"revoke\",\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"2\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"},\"simulated\":true,\"v\":2}"
+  },
+  {
+    "name": "unbound-stop",
+    "kind": "DriverCommand",
+    "raw": "{\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"kind\":\"stop_unbound\",\"operation_id\":\"s\",\"resource\":\"base\",\"robot_id\":\"robot\",\"simulated\":true,\"v\":2}",
+    "valid": true,
+    "canonical": "{\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"kind\":\"stop_unbound\",\"operation_id\":\"s\",\"resource\":\"base\",\"robot_id\":\"robot\",\"simulated\":true,\"v\":2}"
+  },
+  {
+    "name": "bind",
+    "kind": "DriverArm",
+    "raw": "{\"bind_nonce\":\"nonce\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"bind_disarmed\",\"operation_id\":\"bind\",\"simulated\":true,\"v\":2,\"valid_until_ns\":\"200\"}",
+    "valid": true,
+    "canonical": "{\"bind_nonce\":\"nonce\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"bind_disarmed\",\"operation_id\":\"bind\",\"simulated\":true,\"v\":2,\"valid_until_ns\":\"200\"}"
+  },
+  {
+    "name": "feedback",
+    "kind": "DriverFeedback",
+    "raw": "{\"angular_speed_rad_s\":0.0,\"armed\":false,\"authorization\":{\"applied_fence_seq\":\"0\",\"attempt_id\":null,\"control_epoch\":null,\"gate_instance\":\"gate\",\"last_fence\":null,\"state\":\"disarmed\"},\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fault_clear\":true,\"kind\":\"feedback\",\"linear_speed_m_s\":0.0,\"local_reset_ready\":false,\"measurement_error\":{\"angular_rad_s\":0.0,\"linear_m_s\":0.0},\"reason\":\"observed\",\"sample_seq\":\"1\",\"simulated\":true,\"source_id\":\"chassis\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"sources\":{\"linear_motion\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}},\"system\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}},\"yaw_motion\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}}},\"v\":2,\"valid\":true}",
+    "valid": true,
+    "canonical": "{\"angular_speed_rad_s\":0.0,\"armed\":false,\"authorization\":{\"applied_fence_seq\":\"0\",\"attempt_id\":null,\"control_epoch\":null,\"gate_instance\":\"gate\",\"last_fence\":null,\"state\":\"disarmed\"},\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fault_clear\":true,\"kind\":\"feedback\",\"linear_speed_m_s\":0.0,\"local_reset_ready\":false,\"measurement_error\":{\"angular_rad_s\":0.0,\"linear_m_s\":0.0},\"reason\":\"observed\",\"sample_seq\":\"1\",\"simulated\":true,\"source_id\":\"chassis\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"sources\":{\"linear_motion\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}},\"system\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}},\"yaw_motion\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}}},\"v\":2,\"valid\":true}"
+  },
+  {
+    "name": "nested-time-upper-overflow",
+    "kind": "DriverFeedback",
+    "raw": "{\"angular_speed_rad_s\":0.0,\"armed\":false,\"authorization\":{\"applied_fence_seq\":\"0\",\"attempt_id\":null,\"control_epoch\":null,\"gate_instance\":\"gate\",\"last_fence\":null,\"state\":\"disarmed\"},\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"fault_clear\":true,\"kind\":\"feedback\",\"linear_speed_m_s\":0.0,\"local_reset_ready\":false,\"measurement_error\":{\"angular_rad_s\":0.0,\"linear_m_s\":0.0},\"reason\":\"observed\",\"sample_seq\":\"1\",\"simulated\":true,\"source_id\":\"chassis\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"sources\":{\"linear_motion\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}},\"system\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"18446744073709551615\"},\"valid\":true,\"values\":{\"speed\":0.0}},\"yaw_motion\":{\"seq\":\"1\",\"source_id\":\"imu\",\"source_instance\":\"i\",\"source_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"1\",\"value_ns\":\"100\"},\"valid\":true,\"values\":{\"speed\":0.0}}},\"v\":2,\"valid\":true}",
+    "valid": false
+  },
+  {
+    "name": "DriverFenceApplied",
+    "kind": "DriverFenceApplied",
+    "raw": "{\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}",
+    "valid": true,
+    "canonical": "{\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}"
+  },
+  {
+    "name": "DriverCannotClaimGateAckTime",
+    "kind": "DriverFenceApplied",
+    "raw": "{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}",
+    "valid": false
+  },
+  {
+    "name": "DriverAppliedSequenceMismatch",
+    "kind": "DriverFenceApplied",
+    "raw": "{\"applied_fence_seq\":\"2\",\"fence_seq\":\"1\",\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}}",
+    "valid": false
+  },
+  {
+    "name": "DriverDiscovery",
+    "kind": "DriverDiscovery",
+    "raw": "{\"bind_nonce\":\"nonce\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"kind\":\"discovery\",\"operation_id\":\"discover\",\"resource\":\"base\",\"robot_id\":\"robot\",\"simulated\":true,\"state\":\"disarmed\",\"v\":2,\"valid_until_ns\":\"200\"}",
+    "valid": true,
+    "canonical": "{\"bind_nonce\":\"nonce\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"kind\":\"discovery\",\"operation_id\":\"discover\",\"resource\":\"base\",\"robot_id\":\"robot\",\"simulated\":true,\"state\":\"disarmed\",\"v\":2,\"valid_until_ns\":\"200\"}"
+  },
+  {
+    "name": "DriverBound",
+    "kind": "DriverBound",
+    "raw": "{\"bind_nonce\":\"nonce\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"bound\",\"operation_id\":\"bind\",\"simulated\":true,\"state\":\"disarmed\",\"v\":2}",
+    "valid": true,
+    "canonical": "{\"bind_nonce\":\"nonce\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"bound\",\"operation_id\":\"bind\",\"simulated\":true,\"state\":\"disarmed\",\"v\":2}"
+  },
+  {
+    "name": "BindCannotClaimArmed",
+    "kind": "DriverBound",
+    "raw": "{\"bind_nonce\":\"nonce\",\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"kind\":\"bound\",\"operation_id\":\"bind\",\"simulated\":true,\"state\":\"armed\",\"v\":2}",
+    "valid": false
+  },
+  {
+    "name": "StopEnvelope",
+    "kind": "StopEnvelope",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"evidence\":{\"angular_speed_rad_s\":0.0,\"confirmed_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"control_epoch\":\"1\",\"linear_speed_m_s\":0.0,\"resource\":\"base\",\"robot_id\":\"robot\",\"sampled_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"source_id\":\"chassis\"},\"fence\":{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"120\"},\"roles\":{\"linear_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"linear_motion\",\"source_instance\":\"linear_motion-instance\"},\"system\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"system\",\"source_instance\":\"system-instance\"},\"yaw_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"yaw_motion\",\"source_instance\":\"yaw_motion-instance\"}},\"simulated\":true,\"v\":2}",
+    "valid": true,
+    "canonical": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"evidence\":{\"angular_speed_rad_s\":0.0,\"confirmed_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"control_epoch\":\"1\",\"linear_speed_m_s\":0.0,\"resource\":\"base\",\"robot_id\":\"robot\",\"sampled_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"source_id\":\"chassis\"},\"fence\":{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"120\"},\"roles\":{\"linear_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"linear_motion\",\"source_instance\":\"linear_motion-instance\"},\"system\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"system\",\"source_instance\":\"system-instance\"},\"yaw_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"yaw_motion\",\"source_instance\":\"yaw_motion-instance\"}},\"simulated\":true,\"v\":2}"
+  },
+  {
+    "name": "StopEnvelopeModeMismatch",
+    "kind": "StopEnvelope",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"evidence\":{\"angular_speed_rad_s\":0.0,\"confirmed_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"control_epoch\":\"1\",\"linear_speed_m_s\":0.0,\"resource\":\"base\",\"robot_id\":\"robot\",\"sampled_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"source_id\":\"chassis\"},\"fence\":{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"120\"},\"roles\":{\"linear_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"linear_motion\",\"source_instance\":\"linear_motion-instance\"},\"system\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"system\",\"source_instance\":\"system-instance\"},\"yaw_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"yaw_motion\",\"source_instance\":\"yaw_motion-instance\"}},\"simulated\":false,\"v\":2}",
+    "valid": false
+  },
+  {
+    "name": "StopEnvelopeSequenceInversion",
+    "kind": "StopEnvelope",
+    "raw": "{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"evidence\":{\"angular_speed_rad_s\":0.0,\"confirmed_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"control_epoch\":\"1\",\"linear_speed_m_s\":0.0,\"resource\":\"base\",\"robot_id\":\"robot\",\"sampled_at\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"source_id\":\"chassis\"},\"fence\":{\"ack\":{\"ack_at_ns\":\"110\",\"applied_fence_seq\":\"1\",\"fence_seq\":\"1\",\"receipt\":{\"backend_instance\":\"nav\",\"control_epoch\":\"1\",\"resource\":\"base\",\"revoked\":true,\"robot_id\":\"robot\"},\"request\":{\"binding\":{\"backend_instance\":\"nav\",\"boot_id\":\"boot\",\"driver_instance\":\"driver\",\"gate_instance\":\"gate\",\"graph_id\":\"graph\",\"resource\":\"base\",\"robot_id\":\"robot\"},\"control_epoch\":\"1\",\"kind\":\"revoke\",\"operation_id\":\"stop-1\",\"simulated\":true,\"stop_revision\":\"0\"}},\"receipt_boot_id\":\"boot\",\"receipt_ns\":\"120\"},\"roles\":{\"linear_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"linear_motion\",\"source_instance\":\"linear_motion-instance\"},\"system\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"0\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"system\",\"source_instance\":\"system-instance\"},\"yaw_motion\":{\"first_seq\":\"1\",\"first_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"130\"},\"last_seq\":\"2\",\"last_timestamp\":{\"clock_domain\":\"boot\",\"uncertainty_ns\":\"0\",\"value_ns\":\"150\"},\"max_gap_ns\":\"20\",\"max_speed\":0.0,\"source_id\":\"yaw_motion\",\"source_instance\":\"yaw_motion-instance\"}},\"simulated\":true,\"v\":2}",
+    "valid": false
+  }
+]

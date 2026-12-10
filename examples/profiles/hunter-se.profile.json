@@ -1,0 +1,141 @@
+{
+  "robot_id": "hunter-se",
+  "resource": "base",
+  "definition_version": "1",
+  "simulation": true,
+  "versions": {
+    "schema": "robot-exec/2",
+    "nav_api": "nav-exec/2",
+    "nav": "dora-nav/REPLACE-WITH-TESTED-REVISION",
+    "core": "0.2.0a2",
+    "package": "hunter-se-dora-node/REPLACE-WITH-TESTED-REVISION"
+  },
+  "endpoint": {
+    "host": "127.0.0.1",
+    "port": 12001,
+    "timeout_s": 0.2,
+    "token_env": "ARP_NAV_TOKEN"
+  },
+  "frames": [
+    "map"
+  ],
+  "limits": {
+    "linear_speed_m_s": 0.5,
+    "angular_speed_rad_s": 0.8
+  },
+  "sources": {
+    "pose": "simulated-localization",
+    "localization": "simulated-localization",
+    "chassis": "simulated-encoder",
+    "clock": "local_boot_monotonic"
+  },
+  "max_state_age_ns": 1000,
+  "source_validation": {
+    "protocol": "nav-source/1",
+    "policy": {
+      "pose": {
+        "bindings": {
+          "simulated-localization": "f1",
+          "navcmd": "nav",
+          "odom": "odom1",
+          "correction": "correction1"
+        },
+        "roles": {
+          "odom": {
+            "max_age_ns": "100",
+            "max_gap_ns": "40"
+          },
+          "correction": {
+            "max_age_ns": "600",
+            "max_gap_ns": "40"
+          }
+        }
+      },
+      "localization": {
+        "bindings": {
+          "simulated-localization": "f1",
+          "navcmd": "nav",
+          "odom": "odom1",
+          "correction": "correction1"
+        },
+        "roles": {
+          "odom": {
+            "max_age_ns": "100",
+            "max_gap_ns": "40"
+          },
+          "correction": {
+            "max_age_ns": "600",
+            "max_gap_ns": "40"
+          }
+        }
+      }
+    }
+  },
+  "execution": {
+    "manifest_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+    "capabilities": [
+      "execution.feedback/2",
+      "execution.arm_ack/2",
+      "execution.command_fence/2",
+      "execution.mode/1"
+    ],
+    "gate_source": "gate",
+    "driver_source": "driver",
+    "backend_source": "navcmd",
+    "health_ttl_ns": 100000000,
+    "rearm_budgets_ns": {
+      "driver": 50000000,
+      "gate": 70000000,
+      "relay": 90000000,
+      "provider": 110000000
+    },
+    "window": {
+      "window_ns": 20000000,
+      "stop_linear": 0.01,
+      "stop_angular": 0.01,
+      "sources": {
+        "system": {
+          "source_id": "system",
+          "source_instance": "driver",
+          "max_age_ns": 50000000,
+          "max_gap_ns": 30000000,
+          "error_bound": 0.0
+        },
+        "linear_motion": {
+          "source_id": "linear_motion",
+          "source_instance": "driver",
+          "max_age_ns": 50000000,
+          "max_gap_ns": 30000000,
+          "error_bound": 0.0
+        },
+        "yaw_motion": {
+          "source_id": "yaw_motion",
+          "source_instance": "imu",
+          "max_age_ns": 50000000,
+          "max_gap_ns": 30000000,
+          "error_bound": 0.0
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "resource": "base",
+      "kind": "mobile_base",
+      "provider": "nav-exec/2",
+      "capabilities": {
+        "api": "nav_api",
+        "min_version": [
+          1,
+          5
+        ],
+        "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "component_robot": "agilex_hunter_se"
+      },
+      "frames": {
+        "map": "map"
+      },
+      "reverse_speed_m_s": 0.2
+    }
+  ]
+}

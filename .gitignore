@@ -1,0 +1,40 @@
+# Python build and bytecode
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.egg
+build/
+dist/
+.eggs/
+
+# Environments
+.venv/
+venv/
+
+# Test and tooling caches
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
+
+# Build artifacts: generated PDFs and Word documents.
+output/
+
+# dora coordinator/daemon run logs
+out/
+
+# Site map data: map.pgm/map.pcd are large binaries, not source.
+map-glim-parkinglot.zip
+
+# Native SDK build output
+packages/arp-sdk/rust/target/
+
+# Locally compiled mixed-project extension
+packages/arp-sdk/arp_sdk/_native*.so
+packages/arp-sdk/arp_sdk/_native*.pyd
+# Isolated native build cache may be a symlink onto NVMe.
+/packages/arp-sdk/rust/target
