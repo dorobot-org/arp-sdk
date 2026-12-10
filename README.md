@@ -110,7 +110,6 @@ python3 tools/secret-scan.py .
   - [`dorobot-org/tracer-mini-dora-node`](https://github.com/dorobot-org/tracer-mini-dora-node)
   - [`dorobot-org/hunter-se-dora-node`](https://github.com/dorobot-org/hunter-se-dora-node)
   - [`dorobot-org/rebot-b601-dora-node`](https://github.com/dorobot-org/rebot-b601-dora-node)
-- **Agent skills & CLI:** [`dorarobotics/octos-robot-skills`](https://github.com/dorarobotics/octos-robot-skills)
 
 ## License
 

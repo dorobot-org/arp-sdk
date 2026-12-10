@@ -17,7 +17,7 @@ breaks a template fails that test.
 
 robot-exec/2 describes a robot made of components (`base`, `arm`, `gripper`). Standalone mobile bases
 (`tracer-mini.profile.json`, `hunter-se.profile.json`) opt into `robot-exec/2` by listing `"components": [{"resource": "base", ...}]`,
-so they can be served directly by `mcp-adapter serve` (`robot_v2_*` tools) and used by `dorarobotics/octos-robot-skills`.
+so they can be served directly by `mcp-adapter serve` (`robot_v2_*` tools) to MCP clients.
 Legacy base profiles without `components` keep `"schema": "robot-exec/1"` (`NavProfile.parse` refuses
 `"schema": "robot-exec/2"` without `components`). `host.example.json` demonstrates an arm-only host (`rebot-b601-rs`)
 without base `settings.recovery`; adding a base profile to `host.json` also requires `settings.recovery` and
@@ -50,9 +50,8 @@ Everything below must be replaced before a profile can drive anything. Until the
   the stop-evidence window and gap are shorter than a real B601-RS joint-state interval, so a real arm with these
   values is never rearmed. The values used on a real robot are the integrator's decision and are recorded with its
   robot package.
-- **Robot ids** (`rebot-b601-rs`, `tracer-mini`, `hunter-se`) match the defaults of the
-  `dorarobotics/octos-robot-skills` skills. The host listens on `http://127.0.0.1:8765/mcp/`, loopback only (the
-  loader refuses any other address).
+- **Robot ids** (`rebot-b601-rs`, `tracer-mini`, `hunter-se`) match the robot pack names under `robots/`. The host
+  listens on `http://127.0.0.1:8765/mcp/`, loopback only (the loader refuses any other address).
 
 ## Try it
 
