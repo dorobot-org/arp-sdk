@@ -63,14 +63,14 @@ components:
   tracer-mini-dora-node:
     repository: https://github.com/dorobot-org/tracer-mini-dora-node
     branch: master
-    revision: 7ebfc21be89f728df63203d195fedc5b0a0c8103
+    revision: 3775200772be08d09f18c42d7576d884b048b8ae
     published: true
     digest: unresolved
 
   hunter-se-dora-node:
     repository: https://github.com/dorobot-org/hunter-se-dora-node
     branch: master
-    revision: 892544019f873cde1142b176953a304bdf8eb738
+    revision: 1fdb7dbdef4475fcf110fa1de98a42e8c717f4d3
     published: true
     digest: unresolved
 
