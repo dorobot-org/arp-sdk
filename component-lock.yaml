@@ -23,19 +23,19 @@ components:
     tag: v0.2.0a2
     prerelease: true
     published: true
-    revision: 55a5af87c3f439bdb20b645383ed3db69e48a7fa       # updated on public release build
+    revision: 7fa87ee5b2f1f4ad6ad0dee12766448ac3b12d0f       # matches source_revision in wheel manifests (source_dirty: false)
     checksums: SHA256SUMS.txt (release asset)
     abi: cp310-abi3, manylinux_2_34
     wheels:
       x86_64:
         artifact: arp_sdk-0.2.0a2-cp310-abi3-manylinux_2_34_x86_64.whl
-        digest: sha256:b3b7cdda0efcc4aa565da82f311aaa358a96572ada67c00f9b32e0941cc8ad7b
-        bytes: 6317507
+        digest: sha256:1a565684d30c84b05c6aac61a81a0b1f37326b61fc3431a04d320c3530cef25d
+        bytes: 6317540
         verification: sdk-wheel-x86_64.json (release asset), offline install without build tools on CPython 3.10 and 3.11
       aarch64:
         artifact: arp_sdk-0.2.0a2-cp310-abi3-manylinux_2_34_aarch64.whl
-        digest: sha256:c877370da7242a4a40919e71d8e0e41b7b9f9c4bc57288b80b77fe4df1da27f1
-        bytes: 6568433
+        digest: sha256:0bfe9bc0bc3d6a3723c7d4704ab7a73f72d4673b4187ce1bf82867cad7616754
+        bytes: 6568465
         verification: sdk-wheel-aarch64.json (release asset), offline install without build tools on CPython 3.10 and 3.11
     hardware_validation: not in the release record
     aiep_conformance: false
