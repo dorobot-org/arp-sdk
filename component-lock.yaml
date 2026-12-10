@@ -58,14 +58,6 @@ components:
     published: true             # public source; no release artifact
     digest: unresolved
 
-  octos-robot-skills:
-    # Agent skills that drive robots through this repository's MCP adapter.
-    repository: https://github.com/dorarobotics/octos-robot-skills
-    branch: main
-    revision: de188f3ca724bfe94a4b8125e0aeda5d986fe5cd
-    published: true
-    digest: unresolved
-
   # Robot packages. Each pairs with a pack under robots/ and an example
   # profile under examples/profiles/.
   tracer-mini-dora-node:
