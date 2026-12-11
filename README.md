@@ -8,43 +8,21 @@ Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed
 
 ### Simulation &amp; Studio
 
-<p align="center">
-  <img src="docs/assets/tracer-b601-sim-pick-place.gif" alt="Isaac Sim RTX — Tracer Mini + ReBot B601-RS Pick &amp; Place" width="100%" />
-  <br />
-  <sub><b>Tracer Mini + ReBot B601-RS (Isaac Sim RTX)</b> — Autonomous approach, pick &amp; place with Mast D415 and Wrist D405 RGB feeds</sub>
-</p>
-
-<p align="center">
-  <img src="docs/assets/adora-nano-studio.gif" alt="Adora Nano in DoRobot Studio — Simulation &amp; Run Evidence" width="100%" />
-  <br />
-  <sub><b>Adora Nano (DoRobot Studio)</b> — URDF setup, task binding, live simulation &amp; verified run evidence</sub>
-</p>
-
-### Manipulation
-
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/g1-retail-pick.gif" alt="Unitree G1 Retail Shelf Pick" width="100%" />
+    <td align="center">
+      <img src="docs/assets/tracer-b601-sim-pick-place.gif" alt="Isaac Sim RTX — Tracer Mini + ReBot B601-RS Pick &amp; Place" width="900" />
       <br />
-      <sub><b>Unitree G1</b> — Retail shelf bottle pick &amp; handover</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/so101-pick-place.gif" alt="SO-101 Pick and Place Skill" width="100%" />
-      <br />
-      <sub><b>SO-101</b> — Learned pick-and-place skill</sub>
+      <b>Tracer Mini + ReBot B601-RS (Isaac Sim RTX)</b><br />
+      <sub>Autonomous approach, pick &amp; place with Mast D415 and Wrist D405 RGB feeds</sub>
     </td>
   </tr>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/rebot-b601-pick-place.gif" alt="ReBot B601-RS Pick and Place" width="100%" />
+    <td align="center">
+      <img src="docs/assets/adora-nano-studio.gif" alt="Adora Nano in DoRobot Studio — Simulation &amp; Run Evidence" width="900" />
       <br />
-      <sub><b>ReBot B601-RS</b> — Precision block pick &amp; place</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/adora-max-shelf.gif" alt="Adora Max Retail Shelf Manipulation" width="100%" />
-      <br />
-      <sub><b>Adora Max</b> — Dual-arm retail shelf manipulation</sub>
+      <b>Adora Nano (DoRobot Studio)</b><br />
+      <sub>URDF setup, task binding, live simulation &amp; verified run evidence</sub>
     </td>
   </tr>
 </table>
@@ -53,15 +31,48 @@ Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="docs/assets/agibot-x2-wave.gif" alt="AgiBot X2 Humanoid Robot" width="280" />
+    <td align="center" width="33%">
+      <img src="docs/assets/agibot-x2-wave.gif" alt="AgiBot X2 Humanoid Robot" width="360" />
       <br />
-      <sub><b>AgiBot X2</b> — Full-body humanoid interaction</sub>
+      <b>AgiBot X2</b><br />
+      <sub>Full-body humanoid interaction</sub>
     </td>
-    <td align="center" width="50%">
-      <img src="docs/assets/agibot-a2-head.gif" alt="AgiBot A2 Humanoid Robot" width="280" />
+    <td align="center" width="33%">
+      <img src="docs/assets/agibot-a2-head.gif" alt="AgiBot A2 Humanoid Robot" width="360" />
       <br />
-      <sub><b>AgiBot A2</b> — Humanoid head &amp; upper-body control</sub>
+      <b>AgiBot A2</b><br />
+      <sub>Full-body humanoid interaction</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/assets/g1-retail-pick.gif" alt="Unitree G1 Retail Shelf Pick" width="360" />
+      <br />
+      <b>Unitree G1</b><br />
+      <sub>Retail shelf pick &amp; handover</sub>
+    </td>
+  </tr>
+</table>
+
+### Manipulation
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="docs/assets/so101-pick-place.gif" alt="SO-101 Pick and Place Skill" width="360" />
+      <br />
+      <b>SO-101</b><br />
+      <sub>Learned pick-and-place skill</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/assets/rebot-b601-pick-place.gif" alt="ReBot B601-RS Pick and Place" width="360" />
+      <br />
+      <b>ReBot B601-RS</b><br />
+      <sub>Precision block pick &amp; place</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="docs/assets/adora-max-shelf.gif" alt="Adora Max Retail Shelf Manipulation" width="360" />
+      <br />
+      <b>Adora Max</b><br />
+      <sub>Dual-arm shelf manipulation</sub>
     </td>
   </tr>
 </table>
@@ -71,19 +82,22 @@ Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed
 <table>
   <tr>
     <td align="center" width="33%">
-      <img src="docs/assets/hunter-se-nav.gif" alt="AgileX Hunter SE Autonomous Navigation" width="100%" />
+      <img src="docs/assets/hunter-se-nav.gif" alt="AgileX Hunter SE Autonomous Navigation" width="360" />
       <br />
-      <sub><b>AgileX Hunter SE</b> — Ackermann track navigation</sub>
+      <b>AgileX Hunter SE</b><br />
+      <sub>Ackermann track navigation</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/assets/tracer-mini-nav.gif" alt="AgileX Tracer Mini Autonomous Navigation" width="100%" />
+      <img src="docs/assets/tracer-mini-nav.gif" alt="AgileX Tracer Mini Autonomous Navigation" width="360" />
       <br />
-      <sub><b>AgileX Tracer Mini</b> — Autonomous lane &amp; obstacle navigation</sub>
+      <b>AgileX Tracer Mini</b><br />
+      <sub>Autonomous lane navigation</sub>
     </td>
     <td align="center" width="33%">
-      <img src="docs/assets/go2-walk.gif" alt="Unitree Go2 Quadruped Locomotion" width="100%" />
+      <img src="docs/assets/go2-walk.gif" alt="Unitree Go2 Quadruped Locomotion" width="360" />
       <br />
-      <sub><b>Unitree Go2</b> — Quadruped outdoor locomotion</sub>
+      <b>Unitree Go2</b><br />
+      <sub>Quadruped outdoor locomotion</sub>
     </td>
   </tr>
 </table>
