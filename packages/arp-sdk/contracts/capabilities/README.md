@@ -1,5 +1,7 @@
 # Component capabilities contract
 
+> **Working draft.** This contract belongs to an experimental ARP prototype and may change without notice. It is not a published ARP specification; see the [repository README](../../../../README.md).
+
 The read-only `capabilities` reply that a robot component's own interface answers, as the gateway reads and checks
 it. Two interfaces answer it:
 

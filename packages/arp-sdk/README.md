@@ -1,9 +1,20 @@
 # ARP SDK
 
+> **Experimental pre-release (0.2.0a2).** This is not the ARP specification; its
+> contracts and APIs may change without notice. See the
+> [repository README](../../README.md).
+
 The `Client` execution API uses the shared Rust model and task client through
-an `abi3-py310` native extension. Python 3.10 or newer is required. This is an
-unreleased development version; the local execution contract is `robot-exec/1`,
-not an AIEP compatibility claim.
+an `abi3-py310` native extension. Python 3.10 or newer is required. Prebuilt
+`manylinux_2_34` wheels (x86_64, aarch64) are attached to the GitHub
+pre-releases; building from source needs Rust and maturin.
+
+Contract versions: `Client` speaks the frozen `robot-exec/1` (`/execution/v1`).
+The native module validates both `robot-exec/1` and `robot-exec/2`
+(`validate_request` / `validate_request_v2`, `contract_schemas` /
+`contract_schemas_v2`); `robot-exec/2` is served by `robot-gateway`, `ws-adapter`
+(`/execution/v2`) and `mcp-adapter` (`robot_v2_*` tools). See
+[MIGRATION-0.2.md](MIGRATION-0.2.md) for the 0.2 changes.
 
 For development, install Rust (see `rust/rust-toolchain.toml`) and maturin, create
 an isolated Python environment, then run `maturin develop` from this directory.
