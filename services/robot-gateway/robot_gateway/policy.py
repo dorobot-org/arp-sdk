@@ -68,3 +68,13 @@ class Policy:
         if any(fnmatch(verb, pattern) for grant in grants for pattern in grant.verb_allow):
             return PolicyDecision(True, "explicit execution grant")
         return PolicyDecision(False, "execution operation requires an explicit grant")
+
+    def decide_vendor(self, principal: str, robot_id: str, verb: str, *, tenant: str | None = None) -> PolicyDecision:
+        """Fail-closed vendor-spec/1 verb authorization (no non-motion default allow)."""
+        grants = [g for g in self.matching_grants(principal, robot_id) if g.tenant == tenant]
+        for grant in grants:
+            if any(fnmatch(verb, pattern) for pattern in grant.verb_deny):
+                return PolicyDecision(False, "vendor verb explicitly denied")
+        if any(fnmatch(verb, pattern) for grant in grants for pattern in grant.verb_allow):
+            return PolicyDecision(True, "explicit vendor grant")
+        return PolicyDecision(False, "vendor verb requires an explicit grant")
