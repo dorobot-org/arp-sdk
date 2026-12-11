@@ -15,7 +15,7 @@ Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed
 </p>
 
 <p align="center">
-  <img src="docs/assets/adora-nano-studio.gif" alt="Adora Nano in DoRobot Studio — Simulation &amp; Run Evidence" width="82%" />
+  <img src="docs/assets/adora-nano-studio.gif" alt="Adora Nano in DoRobot Studio — Simulation &amp; Run Evidence" width="100%" />
   <br />
   <sub><b>Adora Nano (DoRobot Studio)</b> — URDF setup, task binding, live simulation &amp; verified run evidence</sub>
 </p>
