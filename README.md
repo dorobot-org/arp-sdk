@@ -4,13 +4,13 @@
 > **Experimental pre-release — not the ARP specification.**
 > This repository is an early prototype implementation of the Agentic Robot Protocol (ARP), shared for evaluation. Its wire contracts, schemas and APIs (`robot-exec/2`, `nav-exec/2`, `arm-exec/2`, `contracts/`) are working drafts and **may change at any time, without notice or compatibility guarantees**. They are not a published ARP specification: please do not build independent implementations or products against them yet. The ARP specification will be released separately for public comment.
 >
-> ARP is not a functional-safety standard. This software does not replace risk assessment, safety-rated hardware (including a hardware emergency stop), or certification under standards such as ISO 10218 or ISO 13849. Use it only in supervised test environments.
+> ARP is not a functional-safety standard. This software does not replace risk assessment, safety-rated hardware (including a hardware emergency stop), or certification under standards such as ISO 10218 or ISO 13849, and it is not recommended for production use.
 
 > [!WARNING]
 > **实验性预发布版本，不是 ARP 规范。**
 > 本仓库是智能体机器人协议（ARP）的早期原型实现，仅供评估。其中的线级契约、schema 与 API（`robot-exec/2`、`nav-exec/2`、`arm-exec/2`、`contracts/`）均为工作草案，**可能随时变更，不另行通知，也不保证兼容**。它们不是已发布的 ARP 规范，请暂勿据此进行独立实现或产品开发。ARP 规范将另行发布并公开征求意见。
 >
-> ARP 不是功能安全标准。本软件不能替代风险评估、安全等级硬件（包括硬件急停），也不能替代 ISO 10218、ISO 13849 等标准下的认证。仅限在有人监督的测试环境中使用。
+> ARP 不是功能安全标准。本软件不能替代风险评估、安全等级硬件（包括硬件急停），也不能替代 ISO 10218、ISO 13849 等标准下的认证，不建议用于生产环境。
 
 **Agentic Robot Protocol (ARP) SDK** — a safety-first execution SDK, control-plane gateway, and Model Context Protocol (MCP) adapter for mobile bases and robotic arms.
 
