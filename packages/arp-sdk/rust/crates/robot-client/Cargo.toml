@@ -29,3 +29,11 @@ robot-client = { path = ".", features = ["testing"] }
 [[example]]
 name = "navigation_fake"
 required-features = ["testing"]
+
+[[example]]
+name = "ws_quickstart"
+required-features = ["ws"]
+
+[[example]]
+name = "parity_runner"
+required-features = ["ws", "zenoh"]

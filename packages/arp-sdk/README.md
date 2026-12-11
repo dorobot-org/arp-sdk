@@ -31,3 +31,7 @@ handles inherited through `fork()` are rejected.
 `open_robot_sdk.testing.ScriptedTransport` is an explicitly selected test
 transport. Its simulated feedback is not hardware evidence. Legacy fleet and
 Python conformance modules remain present during consumer migration.
+
+For native Rust usage (`robot-client` + `robot-model`, 20/20 API parity with
+Python) and the shared cross-language parity verification suite, see
+[rust/README.md](rust/README.md).

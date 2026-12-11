@@ -37,6 +37,14 @@ jobs:
         env:
           SDK_GATEWAY_PYTHON: ${{ github.workspace }}/.venv/sdk311/bin/python
         run: .venv/sdk/bin/python tools/sdk/test_execution_stack.py --backend fake --transport ${{ matrix.transport }} --output out/sdk-${{ matrix.transport }}
+      - name: Cross-language Python vs Rust parity (F-08.2)
+        env:
+          SDK_GATEWAY_PYTHON: ${{ github.workspace }}/.venv/sdk311/bin/python
+          RUSTUP_TOOLCHAIN: "1.98.1"
+        run: |
+          cargo +1.98.1 run --manifest-path packages/arp-sdk/rust/Cargo.toml -p robot-client --features testing --example navigation_fake
+          cargo +1.98.1 build --manifest-path packages/arp-sdk/rust/Cargo.toml -p robot-client --features ws --example ws_quickstart
+          .venv/sdk/bin/python tools/sdk/cross_lang_parity.py --transport ${{ matrix.transport }} --output out/sdk-${{ matrix.transport }}/parity
       - uses: actions/upload-artifact@v4
         if: always()
         with:
