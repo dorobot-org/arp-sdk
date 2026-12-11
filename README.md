@@ -49,6 +49,23 @@ Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed
   </tr>
 </table>
 
+### Humanoid Robots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/agibot-x2-wave.gif" alt="AgiBot X2 Humanoid Robot" width="280" />
+      <br />
+      <sub><b>AgiBot X2</b> — Full-body humanoid interaction</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/agibot-a2-head.gif" alt="AgiBot A2 Humanoid Robot" width="280" />
+      <br />
+      <sub><b>AgiBot A2</b> — Humanoid head &amp; upper-body control</sub>
+    </td>
+  </tr>
+</table>
+
 ### Mobile Navigation &amp; Locomotion
 
 <table>
