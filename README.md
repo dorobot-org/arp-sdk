@@ -4,6 +4,50 @@
 
 Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed to Python via an `abi3-py310` native extension (`arp-sdk`), paired with fail-closed control-plane services (`robot-gateway`, `mcp-adapter`, `ws-adapter`).
 
+## Supported Robot Demos
+
+### Simulation — Mobile Manipulation (Isaac Sim + Dual RGB-D)
+
+<p align="center">
+  <img src="docs/assets/tracer-b601-sim-pick-place.gif" alt="Isaac Sim RTX — Tracer Mini + ReBot B601-RS Pick &amp; Place" width="100%" />
+  <br />
+  <sub><b>Tracer Mini + ReBot B601-RS (Isaac Sim RTX)</b> — Autonomous approach, pick &amp; place with Mast D415 and Wrist D405 RGB feeds</sub>
+</p>
+
+### Manipulation
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/g1-retail-pick.gif" alt="Unitree G1 Retail Shelf Pick" width="100%" />
+      <br />
+      <sub><b>Unitree G1</b> — Retail shelf bottle pick &amp; handover</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/so101-pick-place.gif" alt="SO-101 Pick and Place Skill" width="100%" />
+      <br />
+      <sub><b>SO-101</b> — Learned pick-and-place skill</sub>
+    </td>
+  </tr>
+</table>
+
+### Mobile Navigation
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/assets/hunter-se-nav.gif" alt="AgileX Hunter SE Autonomous Navigation" width="100%" />
+      <br />
+      <sub><b>AgileX Hunter SE</b> — Ackermann track navigation</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/assets/tracer-mini-nav.gif" alt="AgileX Tracer Mini Autonomous Navigation" width="100%" />
+      <br />
+      <sub><b>AgileX Tracer Mini</b> — Autonomous lane &amp; obstacle navigation</sub>
+    </td>
+  </tr>
+</table>
+
 ## Architecture
 
 ```
