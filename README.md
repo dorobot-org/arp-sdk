@@ -16,6 +16,104 @@
 
 Built with a shared Rust execution model (`robot-model`, `robot-client`) exposed to Python via an `abi3-py310` native extension (`arp-sdk`), paired with fail-closed control-plane services (`robot-gateway`, `mcp-adapter`, `ws-adapter`).
 
+## Supported Robot Demos
+
+### Simulation &amp; Studio
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/tracer-b601-sim-pick-place.gif" alt="Isaac Sim RTX — Tracer Mini + ReBot B601-RS Pick &amp; Place" width="774" />
+      <br />
+      <b>Tracer Mini + ReBot B601-RS (Isaac Sim RTX)</b><br />
+      <sub>Autonomous approach, pick &amp; place with Mast D415 and Wrist D405 RGB feeds</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/adora-nano-studio.gif" alt="Adora Nano in DoRobot Studio — Simulation &amp; Run Evidence" width="774" />
+      <br />
+      <b>Adora Nano (DoRobot Studio)</b><br />
+      <sub>URDF setup, task binding, live simulation &amp; verified run evidence</sub>
+    </td>
+  </tr>
+</table>
+
+### Humanoid Robots
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/agibot-x2-wave.gif" alt="AgiBot X2 Humanoid Robot" width="240" />
+      <br />
+      <b>AgiBot X2</b><br />
+      <sub>Full-body humanoid interaction</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/agibot-a2-head.gif" alt="AgiBot A2 Humanoid Robot" width="240" />
+      <br />
+      <b>AgiBot A2</b><br />
+      <sub>Full-body humanoid interaction</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/g1-retail-pick.gif" alt="Unitree G1 Retail Shelf Pick" width="240" />
+      <br />
+      <b>Unitree G1</b><br />
+      <sub>Retail shelf pick &amp; handover</sub>
+    </td>
+  </tr>
+</table>
+
+### Manipulation
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/so101-pick-place.gif" alt="SO-101 Pick and Place Skill" width="240" />
+      <br />
+      <b>SO-101</b><br />
+      <sub>Learned pick-and-place skill</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/rebot-b601-pick-place.gif" alt="ReBot B601-RS Pick and Place" width="240" />
+      <br />
+      <b>ReBot B601-RS</b><br />
+      <sub>Precision block pick &amp; place</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/adora-max-shelf.gif" alt="Adora Max Retail Shelf Manipulation" width="240" />
+      <br />
+      <b>Adora Max</b><br />
+      <sub>Dual-arm shelf manipulation</sub>
+    </td>
+  </tr>
+</table>
+
+### Mobile Navigation &amp; Locomotion
+
+<table>
+  <tr>
+    <td align="center">
+      <img src="docs/assets/hunter-se-nav.gif" alt="AgileX Hunter SE Autonomous Navigation" width="240" />
+      <br />
+      <b>AgileX Hunter SE</b><br />
+      <sub>Ackermann track navigation</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/tracer-mini-nav.gif" alt="AgileX Tracer Mini Autonomous Navigation" width="240" />
+      <br />
+      <b>AgileX Tracer Mini</b><br />
+      <sub>Autonomous lane navigation</sub>
+    </td>
+    <td align="center">
+      <img src="docs/assets/go2-walk.gif" alt="Unitree Go2 Quadruped Locomotion" width="240" />
+      <br />
+      <b>Unitree Go2</b><br />
+      <sub>Quadruped outdoor locomotion</sub>
+    </td>
+  </tr>
+</table>
+
 ## Architecture
 
 ```
