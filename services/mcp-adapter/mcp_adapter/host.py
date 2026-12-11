@@ -94,7 +94,7 @@ def parse_config(raw: Any, *, base: Path) -> HostConfig:
     has_vendor = "vendor_profiles" in raw and isinstance(raw["vendor_profiles"], list) and bool(raw["vendor_profiles"])
     has_exec = "profiles" in raw and isinstance(raw["profiles"], list) and bool(raw["profiles"])
     if has_vendor and not has_exec:
-        raw = _keys(raw, "", _TOP_COMMON | {"vendor_profiles"}, _TOP_EXEC)
+        raw = _keys(raw, "", _TOP_COMMON | {"vendor_profiles"}, {"profiles"})
     else:
         raw = _keys(raw, "", _TOP, _TOP_OPTIONAL)
     raw_profiles = raw.get("profiles", [])
@@ -322,9 +322,8 @@ class Host:
                 await self.coordinator.drain()
         except Exception as error:
             if failure is not None:
-                failure = error
-            else:
-                failure = error
+                error.__cause__ = failure
+            failure = error
         finally:
             if self._raw_vendor_rpc is not None:
                 try:

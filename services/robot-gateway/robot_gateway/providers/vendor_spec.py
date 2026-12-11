@@ -210,6 +210,7 @@ class VendorSpecProvider:
         self._safety_event: Optional[dict[str, Any]] = None
         self._latched: bool = True
         self._latch_reason: Optional[str] = "startup_latch"
+        self._latch_seq: int = 0
         self._last_heartbeat_mono: Optional[float] = None
         self._hb_task: Optional[asyncio.Task] = None
         self._hb_caller: str = "gateway"
@@ -293,8 +294,12 @@ class VendorSpecProvider:
             return None
         for cmd in caps.commands:
             if isinstance(cmd, dict) and cmd.get("verb") == verb:
-                tier = cmd.get("safety_tier")
-                return str(tier) if isinstance(tier, str) and tier else "safe_motion"
+                if "safety_tier" not in cmd or cmd["safety_tier"] is None:
+                    return "safe_motion"
+                tier = cmd["safety_tier"]
+                if not isinstance(tier, str) or not tier:
+                    return "__invalid__"
+                return tier
         return None
 
     def snapshot(self) -> dict[str, Any]:
@@ -359,8 +364,8 @@ class VendorSpecProvider:
                 await task
 
     def _ensure_heartbeat(self, caller: str) -> None:
-        self._hb_caller = caller
         if self._hb_task is None or self._hb_task.done():
+            self._hb_caller = caller
             self._hb_task = asyncio.get_running_loop().create_task(
                 self._heartbeat_loop(), name=f"vendor-hb-{self.profile.robot_id}"
             )
@@ -381,6 +386,7 @@ class VendorSpecProvider:
                     with self._lock:
                         self._latched = True
                         self._latch_reason = "heartbeat_lost"
+                        self._latch_seq += 1
                     stop_timeout = min(1.5, self.profile.call_timeout_s)
                     for stop_verb, stop_params in (
                         ("robot.estop", {"reason": "heartbeat_lost"}),
@@ -401,16 +407,18 @@ class VendorSpecProvider:
         with self._lock:
             self._latched = True
             self._latch_reason = reason or "estop"
+            self._latch_seq += 1
+            release_caller = self._hb_caller if self._hb_caller != "gateway" else caller
         await self._stop_heartbeat()
         warnings: list[str] = []
         stop_timeout = min(2.0, self.profile.call_timeout_s)
         if self._started and not self._closed:
-            for verb, payload in (
-                ("robot.estop", {"reason": reason or "estop"}),
-                ("robot.release_control", {}),
+            for verb, payload, who in (
+                ("robot.estop", {"reason": reason or "estop"}, caller),
+                ("robot.release_control", {}, release_caller),
             ):
                 try:
-                    await self._send_raw(verb, payload, caller=caller, timeout_s=stop_timeout)
+                    await self._send_raw(verb, payload, caller=who, timeout_s=stop_timeout)
                 except Exception as exc:  # noqa: BLE001
                     warnings.append(f"{verb}: {exc}")
         return {
@@ -423,12 +431,22 @@ class VendorSpecProvider:
     async def rearm(self, reason: str, *, caller: str) -> dict[str, Any]:
         if not self.is_online():
             raise fail("ROBOT_OFFLINE", f"vendor robot {self.profile.robot_id!r} has not advertised capabilities")
+        await self._stop_heartbeat()
+        with self._lock:
+            if self._closed:
+                raise fail("STOP_LATCHED", f"vendor robot {self.profile.robot_id!r} is closing")
+            seq_before = self._latch_seq
         hb_timeout = min(self.profile.call_timeout_s, self.profile.heartbeat_timeout_s)
         try:
             await self._send_raw("robot.heartbeat", {}, caller=caller, timeout_s=hb_timeout)
         except Exception as exc:  # noqa: BLE001
             raise fail("ROBOT_OFFLINE", f"rearm heartbeat probe failed: {exc}") from exc
         with self._lock:
+            if self._closed or self._latch_seq != seq_before:
+                raise fail(
+                    "STOP_LATCHED",
+                    f"rearm aborted for {self.profile.robot_id!r}: intervening stop or shutdown",
+                )
             self._latched = False
             self._latch_reason = None
             self._last_heartbeat_mono = self._monotonic()
@@ -444,15 +462,17 @@ class VendorSpecProvider:
         with self._lock:
             self._latched = True
             self._latch_reason = "host_shutdown"
+            self._latch_seq += 1
+            release_caller = self._hb_caller
         await self._stop_heartbeat()
         if self._started and self._client is not None:
             stop_timeout = min(1.5, self.profile.call_timeout_s)
-            for verb, payload in (
-                ("robot.estop", {"reason": "host_shutdown"}),
-                ("robot.release_control", {}),
+            for verb, payload, who in (
+                ("robot.estop", {"reason": "host_shutdown"}, "host_shutdown"),
+                ("robot.release_control", {}, release_caller),
             ):
                 with contextlib.suppress(Exception):
-                    await self._send_raw(verb, payload, caller="host_shutdown", timeout_s=stop_timeout)
+                    await self._send_raw(verb, payload, caller=who, timeout_s=stop_timeout)
         await self.close()
 
     async def close(self) -> None:
@@ -539,12 +559,21 @@ class VendorSpecRpc:
             })
         return result
 
+    def _decide_vendor_or_exec(
+        self, principal: Principal, robot_id: str, vendor_verb: str, exec_op: str
+    ) -> bool:
+        """Allow via vendor_verb or execution.<exec_op>, while honoring explicit verb_deny on EITHER."""
+        v_dec = self._policy.decide_vendor(principal.subject, robot_id, vendor_verb, tenant=principal.tenant)
+        if "explicitly denied" in v_dec.reason:
+            return False
+        e_dec = self._policy.decide_execution(principal.subject, robot_id, exec_op, tenant=principal.tenant)
+        if "explicitly denied" in e_dec.reason:
+            return False
+        return v_dec.allowed or e_dec.allowed
+
     async def read_state(self, auth: Union[ExecutionAuthContext, Principal], robot_id: str) -> dict[str, Any]:
         principal = _as_principal(auth)
-        allowed = (
-            self._policy.decide_vendor(principal.subject, robot_id, "robot.state", tenant=principal.tenant).allowed
-            or self._policy.decide_execution(principal.subject, robot_id, "read_state", tenant=principal.tenant).allowed
-        )
+        allowed = self._decide_vendor_or_exec(principal, robot_id, "robot.state", "read")
         if not allowed:
             self._audit.authz(
                 principal=principal.subject, robot_id=robot_id, verb="robot.state",
@@ -604,7 +633,7 @@ class VendorSpecRpc:
                 f"verb {verb!r} tier {tier!r} exceeds max_safety_tier {provider.profile.max_safety_tier!r}",
             )
 
-        if not self._rl.allow(f"{principal.subject}:{robot_id}"):
+        if not self._rl.allow(f"{principal.tenant or ''}:{principal.subject}:{robot_id}"):
             raise fail("RATE_LIMITED", f"rate limit exceeded for {robot_id!r}")
 
         if tier != "observe" and provider.latched:
@@ -623,10 +652,7 @@ class VendorSpecRpc:
     ) -> dict[str, Any]:
         principal = _as_principal(auth)
         caller = _caller_identity(auth)
-        allowed = (
-            self._policy.decide_vendor(principal.subject, robot_id, "robot.estop", tenant=principal.tenant).allowed
-            or self._policy.decide_execution(principal.subject, robot_id, "stop", tenant=principal.tenant).allowed
-        )
+        allowed = self._decide_vendor_or_exec(principal, robot_id, "robot.estop", "stop")
         self._audit.authz(
             principal=principal.subject, robot_id=robot_id, verb="robot.estop",
             allowed=allowed, reason="estop" if allowed else "estop denied",
@@ -644,10 +670,7 @@ class VendorSpecRpc:
     ) -> dict[str, Any]:
         principal = _as_principal(auth)
         caller = _caller_identity(auth)
-        allowed = (
-            self._policy.decide_vendor(principal.subject, robot_id, "robot.rearm", tenant=principal.tenant).allowed
-            or self._policy.decide_execution(principal.subject, robot_id, "rearm", tenant=principal.tenant).allowed
-        )
+        allowed = self._decide_vendor_or_exec(principal, robot_id, "robot.rearm", "rearm")
         self._audit.authz(
             principal=principal.subject, robot_id=robot_id, verb="robot.rearm",
             allowed=allowed, reason="rearm" if allowed else "rearm denied",

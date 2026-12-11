@@ -90,33 +90,38 @@ def test_host_config_rejects_both_profiles_and_vendor_profiles_empty(tmp_path: P
         parse_config(raw2, base=tmp_path)
 
 
-@pytest.mark.asyncio
-async def test_mixed_host_exposes_both_v2_and_vendor_tools():
-    transport = FakeFleetTransport()
-    verifier = StaticTokenVerifier({"tok": Principal("op")})
-    policy = Policy([Grant("op", "sim-*", verb_allow=("robot.*", "vendor.acme.h1.*"))])
-    vendor_rpc = await build_vendor_rpc(
-        [_profile_dict("sim-bot-001")],
-        verifier=verifier,
-        policy=policy,
-        transport_factory=lambda _p: transport,
-    )
-    try:
-        conn = ExecutionConnectionV2(_DummyExecRpc(), token="tok", allow_rearm=True, vendor_rpc=vendor_rpc)
-        names = {t.name for t in conn.list_tools()}
-        assert "robot_v2_discover" in names
-        assert "robot_vendor_discover" in names
-        assert "robot_vendor_rearm" in names
-        res = await conn.call("robot_vendor_discover", {})
-        assert res.isError is False
-        assert res.structuredContent["status"] == "ok"
-        assert res.structuredContent["value"][0]["robot_id"] == "sim-bot-001"
-    finally:
-        await vendor_rpc.halt_all()
+def test_mixed_host_exposes_both_v2_and_vendor_tools():
+    async def _run():
+        transport = FakeFleetTransport()
+        verifier = StaticTokenVerifier({"tok": Principal("op")})
+        policy = Policy([Grant("op", "sim-*", verb_allow=("robot.*", "vendor.acme.h1.*"))])
+        vendor_rpc = await build_vendor_rpc(
+            [_profile_dict("sim-bot-001")],
+            verifier=verifier,
+            policy=policy,
+            transport_factory=lambda _p: transport,
+        )
+        try:
+            conn = ExecutionConnectionV2(_DummyExecRpc(), token="tok", allow_rearm=True, vendor_rpc=vendor_rpc)
+            names = {t.name for t in conn.list_tools()}
+            assert "robot_v2_discover" in names
+            assert "robot_vendor_discover" in names
+            assert "robot_vendor_rearm" in names
+            res = await conn.call("robot_vendor_discover", {})
+            assert res.isError is False
+            assert res.structuredContent["status"] == "ok"
+            assert res.structuredContent["value"][0]["robot_id"] == "sim-bot-001"
+        finally:
+            await vendor_rpc.halt_all()
+
+    asyncio.run(_run())
 
 
-@pytest.mark.asyncio
-async def test_vendor_only_host_http_full_lifecycle_and_shutdown(tmp_path: Path):
+def test_vendor_only_host_http_full_lifecycle_and_shutdown(tmp_path: Path):
+    asyncio.run(_run_vendor_only_http(tmp_path))
+
+
+async def _run_vendor_only_http(tmp_path: Path) -> None:
     transport = FakeFleetTransport()
     config = parse_config(_vendor_only_host_raw(tmp_path, allow_rearm=True), base=tmp_path)
     ready_url: asyncio.Future[str] = asyncio.get_running_loop().create_future()
@@ -234,31 +239,85 @@ async def test_vendor_only_host_http_full_lifecycle_and_shutdown(tmp_path: Path)
                 await server_task
 
 
-@pytest.mark.asyncio
-async def test_connection_rejects_nan_in_vendor_invoke():
-    transport = FakeFleetTransport()
-    verifier = StaticTokenVerifier({"tok": Principal("op")})
-    policy = Policy([Grant("op", "sim-*", verb_allow=("robot.*", "vendor.acme.h1.*"))])
-    vendor_rpc = await build_vendor_rpc(
-        [_profile_dict("sim-bot-001")],
-        verifier=verifier,
-        policy=policy,
-        transport_factory=lambda _p: transport,
-    )
-    try:
-        conn = ExecutionConnectionV2(None, token="tok", allow_rearm=True, vendor_rpc=vendor_rpc)
-        res = await conn.call(
-            "robot_vendor_invoke",
-            {"robot_id": "sim-bot-001", "verb": "vendor.acme.h1.diagnostics.ping", "params": {"x": float("nan")}},
+def test_connection_rejects_nan_in_vendor_invoke():
+    async def _run():
+        transport = FakeFleetTransport()
+        verifier = StaticTokenVerifier({"tok": Principal("op")})
+        policy = Policy([Grant("op", "sim-*", verb_allow=("robot.*", "vendor.acme.h1.*"))])
+        vendor_rpc = await build_vendor_rpc(
+            [_profile_dict("sim-bot-001")],
+            verifier=verifier,
+            policy=policy,
+            transport_factory=lambda _p: transport,
         )
-        assert res.isError is True
-        assert res.structuredContent["error"]["code"] == "INVALID_ARGUMENT"
+        try:
+            conn = ExecutionConnectionV2(None, token="tok", allow_rearm=True, vendor_rpc=vendor_rpc)
+            res = await conn.call(
+                "robot_vendor_invoke",
+                {"robot_id": "sim-bot-001", "verb": "vendor.acme.h1.diagnostics.ping", "params": {"x": float("nan")}},
+            )
+            assert res.isError is True
+            assert res.structuredContent["error"]["code"] == "INVALID_ARGUMENT"
 
-        extra = await conn.call(
-            "robot_vendor_invoke",
-            {"robot_id": "sim-bot-001", "verb": "vendor.acme.h1.diagnostics.ping", "params": {}, "extra": 1},
-        )
-        assert extra.isError is True
-        assert extra.structuredContent["error"]["code"] == "INVALID_ARGUMENT"
-    finally:
-        await vendor_rpc.halt_all()
+            extra = await conn.call(
+                "robot_vendor_invoke",
+                {"robot_id": "sim-bot-001", "verb": "vendor.acme.h1.diagnostics.ping", "params": {}, "extra": 1},
+            )
+            assert extra.isError is True
+            assert extra.structuredContent["error"]["code"] == "INVALID_ARGUMENT"
+        finally:
+            await vendor_rpc.halt_all()
+
+    asyncio.run(_run())
+
+
+def test_vendor_only_config_rejects_unused_exec_fields(tmp_path: Path):
+    """Important #7: vendor-only host config refuses unused/malformed exec-only keys."""
+    raw = _vendor_only_host_raw(tmp_path)
+    raw["store"] = "not-an-object"
+    with pytest.raises(ValueError):
+        parse_config(raw, base=tmp_path)
+
+
+def test_host_halt_preserves_supervision_failure_as_cause(tmp_path: Path):
+    """Important #6: Host._halt preserves supervision failure as __cause__ when coordinator drain also fails."""
+    import contextlib
+
+    class _BoomCoordinator:
+        class sessions:
+            @staticmethod
+            def invalidate(_reason: str) -> None:
+                pass
+
+        async def supervise(self) -> None:
+            raise RuntimeError("supervision_boom")
+
+        async def reconcile(self) -> None:
+            await asyncio.sleep(10)
+
+        async def poll(self) -> None:
+            raise RuntimeError("poll_boom")
+
+        async def drain(self) -> None:
+            pass
+
+    class _RecorderVendorRpc:
+        def __init__(self) -> None:
+            self.halted = False
+
+        async def halt_all(self) -> None:
+            self.halted = True
+
+    async def _run():
+        cfg = parse_config(_vendor_only_host_raw(tmp_path), base=tmp_path)
+        vrpc = _RecorderVendorRpc()
+        host = Host(cfg, _BoomCoordinator(), None, {}, contextlib.AsyncExitStack(), vendor_rpc=vrpc)
+        host._supervisor = asyncio.create_task(host._supervise())
+        await asyncio.sleep(0.02)
+        with pytest.raises(RuntimeError, match="poll_boom") as exc:
+            await host.close()
+        assert isinstance(exc.value.__cause__, RuntimeError)
+        assert "supervision_boom" in str(exc.value.__cause__)
+        assert vrpc.halted is True
+
+    asyncio.run(_run())

@@ -97,10 +97,10 @@ jobs:
           pip install pytest pytest-asyncio "mcp>=1.30,<2" httpx starlette anyio
       - name: Gateway MCP conformance and example profiles
         working-directory: services/mcp-adapter
-        run: pytest tests/test_conformance_gateway_mcp.py tests/test_conformance_gateway_mcp_http.py tests/test_example_profiles.py -v
-      - name: Contract sync & WebSocket adapter tests
+        run: pytest tests/test_conformance_gateway_mcp.py tests/test_conformance_gateway_mcp_http.py tests/test_example_profiles.py tests/test_vendor_spec_mcp.py -v
+      - name: Contract sync, vendor-spec provider & WebSocket adapter tests
         run: |
-          pytest services/robot-gateway/tests/execution/test_contract_sync.py -q
+          pytest services/robot-gateway/tests/execution/test_contract_sync.py services/robot-gateway/tests/test_vendor_spec_profile.py services/robot-gateway/tests/test_vendor_spec_rpc.py -q
           pytest services/ws-adapter/tests -q
 
   discovery-profile:
