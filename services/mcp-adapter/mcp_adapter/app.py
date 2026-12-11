@@ -62,13 +62,16 @@ def build_app(*, rpc, mount_path="/mcp") -> Starlette:
     return _execution_app(build_mcp_server(rpc), rpc=rpc, mount_path=mount_path)
 
 
-def build_app_v2(*, rpc, mount_path="/mcp", allow_rearm: bool = False, keepalive_idle_s=None) -> Starlette:
-    """The robot-exec/2 HTTP deployment (P12c): ``robot_v2_<op>`` tools over the caller's supervised coordinator,
-    in process. ``allow_rearm`` lists robot_v2_rearm (still the gateway's stop-proof rearm); ``keepalive_idle_s``
-    turns on the session keeper (default off: the client heartbeats and the session timeout is the deadman)."""
+def build_app_v2(*, rpc=None, vendor_rpc=None, mount_path="/mcp", allow_rearm: bool = False,
+                 keepalive_idle_s=None) -> Starlette:
+    """The robot-exec/2 (and optional vendor-spec/1) HTTP deployment (P12c): ``robot_v2_<op>`` and/or
+    ``robot_vendor_<op>`` tools over the caller's supervised authority, in process."""
+    if rpc is None and vendor_rpc is None:
+        raise ValueError("build_app_v2 requires rpc or vendor_rpc")
     from mcp_adapter.server import build_mcp_server_v2
-    server = build_mcp_server_v2(rpc, allow_rearm=allow_rearm, keepalive_idle_s=keepalive_idle_s)
-    return _execution_app(server, rpc=rpc, mount_path=mount_path)
+    server = build_mcp_server_v2(rpc, allow_rearm=allow_rearm, keepalive_idle_s=keepalive_idle_s,
+                                 vendor_rpc=vendor_rpc)
+    return _execution_app(server, rpc=rpc or vendor_rpc, mount_path=mount_path)
 
 
 def _execution_app(server, *, rpc, mount_path) -> Starlette:

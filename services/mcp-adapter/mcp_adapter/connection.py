@@ -274,18 +274,27 @@ class ExecutionConnectionV2:
 
     def __init__(self, rpc, *, token: str, keepalive_idle_s: Optional[float] = None,
                  heartbeat_period_s: Optional[float] = None, allow_rearm: bool = False,
-                 monotonic: Callable[[], float] = time.monotonic):
-        from mcp_adapter.tools import V2_ADAPTER, V2_OPERATIONS, V2_PREFIX, V2_REARM, execution_tools_v2
+                 monotonic: Callable[[], float] = time.monotonic, vendor_rpc=None):
+        from mcp_adapter.tools import (
+            V2_ADAPTER, V2_OPERATIONS, V2_PREFIX, V2_REARM,
+            VENDOR_PREFIX, execution_tools_v2, vendor_tools,
+        )
         self.check_settings(allow_rearm=allow_rearm, keepalive_idle_s=keepalive_idle_s,
                             heartbeat_period_s=heartbeat_period_s)
+        if rpc is None and vendor_rpc is None:
+            raise ValueError("ExecutionConnectionV2 requires rpc or vendor_rpc")
         self._idle_s = None if keepalive_idle_s is None else float(keepalive_idle_s)
         self._period_s = None if heartbeat_period_s is None else float(heartbeat_period_s)
         self._rpc = rpc
-        self._auth = rpc.authenticate(token)
-        self._tools = execution_tools_v2(allow_rearm=allow_rearm, keeper=self._idle_s is not None)
+        self._vendor_rpc = vendor_rpc
+        self._auth = (rpc or vendor_rpc).authenticate(token)
+        v2_list = execution_tools_v2(allow_rearm=allow_rearm, keeper=self._idle_s is not None) if rpc is not None else []
+        vendor_list = vendor_tools(allow_rearm=allow_rearm) if vendor_rpc is not None else []
+        self._tools = v2_list + vendor_list
         operations = dict(V2_OPERATIONS, **(V2_REARM if allow_rearm else {}), **{op: False for op in V2_ADAPTER})
         self._ops = {t.name: (t.name.removeprefix(V2_PREFIX), operations[t.name.removeprefix(V2_PREFIX)])
-                     for t in self._tools}
+                     for t in v2_list}
+        self._vendor_ops = {t.name: t.name.removeprefix(VENDOR_PREFIX) for t in vendor_list}
         self._now = monotonic
         self._last_use = monotonic()
         self._kept: dict[str, _Kept] = {}
@@ -321,39 +330,43 @@ class ExecutionConnectionV2:
         try:
             if self._closed:
                 raise fail("CLIENT_CLOSED", "MCP connection is closed")
-            if name not in self._ops:
+            if name in self._vendor_ops:
+                self._last_use = self._now()
+                outcome = await self._call_vendor(self._vendor_ops[name], arguments)
+            elif name not in self._ops:
                 raise fail("INVALID_OPERATION", "unknown execution tool")
-            self._last_use = self._now()
-            op, dry = self._ops[name]
-            if isinstance(arguments, dict) and "dry_run" in arguments and not dry:
-                raise fail("INVALID_ARGUMENT", f"{name} takes no dry_run: only open_session, claim, submit_motion and "
-                                               "rearm can be validated without sending")
-            allowed = {"robot_id", "params"} | ({"dry_run"} if dry else set())
-            if not isinstance(arguments, dict) or set(arguments) - allowed or "params" not in arguments:
-                raise fail("INVALID_ARGUMENT", "expected robot_id and params" + (" and dry_run" if dry else ""))
-            dry_run = arguments.get("dry_run", False)
-            if not isinstance(dry_run, bool):
-                raise fail("INVALID_ARGUMENT", "dry_run must be a boolean")
-            robot, params = arguments.get("robot_id"), arguments["params"]
-            if op == "sessions":
-                if params != {} or not (robot is None or isinstance(robot, str)):
-                    raise fail("INVALID_ARGUMENT", "sessions takes an optional robot_id and empty params")
-                outcome = dict(status="ok", value=self.sessions(include_stopped=True, robot_id=robot))
-            elif op == "binding":
-                if (not isinstance(robot, str) or not isinstance(params, dict) or set(params) != {"resource"}
-                        or not isinstance(params["resource"], str)):
-                    raise fail("INVALID_ARGUMENT", "binding takes robot_id and params {resource}")
-                outcome = dict(status="ok", value=self._rpc.backend_binding(self._auth, robot, params["resource"]))
             else:
-                request = _native.validate_request_v2(json.dumps(dict(
-                    schema=_V2, call_id=uuid4().hex, robot_id=robot, operation=dict(op=op, params=params),
-                ), allow_nan=False))
-                if dry_run:
-                    outcome = dict(status="ok", value=dict(dry_run=True, request=wire("RequestV2", request)))
+                self._last_use = self._now()
+                op, dry = self._ops[name]
+                if isinstance(arguments, dict) and "dry_run" in arguments and not dry:
+                    raise fail("INVALID_ARGUMENT", f"{name} takes no dry_run: only open_session, claim, submit_motion and "
+                                                   "rearm can be validated without sending")
+                allowed = {"robot_id", "params"} | ({"dry_run"} if dry else set())
+                if not isinstance(arguments, dict) or set(arguments) - allowed or "params" not in arguments:
+                    raise fail("INVALID_ARGUMENT", "expected robot_id and params" + (" and dry_run" if dry else ""))
+                dry_run = arguments.get("dry_run", False)
+                if not isinstance(dry_run, bool):
+                    raise fail("INVALID_ARGUMENT", "dry_run must be a boolean")
+                robot, params = arguments.get("robot_id"), arguments["params"]
+                if op == "sessions":
+                    if params != {} or not (robot is None or isinstance(robot, str)):
+                        raise fail("INVALID_ARGUMENT", "sessions takes an optional robot_id and empty params")
+                    outcome = dict(status="ok", value=self.sessions(include_stopped=True, robot_id=robot))
+                elif op == "binding":
+                    if (not isinstance(robot, str) or not isinstance(params, dict) or set(params) != {"resource"}
+                            or not isinstance(params["resource"], str)):
+                        raise fail("INVALID_ARGUMENT", "binding takes robot_id and params {resource}")
+                    outcome = dict(status="ok", value=self._rpc.backend_binding(self._auth, robot, params["resource"]))
                 else:
-                    outcome = json.loads(await self._rpc.handle(self._auth, request, route_robot=request["robot_id"],
-                                                                schema=_V2))["outcome"]
-                    self._observe(op, request, outcome)
+                    request = _native.validate_request_v2(json.dumps(dict(
+                        schema=_V2, call_id=uuid4().hex, robot_id=robot, operation=dict(op=op, params=params),
+                    ), allow_nan=False))
+                    if dry_run:
+                        outcome = dict(status="ok", value=dict(dry_run=True, request=wire("RequestV2", request)))
+                    else:
+                        outcome = json.loads(await self._rpc.handle(self._auth, request, route_robot=request["robot_id"],
+                                                                    schema=_V2))["outcome"]
+                        self._observe(op, request, outcome)
         except SdkError as error:
             outcome = _error_outcome(error)
         except (TypeError, ValueError):
@@ -362,6 +375,47 @@ class ExecutionConnectionV2:
             content=[types.TextContent(type="text", text=json.dumps(outcome))],
             structuredContent=outcome, isError=outcome["status"] == "error",
         )
+
+    async def _call_vendor(self, op: str, arguments: dict) -> dict:
+        from robot_gateway.execution.store import fail
+        if not isinstance(arguments, dict):
+            raise fail("INVALID_ARGUMENT", "arguments must be an object")
+        try:
+            json.dumps(arguments, allow_nan=False)
+        except (TypeError, ValueError) as exc:
+            raise fail("INVALID_ARGUMENT", f"non-JSON or NaN/Infinity argument: {exc}") from exc
+        if op == "discover":
+            if arguments:
+                raise fail("INVALID_ARGUMENT", "robot_vendor_discover takes no arguments")
+            return dict(status="ok", value=await self._vendor_rpc.discover(self._auth))
+        if op == "state":
+            if set(arguments) != {"robot_id"} or not isinstance(arguments["robot_id"], str) or not arguments["robot_id"]:
+                raise fail("INVALID_ARGUMENT", "robot_vendor_state requires {robot_id}")
+            return dict(status="ok", value=await self._vendor_rpc.read_state(self._auth, arguments["robot_id"]))
+        if op == "invoke":
+            if (
+                set(arguments) != {"robot_id", "verb", "params"}
+                or not isinstance(arguments["robot_id"], str) or not arguments["robot_id"]
+                or not isinstance(arguments["verb"], str) or not arguments["verb"]
+                or not isinstance(arguments["params"], dict)
+            ):
+                raise fail("INVALID_ARGUMENT", "robot_vendor_invoke requires {robot_id, verb, params}")
+            val = await self._vendor_rpc.invoke(
+                self._auth, arguments["robot_id"], arguments["verb"], arguments["params"]
+            )
+            return dict(status="ok", value=val)
+        if op in ("estop", "rearm"):
+            if (
+                "robot_id" not in arguments
+                or set(arguments) - {"robot_id", "reason"}
+                or not isinstance(arguments["robot_id"], str) or not arguments["robot_id"]
+                or ("reason" in arguments and not isinstance(arguments["reason"], str))
+            ):
+                raise fail("INVALID_ARGUMENT", f"robot_vendor_{op} requires {{robot_id[, reason]}}")
+            reason = arguments.get("reason", op if op == "estop" else "operator_rearm")
+            fn = self._vendor_rpc.estop if op == "estop" else self._vendor_rpc.rearm
+            return dict(status="ok", value=await fn(self._auth, arguments["robot_id"], reason))
+        raise fail("INVALID_OPERATION", f"unknown vendor tool op {op!r}")
 
     def _observe(self, op: str, request: dict, outcome: dict):
         """Track the sessions this connection opened from what the gateway answered (never from guesses)."""

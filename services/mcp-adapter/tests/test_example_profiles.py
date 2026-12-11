@@ -16,8 +16,10 @@ sys.path.insert(0, str(ROOT / "services/robot-gateway/tests"))
 MS = 1_000_000
 ZERO = "0" * 64
 TOKEN_ENVS = {"ARP_MCP_TOKEN", "ARP_ARM_TOKEN", "ARP_NAV_TOKEN"}
-B601, TRACER, HUNTER, HOST = ("rebot-b601-rs.profile.json", "tracer-mini.profile.json", "hunter-se.profile.json",
-                              "host.example.json")
+B601, TRACER, HUNTER, VENDOR_SIM, HOST = (
+    "rebot-b601-rs.profile.json", "tracer-mini.profile.json", "hunter-se.profile.json",
+    "vendor-spec-sim.profile.json", "host.example.json",
+)
 BASES = [(TRACER, "tracer-mini", "agilex_tracer_mini"), (HUNTER, "hunter-se", "agilex_hunter_se")]
 
 
@@ -36,10 +38,19 @@ def walk(value, path=""):
 
 
 def test_the_examples_are_the_documented_set():
-    assert sorted(p.name for p in EXAMPLES.glob("*.json")) == sorted([B601, TRACER, HUNTER, HOST])
+    assert sorted(p.name for p in EXAMPLES.glob("*.json")) == sorted([B601, TRACER, HUNTER, VENDOR_SIM, HOST])
     readme = (EXAMPLES / "README.md").read_text()
-    for name in (B601, TRACER, HUNTER, HOST):
+    for name in (B601, TRACER, HUNTER, VENDOR_SIM, HOST):
         assert f"`{name}`" in readme, name
+
+
+def test_the_vendor_spec_sim_template_parses_cleanly():
+    from robot_gateway.providers.vendor_spec import VendorSpecProfile
+    raw = load(VENDOR_SIM)
+    assert not [where for where, key, _ in walk(raw) if key in ("token", "password", "secret")]
+    profile = VendorSpecProfile.parse(raw)
+    assert profile.simulation is True
+    assert profile.max_safety_tier == "safe_motion"
 
 
 @pytest.mark.parametrize("name", [B601, TRACER, HUNTER, HOST])
