@@ -1,5 +1,7 @@
 # robot-exec/2 execution contract
 
+> **Working draft.** This contract belongs to an experimental ARP prototype and may change without notice. It is not a published ARP specification; see the [repository README](../../../../README.md).
+
 robot-exec/2 describes a robot made of components: a mobile base with optionally an arm and its gripper, or an arm
 (and optionally its gripper) without a base, such as a table-top arm. It has its own bundle, routes and
 version marker (`"robot-exec/2"`). **robot-exec/1 is frozen**: `contracts/execution-v1` stays byte-identical, and
