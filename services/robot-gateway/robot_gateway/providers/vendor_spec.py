@@ -261,7 +261,12 @@ class VendorSpecProvider:
                     return
                 if not isinstance(env, dict):
                     continue
-                payload = env.get("data") if isinstance(env.get("data"), dict) else env
+                if isinstance(env.get("payload"), dict):
+                    payload = env["payload"]
+                elif isinstance(env.get("data"), dict):
+                    payload = env["data"]
+                else:
+                    payload = env
                 with self._lock:
                     if stream_name == "state":
                         self._state = dict(payload)

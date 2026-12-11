@@ -424,3 +424,41 @@ async def test_vendor_response_error_propagates_typed_code():
         assert exc.value.code == "NOT_IMPLEMENTED_IN_1_0"
     finally:
         await rpc.halt_all()
+
+
+@pytest.mark.asyncio
+async def test_stream_envelope_unwraps_spec_v1_payload_field():
+    transport = FakeFleetTransport()
+    verifier = StaticTokenVerifier({"tok": Principal("op")})
+    policy = Policy([Grant("op", "sim-*", verb_allow=("robot.*", "vendor.acme.h1.*"))])
+    rpc = await build_vendor_rpc(
+        [_profile_dict()],
+        verifier=verifier,
+        policy=policy,
+        transport_factory=lambda _p: transport,
+    )
+    try:
+        transport.push("capabilities", _capabilities_advert())
+        transport.push(
+            "sim-bot-001/state",
+            {
+                "envelope_version": "1.0",
+                "source": "sim-bot-001",
+                "stream": "robot.state",
+                "seq": 1,
+                "payload": {"action": "STAND_DEFAULT", "pmu": {"battery_pct": 91.5}},
+            },
+        )
+        auth = rpc.authenticate("tok")
+        await _wait_online(rpc, auth, "sim-bot-001")
+        st = None
+        for _ in range(30):
+            st = await rpc.read_state(auth, "sim-bot-001")
+            if st["state"] is not None:
+                break
+            await asyncio.sleep(0.02)
+        assert st is not None
+        assert st["state"]["action"] == "STAND_DEFAULT"
+        assert st["state"]["pmu"]["battery_pct"] == 91.5
+    finally:
+        await rpc.halt_all()
