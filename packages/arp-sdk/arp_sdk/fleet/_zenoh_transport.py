@@ -30,6 +30,7 @@ class ZenohTransport:
         self._responses: dict = {}                 # request_id -> envelope
         self._response_events: dict = {}           # request_id -> threading.Event
         self._buffers: dict = defaultdict(lambda: deque(maxlen=128))
+        self._counts: dict = defaultdict(int)
         self._conds: dict = defaultdict(threading.Condition)
         self._scoped_pubs: dict = {}
         self._closed = False
@@ -179,7 +180,7 @@ class ZenohTransport:
         cond = self._conds[stream]
         with self._lock:
             already = list(self._buffers[stream])
-            seen = len(already)
+            seen = self._counts[stream]
         for env in already:
             yield env
         deadline = (time.monotonic() + timeout_s) if timeout_s is not None else None
@@ -188,10 +189,12 @@ class ZenohTransport:
             with cond:
                 while not self._closed and not stopped():
                     with self._lock:
-                        buf = self._buffers[stream]
-                        if len(buf) > seen:
-                            new = list(buf)[seen:]
-                            seen = len(buf)
+                        total = self._counts[stream]
+                        if total > seen:
+                            delta = total - seen
+                            buf = self._buffers[stream]
+                            new = list(buf)[-delta:] if delta < len(buf) else list(buf)
+                            seen = total
                             break
                     if deadline is None:
                         cond.wait(timeout=1.0)
@@ -215,6 +218,7 @@ class ZenohTransport:
         cond = self._conds[stream]
         with self._lock:
             self._buffers[stream].append(envelope)
+            self._counts[stream] += 1
         with cond:
             cond.notify_all()
 

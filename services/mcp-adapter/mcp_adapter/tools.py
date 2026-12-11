@@ -151,3 +151,89 @@ def execution_tools_v2(*, allow_rearm: bool = False, keeper: bool = False) -> li
     result.append(tool("sessions", {"robot_id": robot_id, "params": {"type": "object", "additionalProperties": False}},
                        ["params"]))
     return result
+
+
+VENDOR_PREFIX = "robot_vendor_"
+VENDOR_OPERATIONS = ("discover", "state", "invoke", "estop")
+VENDOR_REARM = ("rearm",)
+
+
+def vendor_tools(*, allow_rearm: bool = False) -> list[types.Tool]:
+    """The vendor-spec/1 MCP tools, registered only when vendor_profiles are configured."""
+    result = [
+        types.Tool(
+            name=VENDOR_PREFIX + "discover",
+            description=(
+                "List configured vendor-spec/1 robots visible to this principal, with online/latch state "
+                "and permitted advertised verbs."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {},
+                "additionalProperties": False,
+            },
+        ),
+        types.Tool(
+            name=VENDOR_PREFIX + "state",
+            description="Read cached vendor-spec/1 state, latch status, heartbeat age, and last safety event.",
+            inputSchema={
+                "type": "object",
+                "properties": {"robot_id": {"type": "string", "minLength": 1}},
+                "required": ["robot_id"],
+                "additionalProperties": False,
+            },
+        ),
+        types.Tool(
+            name=VENDOR_PREFIX + "invoke",
+            description=(
+                "Invoke an advertised SPEC-VENDOR-NODE-V1 verb on a vendor robot. Gateway grants, "
+                "max_safety_tier, rate limit, and software latch apply; non-observe verbs require rearm."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "robot_id": {"type": "string", "minLength": 1},
+                    "verb": {"type": "string", "minLength": 1},
+                    "params": {"type": "object"},
+                },
+                "required": ["robot_id", "verb", "params"],
+                "additionalProperties": False,
+            },
+        ),
+        types.Tool(
+            name=VENDOR_PREFIX + "estop",
+            description=(
+                "Immediately latch the vendor robot in the gateway and issue robot.estop + robot.release_control. "
+                "Bypasses rate limit and latch. Software stop is not a hardware E-stop."
+            ),
+            inputSchema={
+                "type": "object",
+                "properties": {
+                    "robot_id": {"type": "string", "minLength": 1},
+                    "reason": {"type": "string"},
+                },
+                "required": ["robot_id"],
+                "additionalProperties": False,
+            },
+        ),
+    ]
+    if allow_rearm:
+        result.append(
+            types.Tool(
+                name=VENDOR_PREFIX + "rearm",
+                description=(
+                    "Clear the gateway software latch for a vendor-spec/1 robot after verifying robot.heartbeat. "
+                    "Never releases a hardware E-stop."
+                ),
+                inputSchema={
+                    "type": "object",
+                    "properties": {
+                        "robot_id": {"type": "string", "minLength": 1},
+                        "reason": {"type": "string"},
+                    },
+                    "required": ["robot_id"],
+                    "additionalProperties": False,
+                },
+            )
+        )
+    return result

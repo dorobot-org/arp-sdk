@@ -17,14 +17,17 @@ import json
 import logging
 import math
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Optional
 
 _log = logging.getLogger(__name__)
 
 LOOPBACK = ("127.0.0.1", "::1", "localhost")
-_TOP = {"profiles", "store", "clock", "settings", "principals", "grants", "supervise_period_s", "mcp"}
+_TOP_COMMON = {"principals", "grants", "mcp"}
+_TOP_EXEC = {"profiles", "store", "clock", "settings", "supervise_period_s"}
+_TOP_OPTIONAL = {"vendor_profiles"}
+_TOP = _TOP_COMMON | _TOP_EXEC
 _STORE = {"path", "namespace_ttl_ns", "history_ttl_ns", "max_tasks"}
 _CLOCK = {"suspend_tolerance_ns"}
 _PRINCIPAL_REQUIRED, _PRINCIPAL_OPTIONAL = {"subject", "token_env"}, {"tenant"}
@@ -68,14 +71,15 @@ def _text(value, where: str) -> str:
 
 @dataclass(frozen=True)
 class HostConfig:
-    profiles: list            # robot profile dicts, loaded
-    store: dict
-    clock: dict
-    settings: dict
+    profiles: list            # robot-exec/2 profile dicts, loaded
+    store: Optional[dict]
+    clock: Optional[dict]
+    settings: Optional[dict]
     principals: list
     grants: list
-    supervise_period_s: float
+    supervise_period_s: Optional[float]
     mcp: dict
+    vendor_profiles: list = field(default_factory=list)  # vendor-spec/1 profile dicts, loaded
 
 
 def load_config(path) -> HostConfig:
@@ -85,20 +89,43 @@ def load_config(path) -> HostConfig:
 
 
 def parse_config(raw: Any, *, base: Path) -> HostConfig:
-    raw = _keys(raw, "", _TOP)
-    if not isinstance(raw["profiles"], list) or not raw["profiles"]:
-        _fail("profiles", "must list at least one robot profile file")
+    if not isinstance(raw, dict):
+        _fail("", "must be an object")
+    has_vendor = "vendor_profiles" in raw and isinstance(raw["vendor_profiles"], list) and bool(raw["vendor_profiles"])
+    has_exec = "profiles" in raw and isinstance(raw["profiles"], list) and bool(raw["profiles"])
+    if has_vendor and not has_exec:
+        raw = _keys(raw, "", _TOP_COMMON | {"vendor_profiles"}, {"profiles"})
+    else:
+        raw = _keys(raw, "", _TOP, _TOP_OPTIONAL)
+    raw_profiles = raw.get("profiles", [])
+    raw_vendor = raw.get("vendor_profiles", [])
+    if not isinstance(raw_profiles, list):
+        _fail("profiles", "must be a list of robot profile files")
+    if not isinstance(raw_vendor, list):
+        _fail("vendor_profiles", "must be a list of vendor profile files")
+    if not raw_profiles and not raw_vendor:
+        _fail("profiles", "must list at least one robot profile file (or vendor_profiles)")
     profiles = []
-    for i, entry in enumerate(raw["profiles"]):
+    for i, entry in enumerate(raw_profiles):
         profiles.append(json.loads((base / _text(entry, f"profiles[{i}]")).read_text()))
-    store = dict(_keys(raw["store"], "store", _STORE))
-    store["path"] = base / _text(store["path"], "store.path")
-    for key in ("namespace_ttl_ns", "history_ttl_ns", "max_tasks"):
-        _uint(store[key], f"store.{key}")
-    clock = _keys(raw["clock"], "clock", _CLOCK)
-    _uint(clock["suspend_tolerance_ns"], "clock.suspend_tolerance_ns")      # a measured deployment input
-    if not isinstance(raw["settings"], dict):
-        _fail("settings", "must be an object (checked by the gateway)")
+    vendor_profiles = []
+    for i, entry in enumerate(raw_vendor):
+        vendor_profiles.append(json.loads((base / _text(entry, f"vendor_profiles[{i}]")).read_text()))
+    store: Optional[dict] = None
+    clock: Optional[dict] = None
+    settings: Optional[dict] = None
+    supervise: Optional[float] = None
+    if profiles:
+        store = dict(_keys(raw["store"], "store", _STORE))
+        store["path"] = base / _text(store["path"], "store.path")
+        for key in ("namespace_ttl_ns", "history_ttl_ns", "max_tasks"):
+            _uint(store[key], f"store.{key}")
+        clock = dict(_keys(raw["clock"], "clock", _CLOCK))
+        _uint(clock["suspend_tolerance_ns"], "clock.suspend_tolerance_ns")      # a measured deployment input
+        if not isinstance(raw["settings"], dict):
+            _fail("settings", "must be an object (checked by the gateway)")
+        settings = dict(raw["settings"])
+        supervise = _seconds(raw["supervise_period_s"], "supervise_period_s")
     principals = raw["principals"]
     if not isinstance(principals, list) or not principals:
         _fail("principals", "must list at least one principal")
@@ -117,7 +144,6 @@ def parse_config(raw: Any, *, base: Path) -> HostConfig:
         for key in ("verb_allow", "verb_deny"):
             if key in g and (not isinstance(g[key], list) or not all(isinstance(v, str) and v for v in g[key])):
                 _fail(f"grants[{i}].{key}", "must be a list of verb globs")
-    supervise = _seconds(raw["supervise_period_s"], "supervise_period_s")
     mcp = raw["mcp"]
     if not isinstance(mcp, dict) or mcp.get("transport") not in ("http", "stdio"):
         _fail("mcp.transport", 'must be "http" or "stdio"')
@@ -136,9 +162,9 @@ def parse_config(raw: Any, *, base: Path) -> HostConfig:
             _fail("mcp.mount_path", 'must start with "/"')
     elif mcp["principal"] not in subjects:
         _fail("mcp.principal", "must name one of the principals")
-    return HostConfig(profiles=profiles, store=store, clock=dict(clock), settings=dict(raw["settings"]),
+    return HostConfig(profiles=profiles, store=store, clock=clock, settings=settings,
                       principals=[dict(p) for p in principals], grants=[dict(g) for g in grants],
-                      supervise_period_s=supervise, mcp=dict(mcp))
+                      supervise_period_s=supervise, mcp=dict(mcp), vendor_profiles=vendor_profiles)
 
 
 def _tokens(config: HostConfig, environ) -> dict:
@@ -181,21 +207,60 @@ class _ServingRpc:
         return self._rpc.backend_binding(*args, **kwargs)
 
 
+class _ServingVendorRpc:
+    """The host's VendorSpecRpc, closed once the host is stopping."""
+
+    def __init__(self, vendor_rpc, stopping: asyncio.Event):
+        self._rpc, self._stopping = vendor_rpc, stopping
+
+    def __getattr__(self, name):
+        return getattr(self._rpc, name)
+
+    def _open(self):
+        if self._stopping.is_set():
+            from robot_gateway.execution.store import fail
+            raise fail("SERVICE_STOPPING", "the execution host is stopping; every robot is halted")
+
+    async def discover(self, *args, **kwargs):
+        self._open()
+        return await self._rpc.discover(*args, **kwargs)
+
+    async def read_state(self, *args, **kwargs):
+        self._open()
+        return await self._rpc.read_state(*args, **kwargs)
+
+    async def invoke(self, *args, **kwargs):
+        self._open()
+        return await self._rpc.invoke(*args, **kwargs)
+
+    async def estop(self, *args, **kwargs):
+        self._open()
+        return await self._rpc.estop(*args, **kwargs)
+
+    async def rearm(self, *args, **kwargs):
+        self._open()
+        return await self._rpc.rearm(*args, **kwargs)
+
+
 class Host:
-    """One running authority: coordinator, ExecutionRpc and its supervision loop.
+    """One running authority: coordinator, ExecutionRpc and/or VendorSpecRpc and its supervision loop.
 
     ``stopping`` is the one stop request. Whoever sets it (a signal, a failed supervision loop, close), ``halt``
-    then stops supervising and revokes every claim, once; the serving loop runs it before it waits on any client.
+    then stops supervising and revokes every claim / halts every vendor robot, once; the serving loop runs it before
+    it waits on any client.
     """
 
-    def __init__(self, config: HostConfig, coordinator, rpc, tokens: dict, stack: contextlib.AsyncExitStack):
+    def __init__(self, config: HostConfig, coordinator, rpc, tokens: dict, stack: contextlib.AsyncExitStack,
+                 *, vendor_rpc=None):
         self.config, self.coordinator = config, coordinator
         self._tokens, self._stack = tokens, stack
+        self._raw_vendor_rpc = vendor_rpc
         self._supervisor: Optional[asyncio.Task] = None
         self._reconciler: Optional[asyncio.Task] = None
         self._halting: Optional[asyncio.Task] = None
         self.stopping = asyncio.Event()
-        self.rpc = _ServingRpc(rpc, self.stopping)
+        self.rpc = _ServingRpc(rpc, self.stopping) if rpc is not None else None
+        self.vendor_rpc = _ServingVendorRpc(vendor_rpc, self.stopping) if vendor_rpc is not None else None
 
     def token_of(self, subject: str) -> str:
         return next(t for t, p in self._tokens.items() if p["subject"] == subject)
@@ -227,6 +292,8 @@ class Host:
             self.stopping.set()
 
     def start(self):
+        if self.coordinator is None:
+            return
         loop = asyncio.get_running_loop()
         self._supervisor = loop.create_task(self._supervise(), name="gateway-supervision")
         self._reconciler = loop.create_task(self._reconcile(), name="gateway-reconciliation")
@@ -249,13 +316,21 @@ class Host:
                     if failure is None:
                         failure = error
         try:
-            self.coordinator.sessions.invalidate("host_shutdown")
-            await self.coordinator.poll()
-            await self.coordinator.drain()
+            if self.coordinator is not None:
+                self.coordinator.sessions.invalidate("host_shutdown")
+                await self.coordinator.poll()
+                await self.coordinator.drain()
         except Exception as error:
             if failure is not None:
-                raise error from failure
-            raise
+                error.__cause__ = failure
+            failure = error
+        finally:
+            if self._raw_vendor_rpc is not None:
+                try:
+                    await self._raw_vendor_rpc.halt_all()
+                except Exception as error:
+                    if failure is None:
+                        failure = error
         return failure
 
     async def close(self):
@@ -282,7 +357,7 @@ class Host:
 
 
 async def build_host(config: HostConfig, *, environ=os.environ, clock=None, rpc_factory=None,
-                     arm_provider_factory=None) -> Host:
+                     arm_provider_factory=None, vendor_transport_factory=None) -> Host:
     """Assemble the authority and recover it; the caller serves MCP and then closes the host."""
     from robot_gateway.app import build_nav_execution
     from robot_gateway.authz import Principal, StaticTokenVerifier
@@ -293,36 +368,52 @@ async def build_host(config: HostConfig, *, environ=os.environ, clock=None, rpc_
     ExecutionConnectionV2.check_settings(allow_rearm=config.mcp["allow_rearm"],
                                          keepalive_idle_s=config.mcp["keepalive_idle_s"])
     tokens = _tokens(config, environ)
-    if clock is None:
-        from robot_gateway.execution.clock import SystemClock
-        clock = SystemClock(suspend_tolerance_ns=config.clock["suspend_tolerance_ns"])
+    verifier = StaticTokenVerifier({t: Principal(p["subject"], p.get("tenant")) for t, p in tokens.items()})
     grants = [Grant(g["principal"], g["robot_glob"], verb_allow=tuple(g["verb_allow"]),
                     verb_deny=tuple(g.get("verb_deny", ())), tenant=g.get("tenant")) for g in config.grants]
+    policy = Policy(grants)
     stack = contextlib.AsyncExitStack()
+    coordinator = None
+    rpc = None
+    vendor_rpc = None
     try:
-        store = stack.enter_context(TaskStore(config.store["path"], clock=clock,
-                                              namespace_ttl_ns=config.store["namespace_ttl_ns"],
-                                              history_ttl_ns=config.store["history_ttl_ns"],
-                                              max_tasks=config.store["max_tasks"]))
-        coordinator = await build_nav_execution(config.profiles, store=store, clock=clock, policy=Policy(grants),
-                                                settings=config.settings, rpc_factory=rpc_factory,
-                                                arm_provider_factory=arm_provider_factory)
-        await coordinator.recover()
-        rpc = ExecutionRpc(coordinator, StaticTokenVerifier(
-            {t: Principal(p["subject"], p.get("tenant")) for t, p in tokens.items()}))
+        if config.profiles:
+            if clock is None:
+                from robot_gateway.execution.clock import SystemClock
+                clock = SystemClock(suspend_tolerance_ns=config.clock["suspend_tolerance_ns"])
+            store = stack.enter_context(TaskStore(config.store["path"], clock=clock,
+                                                  namespace_ttl_ns=config.store["namespace_ttl_ns"],
+                                                  history_ttl_ns=config.store["history_ttl_ns"],
+                                                  max_tasks=config.store["max_tasks"]))
+            coordinator = await build_nav_execution(config.profiles, store=store, clock=clock, policy=policy,
+                                                    settings=config.settings, rpc_factory=rpc_factory,
+                                                    arm_provider_factory=arm_provider_factory)
+            await coordinator.recover()
+            rpc = ExecutionRpc(coordinator, verifier)
+        if config.vendor_profiles:
+            from robot_gateway.providers.vendor_spec import build_vendor_rpc
+            vendor_rpc = await build_vendor_rpc(
+                config.vendor_profiles,
+                verifier=verifier,
+                policy=policy,
+                transport_factory=vendor_transport_factory,
+            )
     except BaseException:
+        if vendor_rpc is not None:
+            with contextlib.suppress(Exception):
+                await vendor_rpc.halt_all()
         await stack.aclose()
         raise
-    return Host(config, coordinator, rpc, tokens, stack)
+    return Host(config, coordinator, rpc, tokens, stack, vendor_rpc=vendor_rpc)
 
 
 async def serve_http(host: Host, *, ready: Optional[Callable[[str], None]] = None) -> None:
-    """Serve the robot-exec/2 tools over Streamable HTTP on the loopback address until stopped or interrupted."""
+    """Serve the robot-exec/2 and/or vendor-spec/1 tools over Streamable HTTP on the loopback address."""
     import uvicorn
     from mcp_adapter.app import build_app_v2
     mcp = host.config.mcp
-    app = build_app_v2(rpc=host.rpc, mount_path=mcp["mount_path"], allow_rearm=mcp["allow_rearm"],
-                       keepalive_idle_s=mcp["keepalive_idle_s"])
+    app = build_app_v2(rpc=host.rpc, vendor_rpc=host.vendor_rpc, mount_path=mcp["mount_path"],
+                       allow_rearm=mcp["allow_rearm"], keepalive_idle_s=mcp["keepalive_idle_s"])
     server = uvicorn.Server(uvicorn.Config(app, host=mcp["host"], port=mcp["port"], lifespan="on",
                                            log_level="warning", access_log=False))
 
@@ -363,8 +454,8 @@ async def serve_stdio(host: Host, *, ready: Optional[Callable[[str], None]] = No
     from mcp_adapter.server import build_mcp_server_v2
     mcp = host.config.mcp
     token = host.token_of(mcp["principal"])
-    server = build_mcp_server_v2(host.rpc, token_provider=lambda: token, allow_rearm=mcp["allow_rearm"],
-                                 keepalive_idle_s=mcp["keepalive_idle_s"])
+    server = build_mcp_server_v2(host.rpc, vendor_rpc=host.vendor_rpc, token_provider=lambda: token,
+                                 allow_rearm=mcp["allow_rearm"], keepalive_idle_s=mcp["keepalive_idle_s"])
 
     async def session():
         async with stdio_server() as (read, write):
@@ -390,9 +481,11 @@ async def serve_stdio(host: Host, *, ready: Optional[Callable[[str], None]] = No
 
 
 async def run(config: HostConfig, *, environ=os.environ, clock=None, rpc_factory=None, arm_provider_factory=None,
-              ready: Optional[Callable[[str], None]] = None, started: Optional[Callable[[Host], None]] = None) -> None:
+              vendor_transport_factory=None, ready: Optional[Callable[[str], None]] = None,
+              started: Optional[Callable[[Host], None]] = None) -> None:
     host = await build_host(config, environ=environ, clock=clock, rpc_factory=rpc_factory,
-                            arm_provider_factory=arm_provider_factory)
+                            arm_provider_factory=arm_provider_factory,
+                            vendor_transport_factory=vendor_transport_factory)
     undo_signals, stopper = (lambda: None), None
     try:
         undo_signals = _stop_on_signals(host)

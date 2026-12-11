@@ -8,6 +8,7 @@ a deployment, and no value in them is approved for any robot.
 | `rebot-b601-rs.profile.json` | reBot B601-RS: an arm and its gripper, no base. A robot-exec/2 profile (`arm-exec/2` to dora-moveit's `arm_command`) | `robot_gateway.execution.robot_profile.RobotProfile.parse` |
 | `tracer-mini.profile.json` | AgileX Tracer Mini: a standalone mobile base (`robot-exec/2` with `components: [base]` over `nav-exec/2` to Dora Nav) | `robot_gateway.execution.robot_profile.RobotProfile.parse` |
 | `hunter-se.profile.json` | AgileX Hunter SE: a standalone mobile base (`robot-exec/2` with `components: [base]` over `nav-exec/2` to Dora Nav) | `robot_gateway.execution.robot_profile.RobotProfile.parse` |
+| `vendor-spec-sim.profile.json` | Vendor-neutral `SPEC-VENDOR-NODE-V1` simulation template (`vendor-spec/1` over loopback Zenoh) | `robot_gateway.providers.vendor_spec.VendorSpecProfile.parse` |
 | `host.example.json` | `mcp-adapter serve --config host.json`: one robot-exec/2 MCP host serving the B601-RS on loopback | `mcp_adapter.host.load_config` |
 
 `services/mcp-adapter/tests/test_example_profiles.py` loads every file here with those loaders. A change that

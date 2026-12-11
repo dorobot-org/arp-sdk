@@ -140,11 +140,12 @@ def build_mcp_server(rpc, *, token_provider=current_bearer, connect=None):
 
 
 def build_mcp_server_v2(rpc, *, token_provider=current_bearer, allow_rearm: bool = False,
-                        keepalive_idle_s=None):
-    """The robot-exec/2 tool server (P12c): one ExecutionConnectionV2 per MCP session."""
+                        keepalive_idle_s=None, vendor_rpc=None):
+    """The robot-exec/2 (and optional vendor-spec/1) tool server: one ExecutionConnectionV2 per MCP session."""
     from mcp_adapter.connection import ExecutionConnectionV2
     ExecutionConnectionV2.check_settings(allow_rearm=allow_rearm, keepalive_idle_s=keepalive_idle_s)
 
     def connect(rpc, token):
-        return ExecutionConnectionV2(rpc, token=token, allow_rearm=allow_rearm, keepalive_idle_s=keepalive_idle_s)
+        return ExecutionConnectionV2(rpc, token=token, allow_rearm=allow_rearm, keepalive_idle_s=keepalive_idle_s,
+                                     vendor_rpc=vendor_rpc)
     return build_mcp_server(rpc, token_provider=token_provider, connect=connect)
