@@ -5,6 +5,7 @@ on:
       - 'packages/arp-sdk/**'
       - 'services/robot-gateway/**'
       - 'tools/sdk/**'
+      - 'docs/sdk-api-reference.md'
       - '.github/workflows/sdk-execution.yml'
   workflow_dispatch:
 permissions:
@@ -37,6 +38,8 @@ jobs:
         env:
           SDK_GATEWAY_PYTHON: ${{ github.workspace }}/.venv/sdk311/bin/python
         run: .venv/sdk/bin/python tools/sdk/test_execution_stack.py --backend fake --transport ${{ matrix.transport }} --output out/sdk-${{ matrix.transport }}
+      - name: Verify SDK API reference coverage (D-06.4)
+        run: python3 tools/sdk/verify_api_docs.py
       - name: Cross-language Python vs Rust parity (F-08.2)
         env:
           SDK_GATEWAY_PYTHON: ${{ github.workspace }}/.venv/sdk311/bin/python
