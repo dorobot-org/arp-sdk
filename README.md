@@ -212,6 +212,13 @@ pytest services/ws-adapter/tests
 python3 tools/secret-scan.py .
 ```
 
+## Documentation
+
+- **Complete SDK API Reference (Python & Rust):** [`docs/sdk-api-reference.md`](docs/sdk-api-reference.md)
+- **Python SDK Overview & Migration Guide:** [`packages/arp-sdk/README.md`](packages/arp-sdk/README.md) · [`MIGRATION-0.2.md`](packages/arp-sdk/MIGRATION-0.2.md)
+- **Rust SDK Quickstart (`robot-client` & `robot-model`):** [`packages/arp-sdk/rust/README.md`](packages/arp-sdk/rust/README.md)
+- **Wire Contracts (`robot-exec/1`, `robot-exec/2`, `capabilities`):** [`packages/arp-sdk/contracts/SYNC.md`](packages/arp-sdk/contracts/SYNC.md)
+
 ## Related Repositories
 
 - **Navigation runtime (`nav-exec/2`):** [`dora-rs/dora-nav`](https://github.com/dora-rs/dora-nav)

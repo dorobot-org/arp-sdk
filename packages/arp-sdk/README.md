@@ -28,6 +28,8 @@ Explicit `close` releases owned sessions within a time bound; inspect its result
 and query stop evidence separately. Create clients after spawn/exec: clients and
 handles inherited through `fork()` are rejected.
 
+See [`docs/sdk-api-reference.md`](../../docs/sdk-api-reference.md) for the complete Python & Rust public API reference manual, and [`rust/README.md`](rust/README.md) for the Rust crate quickstart.
+
 `open_robot_sdk.testing.ScriptedTransport` is an explicitly selected test
 transport. Its simulated feedback is not hardware evidence. Legacy fleet and
 Python conformance modules remain present during consumer migration.

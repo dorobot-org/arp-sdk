@@ -2,6 +2,8 @@
 
 Native Rust client for the Agentic Robot Platform (`robot-exec/1` & `robot-exec/2`) with **20/20 API parity** with the Python SDK (`arp-sdk`). The Python binding (`robot-sdk-py`) wraps this exact Rust crate.
 
+See [`docs/sdk-api-reference.md`](../../../docs/sdk-api-reference.md) for the full dual-language Python & Rust API reference manual.
+
 ## Crates
 
 | Crate | Purpose |
