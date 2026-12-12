@@ -109,6 +109,26 @@ async def build_nav_execution(profiles, *, store, clock, policy, settings, rpc_f
             if arm is None:
                 arm=await arm_provider_factory(component,robot_id=robot.robot_id,clock=clock,simulated=robot.simulation,
                                                resources=[c.resource for c in components])
+                if component.vla_policy is not None:
+                    from robot_gateway.providers.vla_execution import VlaPolicyProvider
+                    if not isinstance(arm,VlaPolicyProvider):
+                        vp=component.vla_policy
+                        arm=VlaPolicyProvider(
+                            robot_id=robot.robot_id,
+                            clock=clock,
+                            joint_names=[j['name'] for j in arm.capabilities.limits['joints']],
+                            stop_evidence=component.stop_evidence,
+                            execution=component.execution,
+                            default_endpoint=vp.get('default_endpoint'),
+                            allowed_tiers=tuple(vp['tiers']),
+                            max_cloud_timeout_ms=vp['max_cloud_timeout_ms'],
+                            max_vel_rad_s=vp['max_vel_rad_s'],
+                            max_acc_rad_s2=vp['max_acc_rad_s2'],
+                            control_hz=vp.get('control_hz',50.0),
+                            tail_hold_steps=vp.get('tail_hold_steps',18),
+                            simulated=robot.simulation,
+                            arm_delegate=arm,
+                        )
             providers[(robot.robot_id,component.resource)]=arm
             checked[component.resource]=arm.capabilities
         definitions[robot.robot_id]=assemble_definition(robot,checked)

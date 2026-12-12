@@ -267,8 +267,8 @@ class VlaPolicyProvider:
         self.clock = clock
         self.joint_names = list(joint_names)
         self.q = list(initial_q) if initial_q is not None else [0.0] * len(self.joint_names)
-        self.stop_evidence = dict(stop_evidence)
-        self.execution = dict(execution)
+        self.stop_evidence = dict(stop_evidence) if stop_evidence is not None else None
+        self.execution = dict(execution) if execution is not None else None
         self.chunk_client = chunk_client
         self.default_endpoint = default_endpoint
         self.allowed_tiers = tuple(allowed_tiers)
@@ -277,21 +277,28 @@ class VlaPolicyProvider:
         self.max_acc_rad_s2 = float(max_acc_rad_s2)
         self.control_hz = float(control_hz)
         self.tail_hold_steps = int(tail_hold_steps)
-        self.backend_instance = backend_instance
+        self.arm_delegate = arm_delegate
+        self.capabilities = getattr(arm_delegate, "capabilities", None)
+        self.backend_instance = (
+            arm_delegate.backend_instance if arm_delegate is not None else backend_instance
+        )
         self.source_id = source_id
         self.simulated = bool(simulated)
-        self.arm_delegate = arm_delegate
 
         self._invalid = False
         self._epoch = 1
         self._seq = 1
         self._fence_seq = 0
-        self._binding = {
-            "robot_id": robot_id,
-            "boot_id": clock.boot_id,
-            "backend_instance": backend_instance,
-            "resources": ["arm"],
-        }
+        self._binding = (
+            arm_delegate.binding
+            if arm_delegate is not None
+            else {
+                "robot_id": robot_id,
+                "boot_id": clock.boot_id,
+                "backend_instance": self.backend_instance,
+                "resources": ["arm"],
+            }
+        )
         self._leases: dict[str, int] = {}
         self._tasks: dict[str, dict[str, Any]] = {}
         self._buffers: dict[str, VlaChunkBuffer] = {}
@@ -302,10 +309,12 @@ class VlaPolicyProvider:
 
     @property
     def invalid(self) -> bool:
-        return self._invalid
+        return self._invalid or (self.arm_delegate is not None and self.arm_delegate.invalid)
 
     @property
     def binding(self) -> dict[str, Any]:
+        if self.arm_delegate is not None:
+            return self.arm_delegate.binding
         return copy.deepcopy(self._binding)
 
     async def health(self, now_ns: int) -> None:
@@ -388,7 +397,11 @@ class VlaPolicyProvider:
         }
         worker = asyncio.create_task(self._run_policy_loop(goal, record, buf), name=f"vla-{goal}")
         self._workers[goal] = worker
-        worker.add_done_callback(lambda _t, g=goal: self._workers.pop(g, None))
+
+        def _drop_worker(_t: asyncio.Task[None], g: str = goal) -> None:
+            self._workers.pop(g, None)
+
+        worker.add_done_callback(_drop_worker)
         return {"kind": "accepted", "value": goal}
 
     async def _query_chunk(self, motion: dict[str, Any], payload: dict[str, Any]) -> dict[str, Any]:
@@ -595,6 +608,8 @@ class VlaPolicyProvider:
         }
 
     def retire_held(self, record: dict[str, Any]) -> bool:
+        if record["motion"]["kind"] != "vla_policy" and self.arm_delegate is not None:
+            return self.arm_delegate.retire_held(record)
         ack = self._retired.get(record["task"]["task_id"])
         return (
             ack is not None
@@ -603,6 +618,8 @@ class VlaPolicyProvider:
         )
 
     async def revoke(self, resource: str, control_epoch: int, *, stop_revision: int = 0) -> dict[str, Any]:
+        if resource != "arm" and self.arm_delegate is not None:
+            return await self.arm_delegate.revoke(resource, control_epoch, stop_revision=stop_revision)
         for goal in list(self._tasks):
             await self._stop_goal(goal, "revoked")
         # Idempotent revoke for the same (control_epoch, stop_revision) replays its first acknowledgement,
@@ -630,6 +647,12 @@ class VlaPolicyProvider:
         }
 
     async def read_evidence(self, resource: str, *, task_id: str | None = None) -> dict[str, Any]:
+        if self.arm_delegate is not None and (
+            resource != "arm" or (task_id is not None and task_id not in self._retired)
+        ):
+            return await self.arm_delegate.read_evidence(resource, task_id=task_id)
+        if self.stop_evidence is None:
+            raise fail("EVIDENCE_POLICY_MISSING", "the arm profile has no stop_evidence window")
         if task_id is not None:
             fence = self._retired.get(task_id)
             if fence is None:
@@ -676,16 +699,24 @@ class VlaPolicyProvider:
         return validated
 
     async def rearm(self, resource: str, expected_epoch: int, new_epoch: int, reason: str) -> dict[str, Any]:
+        if resource != "arm" and self.arm_delegate is not None:
+            return await self.arm_delegate.rearm(resource, expected_epoch, new_epoch, reason)
         if self._revoke is None or self._proven.get(resource) != self._revoke["fence_seq"]:
             raise fail("RECOVERY_UNPROVEN", "vla rearm requires verified post-revoke stop evidence")
         if expected_epoch != self._epoch:
             raise fail("STALE_EPOCH", "vla backend epoch differs from expected_epoch")
-        self._epoch = int(new_epoch)
         if self.arm_delegate is not None:
-            await self.arm_delegate.rearm(resource, expected_epoch, new_epoch, reason)
+            # Ensure arm_delegate also has clean post-revoke evidence before delegating rearm.
+            await self.arm_delegate.read_evidence(resource)
+            res = await self.arm_delegate.rearm(resource, expected_epoch, new_epoch, reason)
+            self._epoch = int(new_epoch)
+            return res
+        self._epoch = int(new_epoch)
         return {"robot_id": self.robot_id, "resource": resource, "control_epoch": int(new_epoch)}
 
     async def read_arm_state(self) -> dict[str, Any]:
+        if self.arm_delegate is not None and not self._workers:
+            return await self.arm_delegate.read_arm_state()
         self._seq += 1
         state = {
             "joints": {"names": list(self.joint_names), "positions": list(self.q)},

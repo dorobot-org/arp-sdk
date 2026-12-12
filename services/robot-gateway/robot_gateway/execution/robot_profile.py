@@ -44,9 +44,12 @@ ORDER = ("base", "arm", "gripper")
 FIELDS = {"base": {"resource", "kind", "provider", "capabilities", "frames", "reverse_speed_m_s"},
           "arm": {"resource", "kind", "provider", "capabilities", "frames", "endpoint"},
           "gripper": {"resource", "kind", "provider"}}
-# Optional on the arm only, both user decisions: its stop-evidence thresholds (without them the arm is never rearmed)
-# and its execution policy (health and lease TTLs, renewal period, rearm budgets; without it no arm motion runs).
-OPTIONAL_FIELDS = {"base": set(), "arm": {"stop_evidence", "execution"}, "gripper": set()}
+# Optional on the arm only, user decisions: its stop-evidence thresholds (without them the arm is never rearmed),
+# its execution policy (health and lease TTLs, renewal period, rearm budgets; without it no arm motion runs), and
+# optional Tier A/B continuous vla_policy configuration (default_endpoint, tiers, timeout & kinematic bounds).
+OPTIONAL_FIELDS = {"base": set(), "arm": {"stop_evidence", "execution", "vla_policy"}, "gripper": set()}
+VLA_POLICY_REQUIRED = ("tiers", "max_cloud_timeout_ms", "max_vel_rad_s", "max_acc_rad_s2")
+VLA_POLICY_OPTIONAL = ("default_endpoint", "control_hz", "tail_hold_steps")
 EXECUTION = ("health_ttl_ns", "lease_ttl_ns", "renewal_period_ns", "rearm_budgets_ns")
 REARM_BUDGETS = ("adapter", "relay", "provider")
 # max_age_ns: the arm domain's own evidence freshness (EPYC loopback F1); the base keeps its recovery.max_age_ns.
@@ -76,6 +79,7 @@ class ComponentProfile:
     limits: Optional[dict] = None       # the base's MobileBaseLimits; arm and gripper limits come from capabilities
     stop_evidence: Optional[dict] = None  # the arm's (shared by its gripper); None refuses arm rearm
     execution: Optional[dict] = None      # the arm's (shared by its gripper); None refuses arm motions
+    vla_policy: Optional[dict] = None     # optional Tier A/B continuous vla_policy config on the arm
 
 
 @dataclass(frozen=True)
@@ -213,6 +217,46 @@ def _execution(raw, endpoint: dict) -> Optional[dict]:
     return copy.deepcopy(raw)
 
 
+def _vla_policy(raw) -> Optional[dict]:
+    """Optional Tier A/B continuous vla_policy profile config on the arm; absent means disabled."""
+    if raw is None:
+        return None
+    usage = (
+        "vla_policy: tiers (subset of edge/cloud), max_cloud_timeout_ms > 0, max_vel_rad_s > 0, "
+        "max_acc_rad_s2 > 0; optional default_endpoint, control_hz in [10, 200], tail_hold_steps >= 0"
+    )
+    allowed = set(VLA_POLICY_REQUIRED) | set(VLA_POLICY_OPTIONAL)
+    if not isinstance(raw, dict) or not set(VLA_POLICY_REQUIRED) <= set(raw) <= allowed:
+        raise ValueError(usage)
+    tiers = raw["tiers"]
+    if (
+        not isinstance(tiers, list)
+        or not tiers
+        or len(set(tiers)) != len(tiers)
+        or any(t not in ("edge", "cloud") for t in tiers)
+    ):
+        raise ValueError(usage)
+    if type(raw["max_cloud_timeout_ms"]) is not int or not 0 < raw["max_cloud_timeout_ms"] < 2**64:
+        raise ValueError(usage)
+    for key in ("max_vel_rad_s", "max_acc_rad_s2"):
+        val = raw[key]
+        if type(val) not in (int, float) or not math.isfinite(val) or val <= 0.0:
+            raise ValueError(usage)
+    if "default_endpoint" in raw and raw["default_endpoint"] is not None:
+        ep = raw["default_endpoint"]
+        if not isinstance(ep, str) or not (ep.startswith("http://") or ep.startswith("https://")):
+            raise ValueError("vla_policy default_endpoint must be an http:// or https:// URL")
+    if "control_hz" in raw:
+        hz = raw["control_hz"]
+        if type(hz) not in (int, float) or not math.isfinite(hz) or not 10.0 <= hz <= 200.0:
+            raise ValueError(usage)
+    if "tail_hold_steps" in raw:
+        tail = raw["tail_hold_steps"]
+        if type(tail) is not int or tail < 0:
+            raise ValueError(usage)
+    return copy.deepcopy(raw)
+
+
 POLICY_DEFAULTS = {"arm_requires_still_base": True, "gripper_during_arm": True}
 
 
@@ -282,7 +326,8 @@ def parse_components(value: dict, *, base: bool = True) -> tuple:
             endpoint = _endpoint(entry["endpoint"], resource)
             out[resource] = ComponentProfile(resource, KINDS[resource], entry["provider"], pin, frames, endpoint,
                                              stop_evidence=_stop_evidence(entry.get("stop_evidence")),
-                                             execution=_execution(entry.get("execution"), endpoint))
+                                             execution=_execution(entry.get("execution"), endpoint),
+                                             vla_policy=_vla_policy(entry.get("vla_policy")))
     taken = {}
     for component in out.values():
         for frame in set(component.frames_map.values()):
