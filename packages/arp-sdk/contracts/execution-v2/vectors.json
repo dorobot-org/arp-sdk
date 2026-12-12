@@ -8574,6 +8574,250 @@
      "angular_speed_rad_s": 0.1
     }
    }
+  },
+  {
+   "name": "motion_vla_policy",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "2000",
+    "handover_duration_s": 0.25,
+    "hold_on_revoke": true,
+    "query_hz": 0.62,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_edge",
+   "kind": "Motion",
+   "valid": true,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "act_b601_v2",
+    "tier": "edge",
+    "cloud_timeout_ms": "800",
+    "handover_duration_s": 0.15,
+    "hold_on_revoke": true,
+    "plan_only": false,
+    "budget_ns": "20000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_empty_skill",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "",
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "2000",
+    "handover_duration_s": 0.25,
+    "hold_on_revoke": true,
+    "query_hz": 0.62,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_empty_policy_id",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "",
+    "tier": "cloud",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "2000",
+    "handover_duration_s": 0.25,
+    "hold_on_revoke": true,
+    "query_hz": 0.62,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_zero_cloud_timeout",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "0",
+    "handover_duration_s": 0.25,
+    "hold_on_revoke": true,
+    "query_hz": 0.62,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_negative_handover",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "2000",
+    "handover_duration_s": -0.1,
+    "hold_on_revoke": true,
+    "query_hz": 0.62,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_bad_tier",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "smolvla_b601_v2",
+    "tier": "thor",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "2000",
+    "handover_duration_s": 0.25,
+    "hold_on_revoke": true,
+    "query_hz": 0.62,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "motion_vla_policy_query_hz_too_low",
+   "kind": "Motion",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "skill": "pick up the red block and place it in the bowl",
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "endpoint": "http://127.0.0.1:8780/predict_chunk",
+    "cloud_timeout_ms": "2000",
+    "handover_duration_s": 0.25,
+    "hold_on_revoke": true,
+    "query_hz": 0.1,
+    "plan_only": false,
+    "budget_ns": "30000000000",
+    "valid_until": null
+   }
+  },
+  {
+   "name": "result_vla_policy",
+   "kind": "TaskResult",
+   "valid": true,
+   "value": {
+    "kind": "vla_policy",
+    "executed": true,
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "chunks_accepted": "24",
+    "chunks_dropped": "0",
+    "safe_hold_count": "0",
+    "avg_rtt_ms": 265.0,
+    "max_joint_step_rad": 0.031,
+    "measured": {
+     "source_id": "arm/joint_states",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "1000000000",
+      "clock_domain": "boot-1",
+      "uncertainty_ns": "500000"
+     },
+     "positions": {
+      "joint1": -0.5,
+      "joint2": 1.2,
+      "joint3": 0.8
+     }
+    }
+   }
+  },
+  {
+   "name": "result_vla_policy_plan_only",
+   "kind": "TaskResult",
+   "valid": true,
+   "value": {
+    "kind": "vla_policy",
+    "executed": false,
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "chunks_accepted": "0",
+    "chunks_dropped": "0",
+    "safe_hold_count": "0",
+    "avg_rtt_ms": 265.0,
+    "max_joint_step_rad": 0.031,
+    "measured": null
+   }
+  },
+  {
+   "name": "result_vla_policy_executed_without_measured",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "executed": true,
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "chunks_accepted": "24",
+    "chunks_dropped": "0",
+    "safe_hold_count": "0",
+    "avg_rtt_ms": 265.0,
+    "max_joint_step_rad": 0.031,
+    "measured": null
+   }
+  },
+  {
+   "name": "result_vla_policy_plan_only_with_measured",
+   "kind": "TaskResult",
+   "valid": false,
+   "value": {
+    "kind": "vla_policy",
+    "executed": false,
+    "policy_id": "smolvla_b601_v2",
+    "tier": "cloud",
+    "chunks_accepted": "24",
+    "chunks_dropped": "0",
+    "safe_hold_count": "0",
+    "avg_rtt_ms": 265.0,
+    "max_joint_step_rad": 0.031,
+    "measured": {
+     "source_id": "arm/joint_states",
+     "seq": "42",
+     "sampled_at": {
+      "value_ns": "1000000000",
+      "clock_domain": "boot-1",
+      "uncertainty_ns": "500000"
+     },
+     "positions": {
+      "joint1": -0.5,
+      "joint2": 1.2,
+      "joint3": 0.8
+     }
+    }
+   }
   }
  ],
  "wire": [

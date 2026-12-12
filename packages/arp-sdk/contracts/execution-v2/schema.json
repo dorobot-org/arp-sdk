@@ -1478,7 +1478,7 @@
         "type": "object"
       },
       "Motion": {
-        "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+        "description": "What one task does. `move_to` is the v1 motion on the base; `vla_policy` runs continuous closed-loop\nedge/cloud action-chunking on the arm; the others act on the arm or the gripper and each carries\n`plan_only`, `budget_ns` and `valid_until`.",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -1765,6 +1765,76 @@
             "required": [
               "kind",
               "position",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Continuous closed-loop edge (Tier A) or cloud (Tier B) VLA policy execution on the arm.",
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "cloud_timeout_ms": {
+                "$ref": "#/$defs/U64"
+              },
+              "endpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "handover_duration_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "hold_on_revoke": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "vla_policy",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "policy_id": {
+                "type": "string"
+              },
+              "query_hz": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "skill": {
+                "type": "string"
+              },
+              "tier": {
+                "$ref": "#/$defs/VlaTier"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "skill",
+              "policy_id",
+              "tier",
+              "cloud_timeout_ms",
+              "handover_duration_s",
+              "hold_on_revoke",
               "plan_only",
               "budget_ns"
             ],
@@ -1893,6 +1963,14 @@
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
         "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
+        "type": "string"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -1974,7 +2052,7 @@
         "type": "object"
       },
       "Motion": {
-        "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+        "description": "What one task does. `move_to` is the v1 motion on the base; `vla_policy` runs continuous closed-loop\nedge/cloud action-chunking on the arm; the others act on the arm or the gripper and each carries\n`plan_only`, `budget_ns` and `valid_until`.",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -2265,6 +2343,76 @@
               "budget_ns"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Continuous closed-loop edge (Tier A) or cloud (Tier B) VLA policy execution on the arm.",
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "cloud_timeout_ms": {
+                "$ref": "#/$defs/U64"
+              },
+              "endpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "handover_duration_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "hold_on_revoke": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "vla_policy",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "policy_id": {
+                "type": "string"
+              },
+              "query_hz": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "skill": {
+                "type": "string"
+              },
+              "tier": {
+                "$ref": "#/$defs/VlaTier"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "skill",
+              "policy_id",
+              "tier",
+              "cloud_timeout_ms",
+              "handover_duration_s",
+              "hold_on_revoke",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -2328,6 +2476,14 @@
       "U64": {
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
         "type": "string"
       }
     },
@@ -2683,6 +2839,35 @@
           "sampled_at",
           "positions",
           "tolerance_rad"
+        ],
+        "type": "object"
+      },
+      "MeasuredVlaStop": {
+        "additionalProperties": false,
+        "description": "Final measured arm joint sample when a continuous `vla_policy` motion ends.",
+        "properties": {
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "seq",
+          "sampled_at",
+          "positions"
         ],
         "type": "object"
       },
@@ -3315,6 +3500,64 @@
               "executed"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Continuous closed-loop Tier A/B VLA policy execution result; `measured` is present exactly when executed.",
+            "properties": {
+              "avg_rtt_ms": {
+                "format": "double",
+                "type": "number"
+              },
+              "chunks_accepted": {
+                "$ref": "#/$defs/U64"
+              },
+              "chunks_dropped": {
+                "$ref": "#/$defs/U64"
+              },
+              "executed": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "vla_policy",
+                "type": "string"
+              },
+              "max_joint_step_rad": {
+                "format": "double",
+                "type": "number"
+              },
+              "measured": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeasuredVlaStop"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "policy_id": {
+                "type": "string"
+              },
+              "safe_hold_count": {
+                "$ref": "#/$defs/U64"
+              },
+              "tier": {
+                "$ref": "#/$defs/VlaTier"
+              }
+            },
+            "required": [
+              "kind",
+              "executed",
+              "policy_id",
+              "tier",
+              "chunks_accepted",
+              "chunks_dropped",
+              "safe_hold_count",
+              "avg_rtt_ms",
+              "max_joint_step_rad"
+            ],
+            "type": "object"
           }
         ]
       },
@@ -3420,6 +3663,14 @@
       "U64": {
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
         "type": "string"
       }
     },
@@ -3679,10 +3930,18 @@
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
         "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
+        "type": "string"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+    "description": "What one task does. `move_to` is the v1 motion on the base; `vla_policy` runs continuous closed-loop\nedge/cloud action-chunking on the arm; the others act on the arm or the gripper and each carries\n`plan_only`, `budget_ns` and `valid_until`.",
     "oneOf": [
       {
         "additionalProperties": false,
@@ -3973,6 +4232,76 @@
           "budget_ns"
         ],
         "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "Continuous closed-loop edge (Tier A) or cloud (Tier B) VLA policy execution on the arm.",
+        "properties": {
+          "budget_ns": {
+            "$ref": "#/$defs/U64"
+          },
+          "cloud_timeout_ms": {
+            "$ref": "#/$defs/U64"
+          },
+          "endpoint": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "handover_duration_s": {
+            "format": "double",
+            "type": "number"
+          },
+          "hold_on_revoke": {
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "vla_policy",
+            "type": "string"
+          },
+          "plan_only": {
+            "type": "boolean"
+          },
+          "policy_id": {
+            "type": "string"
+          },
+          "query_hz": {
+            "format": "double",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "skill": {
+            "type": "string"
+          },
+          "tier": {
+            "$ref": "#/$defs/VlaTier"
+          },
+          "valid_until": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/SourceTime"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "skill",
+          "policy_id",
+          "tier",
+          "cloud_timeout_ms",
+          "handover_duration_s",
+          "hold_on_revoke",
+          "plan_only",
+          "budget_ns"
+        ],
+        "type": "object"
       }
     ],
     "title": "Motion"
@@ -4198,7 +4527,7 @@
         "type": "object"
       },
       "Motion": {
-        "description": "What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each\ncarries `plan_only`, `budget_ns` and `valid_until`.",
+        "description": "What one task does. `move_to` is the v1 motion on the base; `vla_policy` runs continuous closed-loop\nedge/cloud action-chunking on the arm; the others act on the arm or the gripper and each carries\n`plan_only`, `budget_ns` and `valid_until`.",
         "oneOf": [
           {
             "additionalProperties": false,
@@ -4485,6 +4814,76 @@
             "required": [
               "kind",
               "position",
+              "plan_only",
+              "budget_ns"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Continuous closed-loop edge (Tier A) or cloud (Tier B) VLA policy execution on the arm.",
+            "properties": {
+              "budget_ns": {
+                "$ref": "#/$defs/U64"
+              },
+              "cloud_timeout_ms": {
+                "$ref": "#/$defs/U64"
+              },
+              "endpoint": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "handover_duration_s": {
+                "format": "double",
+                "type": "number"
+              },
+              "hold_on_revoke": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "vla_policy",
+                "type": "string"
+              },
+              "plan_only": {
+                "type": "boolean"
+              },
+              "policy_id": {
+                "type": "string"
+              },
+              "query_hz": {
+                "format": "double",
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "skill": {
+                "type": "string"
+              },
+              "tier": {
+                "$ref": "#/$defs/VlaTier"
+              },
+              "valid_until": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/SourceTime"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "skill",
+              "policy_id",
+              "tier",
+              "cloud_timeout_ms",
+              "handover_duration_s",
+              "hold_on_revoke",
               "plan_only",
               "budget_ns"
             ],
@@ -5114,6 +5513,14 @@
       "U64": {
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
         "type": "string"
       }
     },
@@ -6456,6 +6863,35 @@
         ],
         "type": "object"
       },
+      "MeasuredVlaStop": {
+        "additionalProperties": false,
+        "description": "Final measured arm joint sample when a continuous `vla_policy` motion ends.",
+        "properties": {
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "seq",
+          "sampled_at",
+          "positions"
+        ],
+        "type": "object"
+      },
       "NamespaceId": {
         "maxLength": 128,
         "minLength": 1,
@@ -7005,12 +7441,78 @@
               "executed"
             ],
             "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "description": "Continuous closed-loop Tier A/B VLA policy execution result; `measured` is present exactly when executed.",
+            "properties": {
+              "avg_rtt_ms": {
+                "format": "double",
+                "type": "number"
+              },
+              "chunks_accepted": {
+                "$ref": "#/$defs/U64"
+              },
+              "chunks_dropped": {
+                "$ref": "#/$defs/U64"
+              },
+              "executed": {
+                "type": "boolean"
+              },
+              "kind": {
+                "const": "vla_policy",
+                "type": "string"
+              },
+              "max_joint_step_rad": {
+                "format": "double",
+                "type": "number"
+              },
+              "measured": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/MeasuredVlaStop"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "policy_id": {
+                "type": "string"
+              },
+              "safe_hold_count": {
+                "$ref": "#/$defs/U64"
+              },
+              "tier": {
+                "$ref": "#/$defs/VlaTier"
+              }
+            },
+            "required": [
+              "kind",
+              "executed",
+              "policy_id",
+              "tier",
+              "chunks_accepted",
+              "chunks_dropped",
+              "safe_hold_count",
+              "avg_rtt_ms",
+              "max_joint_step_rad"
+            ],
+            "type": "object"
           }
         ]
       },
       "U64": {
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
         "type": "string"
       }
     },
@@ -7208,6 +7710,35 @@
         ],
         "type": "object"
       },
+      "MeasuredVlaStop": {
+        "additionalProperties": false,
+        "description": "Final measured arm joint sample when a continuous `vla_policy` motion ends.",
+        "properties": {
+          "positions": {
+            "additionalProperties": {
+              "format": "double",
+              "type": "number"
+            },
+            "type": "object"
+          },
+          "sampled_at": {
+            "$ref": "#/$defs/SourceTime"
+          },
+          "seq": {
+            "$ref": "#/$defs/U64"
+          },
+          "source_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "seq",
+          "sampled_at",
+          "positions"
+        ],
+        "type": "object"
+      },
       "NavigationGoal": {
         "additionalProperties": false,
         "properties": {
@@ -7293,6 +7824,14 @@
       "U64": {
         "description": "Canonical decimal u64; values above 18446744073709551615 rejected by the validator.",
         "pattern": "^(0|[1-9][0-9]{0,19})$",
+        "type": "string"
+      },
+      "VlaTier": {
+        "description": "Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).",
+        "enum": [
+          "edge",
+          "cloud"
+        ],
         "type": "string"
       }
     },
@@ -7389,6 +7928,64 @@
         "required": [
           "kind",
           "executed"
+        ],
+        "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "description": "Continuous closed-loop Tier A/B VLA policy execution result; `measured` is present exactly when executed.",
+        "properties": {
+          "avg_rtt_ms": {
+            "format": "double",
+            "type": "number"
+          },
+          "chunks_accepted": {
+            "$ref": "#/$defs/U64"
+          },
+          "chunks_dropped": {
+            "$ref": "#/$defs/U64"
+          },
+          "executed": {
+            "type": "boolean"
+          },
+          "kind": {
+            "const": "vla_policy",
+            "type": "string"
+          },
+          "max_joint_step_rad": {
+            "format": "double",
+            "type": "number"
+          },
+          "measured": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MeasuredVlaStop"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "policy_id": {
+            "type": "string"
+          },
+          "safe_hold_count": {
+            "$ref": "#/$defs/U64"
+          },
+          "tier": {
+            "$ref": "#/$defs/VlaTier"
+          }
+        },
+        "required": [
+          "kind",
+          "executed",
+          "policy_id",
+          "tier",
+          "chunks_accepted",
+          "chunks_dropped",
+          "safe_hold_count",
+          "avg_rtt_ms",
+          "max_joint_step_rad"
         ],
         "type": "object"
       }
