@@ -104,7 +104,7 @@ _V2_TEXT = {
     "get_session": "The session's snapshot.",
     "release_session": "Release the session: its claims are revoked and their resources stopped.",
     "submit_motion": ("Submit one motion on its resource: move_to (base), arm_named / arm_joints / arm_pose / "
-                      "arm_relative (arm) or gripper. plan_only plans without moving."),
+                      "arm_relative / vla_policy (arm) or gripper. plan_only plans without moving."),
     "lookup_submission": "Find the task of a request_id after a lost reply.",
     "get_task": "The task's snapshot: phase, result, error and stop evidence.",
     "request_cancel": "Request cancellation of a task.",

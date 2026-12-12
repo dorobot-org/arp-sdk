@@ -467,8 +467,17 @@ fn arm_common(budget_ns: &U64, valid_until: &Option<SourceTime>) -> Result<(), S
     Ok(())
 }
 
-/// What one task does. `move_to` is the v1 motion on the base; the others act on the arm or the gripper and each
-/// carries `plan_only`, `budget_ns` and `valid_until`.
+/// Inference tier for a continuous closed-loop `vla_policy` motion (Tier A edge or Tier B cloud).
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum VlaTier {
+    Edge,
+    Cloud,
+}
+
+/// What one task does. `move_to` is the v1 motion on the base; `vla_policy` runs continuous closed-loop
+/// edge/cloud action-chunking on the arm; the others act on the arm or the gripper and each carries
+/// `plan_only`, `budget_ns` and `valid_until`.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum Motion {
@@ -505,6 +514,22 @@ pub enum Motion {
     Gripper {
         position: f64,
         effort: Option<f64>,
+        plan_only: bool,
+        budget_ns: U64,
+        valid_until: Option<SourceTime>,
+    },
+    /// Continuous closed-loop edge (Tier A) or cloud (Tier B) VLA policy execution on the arm.
+    VlaPolicy {
+        skill: String,
+        policy_id: String,
+        tier: VlaTier,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        endpoint: Option<String>,
+        cloud_timeout_ms: U64,
+        handover_duration_s: f64,
+        hold_on_revoke: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        query_hz: Option<f64>,
         plan_only: bool,
         budget_ns: U64,
         valid_until: Option<SourceTime>,
@@ -562,6 +587,34 @@ impl Validate for Motion {
                 }
                 arm_common(budget_ns, valid_until)
             }
+            Self::VlaPolicy {
+                skill,
+                policy_id,
+                endpoint,
+                cloud_timeout_ms,
+                handover_duration_s,
+                query_hz,
+                budget_ns,
+                valid_until,
+                ..
+            } => {
+                nonempty(skill, "vla skill")?;
+                nonempty(policy_id, "vla policy_id")?;
+                if let Some(ep) = endpoint {
+                    nonempty(ep, "vla endpoint")?;
+                }
+                if cloud_timeout_ms.0 == 0 {
+                    return Err(invalid("cloud_timeout_ms must be positive"));
+                }
+                non_negative(*handover_duration_s, "handover_duration_s")?;
+                if let Some(hz) = query_hz {
+                    finite(*hz, "query_hz")?;
+                    if !(0.2..=30.0).contains(hz) {
+                        return Err(invalid("query_hz must be within [0.2, 30.0]"));
+                    }
+                }
+                arm_common(budget_ns, valid_until)
+            }
         }
     }
 }
@@ -592,6 +645,15 @@ pub enum GripperOutcome {
     Reached,
     Blocked,
 }
+/// Final measured arm joint sample when a continuous `vla_policy` motion ends.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct MeasuredVlaStop {
+    pub source_id: String,
+    pub seq: U64,
+    pub sampled_at: SourceTime,
+    pub positions: BTreeMap<String, f64>,
+}
 /// A task's result per motion kind. `executed` is false for a `plan_only` arm motion.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, JsonSchema)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
@@ -607,6 +669,18 @@ pub enum TaskResult {
     Gripper {
         executed: bool,
         measured: Option<MeasuredGripper>,
+    },
+    /// Continuous closed-loop Tier A/B VLA policy execution result; `measured` is present exactly when executed.
+    VlaPolicy {
+        executed: bool,
+        policy_id: String,
+        tier: VlaTier,
+        chunks_accepted: U64,
+        chunks_dropped: U64,
+        safe_hold_count: U64,
+        avg_rtt_ms: f64,
+        max_joint_step_rad: f64,
+        measured: Option<MeasuredVlaStop>,
     },
 }
 /// The gripper's outcome and measured opening (0 closed .. 1 open) from one stamped source sample
@@ -625,7 +699,7 @@ impl TaskResult {
     pub fn resource(&self) -> &'static str {
         match self {
             Self::Navigation(_) => "base",
-            Self::ArmMotion { .. } => "arm",
+            Self::ArmMotion { .. } | Self::VlaPolicy { .. } => "arm",
             Self::Gripper { .. } => "gripper",
         }
     }
@@ -673,6 +747,34 @@ impl Validate for TaskResult {
                 }
                 _ => Err(invalid("an executed gripper command has a measured result; a plan_only one has none")),
             },
+            Self::VlaPolicy {
+                executed,
+                policy_id,
+                avg_rtt_ms,
+                max_joint_step_rad,
+                measured,
+                ..
+            } => {
+                nonempty(policy_id, "vla policy_id")?;
+                non_negative(*avg_rtt_ms, "avg_rtt_ms")?;
+                non_negative(*max_joint_step_rad, "max_joint_step_rad")?;
+                match (executed, measured) {
+                    (false, None) => Ok(()),
+                    (true, Some(m)) => {
+                        nonempty(&m.source_id, "vla measured source_id")?;
+                        m.sampled_at.validate()?;
+                        if m.positions.is_empty() {
+                            return Err(invalid("vla measured joint positions required"));
+                        }
+                        for (joint, value) in &m.positions {
+                            nonempty(joint, "joint")?;
+                            finite(*value, "vla measured joint")?;
+                        }
+                        Ok(())
+                    }
+                    _ => Err(invalid("an executed vla_policy has a measured stop sample; a plan_only one has none")),
+                }
+            }
         }
     }
 }
