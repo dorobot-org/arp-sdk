@@ -18,7 +18,7 @@ from .versions import RESOURCE_ORDER, V1, V2, v1_definition_view
 _TERMINAL={"succeeded","failed","cancelled","timed_out"}
 # robot-exec/2 policies (design 2026-12-06 §3.2), profile flags whose default is the conservative value.
 DEFAULT_POLICIES={"arm_requires_still_base":True,"gripper_during_arm":True}
-MOTION_RESOURCE={"move_to":"base","arm_named":"arm","arm_joints":"arm","arm_pose":"arm","arm_relative":"arm","gripper":"gripper"}
+MOTION_RESOURCE={"move_to":"base","arm_named":"arm","arm_joints":"arm","arm_pose":"arm","arm_relative":"arm","vla_policy":"arm","gripper":"gripper"}
 
 
 def _error(code:str, detail:str, record:dict) -> dict:

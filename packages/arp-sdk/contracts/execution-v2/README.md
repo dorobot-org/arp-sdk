@@ -64,13 +64,16 @@ The v1 operations carry over, except:
     from `tolerances.ee_timeout_s`).
 - `Motion`, tagged by `kind`: `move_to` (the v1 motion, base), `arm_named {name}`, `arm_joints {positions}`,
   `arm_pose {position, orientation?, frame}` (a unit quaternion), `arm_relative {dx, dy, dz, frame}`,
-  `gripper {position, effort?}` (both within [0, 1]). Arm and gripper motions carry `plan_only`, a positive
-  `budget_ns` and `valid_until`.
+  `vla_policy {skill, policy_id, tier (edge | cloud), endpoint?, cloud_timeout_ms, handover_duration_s,
+  hold_on_revoke, query_hz?}` (arm), and `gripper {position, effort?}` (both within [0, 1]). Arm and gripper
+  motions carry `plan_only`, a positive `budget_ns` and `valid_until`.
 - `TaskResult`, tagged by `kind`: `navigation` (the v1 result); `arm_motion {executed, plan, measured}`, where
   `plan` carries `final_joints` and `measured {source_id, seq, sampled_at, positions, tolerance_rad}` is present
   exactly when `executed`, names the planned joints and is within tolerance of each; `gripper {executed, measured}`,
   where `measured {outcome: reached | blocked, position, source_id, seq, sampled_at}` is present exactly when
-  `executed`.
+  `executed`; `vla_policy {executed, policy_id, tier, chunks_accepted, chunks_dropped, safe_hold_count,
+  avg_rtt_ms, max_joint_step_rad, measured}`, where `measured {source_id, seq, sampled_at, positions}` is present
+  exactly when `executed`.
 - `TaskSnapshotV2`: the v1 task fields plus `resource`; `result` is a `TaskResult` of the resource's kind, present
   exactly when `succeeded`; `evidence` is `not_executed` (this task and epoch) or `stopped` with the `StopEvidenceV2` of the
   task's own resource, robot and epoch. `WireEventV2.task` carries it. Schema bundle key `task`.

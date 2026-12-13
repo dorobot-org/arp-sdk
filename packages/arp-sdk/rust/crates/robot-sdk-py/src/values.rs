@@ -28,6 +28,11 @@ fn uint_field(key: &str) -> bool {
             | "max_gap_ns"
             // robot-exec/2 measured results (arm_controller_contract 1.2 source sample)
             | "seq"
+            // robot-exec/2 continuous vla_policy fields (Tier A/B)
+            | "cloud_timeout_ms"
+            | "chunks_accepted"
+            | "chunks_dropped"
+            | "safe_hold_count"
     )
 }
 fn opaque(key: &str) -> bool {

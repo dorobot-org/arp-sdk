@@ -143,6 +143,8 @@ fn motion_variants_round_trip() {
         ("motion_arm_pose", ComponentKind::Arm),
         ("motion_arm_relative", ComponentKind::Arm),
         ("motion_gripper", ComponentKind::Gripper),
+        ("motion_vla_policy", ComponentKind::Arm),
+        ("motion_vla_policy_edge", ComponentKind::Arm),
     ];
     for (name, kind) in expected {
         let value = vector(name);
@@ -245,6 +247,8 @@ fn submit_motion_resource_must_match_motion_kind() {
         ("motion_arm_pose", "arm"),
         ("motion_arm_relative", "arm"),
         ("motion_gripper", "gripper"),
+        ("motion_vla_policy", "arm"),
+        ("motion_vla_policy_edge", "arm"),
     ] {
         for candidate in ["base", "arm", "gripper"] {
             assert_eq!(request_ok(&submit(candidate, vector(name))), candidate == resource, "{name} on {candidate}");
