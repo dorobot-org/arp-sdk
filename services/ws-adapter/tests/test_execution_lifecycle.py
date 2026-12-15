@@ -95,6 +95,38 @@ def test_should_refuse_socket_when_standalone_lifespan_is_disabled(rpc):
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("cancel_index", [0, 1], ids=["supervisor", "reconciler"])
+async def test_should_abort_startup_when_worker_is_cancelled_before_first_turn(rpc, monkeypatch, cancel_index):
+    # Given: the event loop cancels a worker before its coroutine can execute any cleanup.
+    c = rpc.coordinator
+    app = build_app(rpc=rpc, supervise_period_s=0.005)
+    create_task = asyncio.TaskGroup.create_task
+    workers = []
+
+    def cancel_before_first_turn(group, coroutine, **kwargs):
+        task = create_task(group, coroutine, **kwargs)
+        if len(workers) == cancel_index:
+            task.cancel()
+        workers.append(task)
+        return task
+
+    monkeypatch.setattr(asyncio.TaskGroup, "create_task", cancel_before_first_turn)
+    # When: standalone startup attempts to start both workers.
+    async with asyncio.timeout(1):
+        with pytest.raises(ExceptionGroup) as errors:
+            async with app.router.lifespan_context(app):
+                pytest.fail("the application reported ready without both workers")
+
+    # Then: the missing worker cannot silently disable supervision or hang startup.
+    assert "cancelled unexpectedly" in str(errors.value.exceptions[0])
+    (c.supervise, c.reconcile)[cancel_index].assert_not_awaited()
+    assert all(task.done() for task in workers)
+    c.sessions.invalidate.assert_called_once_with("host_shutdown")
+    c.poll.assert_awaited_once()
+    c.drain.assert_awaited_once()
+
+
+@pytest.mark.anyio
 @pytest.mark.parametrize("worker", ["supervise", "reconcile"])
 async def test_should_revoke_authority_when_a_worker_is_cancelled_unexpectedly(rpc, worker):
     # Given: both workers are running and the application is still serving requests.

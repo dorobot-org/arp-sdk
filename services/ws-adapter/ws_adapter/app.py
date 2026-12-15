@@ -31,9 +31,10 @@ def main() -> None:
 
 
 def _execution_lifespan(coordinator, period: float, ready: asyncio.Event):
-    async def run_cycle(operation):
+    async def run_cycle(operation, started: asyncio.Event):
         loop = asyncio.get_running_loop()
         try:
+            started.set()
             while True:
                 due = loop.time() + period
                 await operation()
@@ -54,15 +55,28 @@ def _execution_lifespan(coordinator, period: float, ready: asyncio.Event):
             await coordinator.recover()
             async with asyncio.TaskGroup() as group:
                 # Slow backend reconciliation must never stall lease supervision.
-                supervisor = group.create_task(run_cycle(coordinator.supervise))
-                reconciler = group.create_task(run_cycle(coordinator.reconcile))
-                ready.set()
+                workers = []
                 try:
+                    for operation in (coordinator.supervise, coordinator.reconcile):
+                        started = asyncio.Event()
+                        task = group.create_task(run_cycle(operation, started))
+                        # A task cancelled before its first turn never enters run_cycle,
+                        # so neither its startup signal nor its finally block runs.
+                        task.add_done_callback(lambda _, event=started: event.set())
+                        workers.append((task, started))
+                    for _, started in workers:
+                        await started.wait()
+                    if any(task.cancelled() or task.cancelling() for task, _ in workers):
+                        raise RuntimeError("execution worker cancelled unexpectedly during startup")
+                    if any(task.done() for task, _ in workers):
+                        # TaskGroup will propagate the worker's original exception.
+                        raise RuntimeError("execution worker exited during startup")
+                    ready.set()
                     yield
                 finally:
                     ready.clear()
-                    supervisor.cancel()
-                    reconciler.cancel()
+                    for task, _ in workers:
+                        task.cancel()
         finally:
             with anyio.CancelScope(shield=True):
                 coordinator.sessions.invalidate("host_shutdown")
