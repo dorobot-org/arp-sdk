@@ -195,7 +195,7 @@ def test_stop_threshold_rejects_non_numeric_boolean_and_nonfinite(value):
     with pytest.raises(SdkError):RecoveryLimits(value,0.01,20_000_000,50_000_000)
 
 
-def test_should_reject_heartbeat_when_rearm_has_replaced_the_claim(service, clock):
+def test_should_report_unclaimed_when_rearm_has_replaced_the_claim(service, clock):
     # Given: a v1 claim whose epoch is replaced before the next heartbeat.
     sessions, _ = service
     session = sessions.claim(auth(), sessions.open(auth(), "r1", "base")["session_id"])
@@ -203,9 +203,9 @@ def test_should_reject_heartbeat_when_rearm_has_replaced_the_claim(service, cloc
     sessions.queue_revoke(target, "fault")
     sessions.acknowledge_stop("r1", "base", target.control_epoch, proof(clock, target.control_epoch), auth())
     # When: the former owner attempts a heartbeat.
-    with pytest.raises(SdkError) as error:
-        sessions.heartbeat(auth(), session["session_id"], 1)
-    # Then: the old session is retired without revoking the new epoch.
-    assert error.value.code == "SESSION_EXPIRED"
-    assert sessions.get(auth(), session["session_id"])["released"]
+    snapshot = sessions.heartbeat(auth(), session["session_id"], 1)
+    # Then: observation continues without claiming or latching the new epoch.
+    assert not snapshot["released"] and not snapshot["session"]["claimed"]
+    assert sessions.get(auth(), session["session_id"]) == snapshot
+    sessions.release(auth(), session["session_id"])
     assert not target.latched

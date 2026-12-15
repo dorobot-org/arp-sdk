@@ -730,7 +730,7 @@ def test_a_session_answers_only_its_own_schema(store, clock):
     asyncio.run(run())
 
 
-def test_should_refuse_renewal_after_arm_health_loss(store, clock):
+def test_should_withdraw_only_affected_claims_after_arm_health_loss(store, clock):
     async def run():
         # Given: the controller owns the arm and base, and a second session only observes.
         c, _, arm = await robot(store, clock)
@@ -746,16 +746,23 @@ def test_should_refuse_renewal_after_arm_health_loss(store, clock):
         clock.advance_ns(110_000_000)
         await c.supervise()
         assert c.sessions.resource("r1", "arm").latched
-        with pytest.raises(SdkError) as error:
-            c.sessions.heartbeat(ALICE, sid, 1)
-
-        # Then: release all claims without extending the deadline or affecting observers.
-        assert code(error) == "SESSION_EXPIRED"
-        snapshot = c.sessions.get(ALICE, sid)
-        assert snapshot["released"] and not snapshot["session"]["claims"]
-        assert snapshot["session"]["expires_at_ns"] == lease["expires_at_ns"]
-        assert c.sessions.controller("r1") is None and store.controller("r1") is None
+        # Then: keep the session for observation, but never renew the arm claim.
+        base = [claim for claim in lease["claims"] if claim["resource"] == "base"]
+        assert c.sessions.get(ALICE, sid)["session"]["claims"] == base
+        for sequence in (1, 2):
+            snapshot = c.sessions.heartbeat(ALICE, sid, sequence)
+            assert not snapshot["released"] and snapshot["session"]["claims"] == base
+        assert c.sessions.claim_set(ALICE, sid, ["base"])["claims"] == base
+        assert c.sessions.controller("r1") == store.controller("r1") == sid
         assert not c.sessions.heartbeat(BOB, observer, 1)["released"]
+        with pytest.raises(SdkError) as error:
+            await admit(c, lease, "arm")
+        assert code(error) == "NO_CONTROL"
+
+        # Release still reconciles the original claim set, including the latched arm.
+        released = c.sessions.release(ALICE, sid)
+        assert {handle["resource"] for handle in released["stop_handles"]} == {"base", "arm"}
+        assert c.sessions.controller("r1") is None and store.controller("r1") is None
         with pytest.raises(SdkError) as error:
             c.sessions.claim_set(ALICE, sid, ["base"])
         assert code(error) == "SESSION_EXPIRED"

@@ -189,7 +189,7 @@ class ExecutionSessions:
                 raise
             for target in targets:target.owner=session_id
             self._controllers[robot]=session_id
-            return session.snapshot()["session"]
+            return self._current_snapshot(session)["session"]
 
     def controller(self, robot_id: str) -> str | None:
         return self._controllers.get(robot_id)
@@ -257,15 +257,6 @@ class ExecutionSessions:
             now=self.store.check_clock()
             self._live(session,now)
             if sequence<=session.sequence:raise fail("STALE_SEQUENCE","heartbeat sequence must increase")
-            # A provider fault can latch a domain without closing the client's
-            # transport. Never echo a renewed claim for that domain. Observers
-            # without claims can still heartbeat while the device is latched.
-            robot = session.value["robot_id"]
-            for resource, epoch in session.claims().items():
-                target = self.resource(robot, resource)
-                if target.latched or target.owner != session_id or target.control_epoch != epoch:
-                    self._release(session, "claim_revoked", best_effort=True)
-                    raise fail("SESSION_EXPIRED", "session no longer owns an active resource")
             # This changes session liveness only. It never changes a task budget.
             previous_value,previous_sequence=dict(session.value),session.sequence
             session.sequence=sequence
@@ -274,10 +265,32 @@ class ExecutionSessions:
             except BaseException:
                 session.value,session.sequence=previous_value,previous_sequence
                 raise
-            return session.snapshot()
+            return self._current_snapshot(session)
+
+    def _current_snapshot(self, session: _Session) -> dict:
+        """Report only effective claims while retaining ownership history for stop and release.
+
+        A latched domain cannot authorize motion. The session may still observe
+        a pending stop, or hold another domain that is unaffected by the fault.
+        """
+        snapshot = session.snapshot()
+        value = snapshot["session"]
+        robot, sid = value["robot_id"], value["session_id"]
+
+        def active(resource: str, epoch: int) -> bool:
+            target = self.resources.get((robot, resource))
+            return (target is not None and not target.latched
+                    and target.owner == sid and target.control_epoch == epoch)
+
+        if session.schema == V1:
+            value["claimed"] = value["claimed"] and active(value["resource"], value["control_epoch"])
+        else:
+            value["claims"] = [claim for claim in value["claims"]
+                               if self.controller(robot) == sid and active(claim["resource"], claim["control_epoch"])]
+        return snapshot
 
     def get(self, auth: ExecutionAuthContext, session_id: str, *, schema: str | None = None) -> dict:
-        with self.lock:return self._owned(auth,session_id,schema).snapshot()
+        with self.lock:return self._current_snapshot(self._owned(auth,session_id,schema))
 
     def domain(self, robot_id: str, resource: str) -> tuple:
         """The configured resources of the resource's stop domain, in lock order."""
