@@ -596,6 +596,54 @@ def test_vla_policy_cloud_timeout_triggers_safe_hold_latch_and_rearm(tmp_path):
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("bad", [
+    {"positions": [["bad"] * 6]}, {"positions": [[float("nan")] * 6]}, {"positions": [[0] * 5]},
+    {"dt_s": float("inf")}, {"done": "false"}, {"control_epoch": 2.5}, "invalid_json", "worker_error",
+])
+def test_should_abort_and_hold_when_inference_returns_invalid_data(tmp_path, bad):
+    # Given: a response that cannot safely be applied, or a failing inference client.
+    async def invalid_chunk(payload):
+        if bad == "invalid_json":
+            return json.loads("{")
+        if bad == "worker_error":
+            raise LookupError("client error")
+        return {**payload, "positions": [[0.3] * len(JOINTS)], "done": True, **bad}
+
+    clock, store, coord, provider = _setup_arm_only(tmp_path, invalid_chunk)
+
+    async def run():
+        with store:
+            await _arm_ready(clock, coord)
+            session = coord.sessions.open_robot(ALICE, "b601")
+            claimed = await coord.claim(ALICE, "b601", session["session_id"], ["arm"])
+            initial = list(provider.q)
+            # When: the gateway dispatches and polls the failed task.
+            sub = await coord.submit_motion(
+                ALICE, "b601", session_id=session["session_id"], control_epoch=claimed["claims"][0]["control_epoch"],
+                request_id={"namespace_id": session["namespace_id"], "sequence": 1},
+                definition_version="1", resource="arm", motion=_vla_motion(),
+            )
+            await coord.drain()
+            tid = sub["value"]["task_id"]
+            goal = store.get_dispatch(tid)["backend_goal_id"]
+            for _ in range(10):
+                clock.advance_ns(50 * MS)
+                await coord.poll()
+                snap = store.get_task_v2(ALICE.identity, "b601", tid)
+                if snap["phase"] == "failed" and snap["stop_status"] == "confirmed":
+                    break
+                await asyncio.sleep(0)
+            # Then: the client sees a terminal failure and motion is inhibited.
+            reason = "policy_worker_failed" if bad == "worker_error" else "invalid_chunk"
+            assert snap["phase"] == "failed" and snap["error"]["detail"] == reason
+            assert snap["stop_status"] == "confirmed" and coord.sessions.resource("b601", "arm").latched
+            assert provider._buffers[goal].safe_hold_reason == reason
+            assert provider._buffers[goal].telemetry.chunks_accepted == 0
+            assert provider.q == initial
+
+    asyncio.run(run())
+
+
 def test_vla_policy_mid_run_cancel_proves_stop_evidence(tmp_path):
     gate = asyncio.Event()
 

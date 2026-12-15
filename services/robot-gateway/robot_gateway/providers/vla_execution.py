@@ -97,29 +97,46 @@ class VlaChunkBuffer:
         """Validate and accept one action chunk using local CLOCK_MONOTONIC echo offset."""
         if self.safe_hold:
             return False
-        epoch = int(chunk.get("control_epoch", -1))
+        if not isinstance(chunk, dict):
+            raise ValueError("expected a vla chunk object")
+
+        def unsigned(value: Any) -> int:
+            # JSON peers can echo a timestamp as a decimal string.
+            if isinstance(value, str) and value.isascii() and value.isdecimal():
+                value = int(value)
+            if type(value) is not int or not 0 <= value < 2**64:
+                raise ValueError("invalid vla chunk header")
+            return value
+
+        epoch = unsigned(chunk.get("control_epoch"))
         if epoch != self.control_epoch:
             self.telemetry.chunks_dropped_epoch += 1
             return False
-        seq = int(chunk.get("frame_seq", -1))
+        seq = unsigned(chunk.get("frame_seq"))
         if seq <= self._last_seq:
             self.telemetry.chunks_dropped_order += 1
             return False
 
         positions = chunk.get("positions")
-        dt_s = float(chunk.get("dt_s", 1.0 / 30.0))
-        if not isinstance(positions, list) or not positions or dt_s <= 0.0:
-            self.telemetry.chunks_dropped_expired += 1
-            return False
+        dt_s = chunk.get("dt_s", 1.0 / 30.0)
+        if type(dt_s) not in (int, float) or not math.isfinite(dt_s) or dt_s <= 0:
+            raise ValueError("invalid vla chunk period")
+        if not isinstance(chunk.get("done", False), bool):
+            raise ValueError("invalid vla chunk completion flag")
+        if not isinstance(positions, list) or not positions or any(
+            not isinstance(row, (list, tuple)) or len(row) != self.dof
+            or any(type(q) not in (int, float) or not math.isfinite(q) for q in row)
+            for row in positions
+        ):
+            raise ValueError("invalid vla chunk positions")
 
-        capture_ns = int(chunk.get("edge_capture_monotonic_ns", now_ns))
-        rtt_ns = max(0, int(now_ns) - capture_ns)
+        capture_ns = unsigned(chunk.get("edge_capture_monotonic_ns", now_ns))
+        if capture_ns > now_ns:
+            raise ValueError("vla capture timestamp is in the future")
+        rtt_ns = int(now_ns) - capture_ns
         skip_steps = int(round((rtt_ns * 1e-9) / dt_s))
 
         padded = [list(map(float, row)) for row in positions]
-        if any(len(row) != self.dof for row in padded):
-            self.telemetry.chunks_dropped_expired += 1
-            return False
         if self.tail_hold_steps > 0:
             padded.extend([list(padded[-1]) for _ in range(self.tail_hold_steps)])
 
@@ -406,8 +423,15 @@ class VlaPolicyProvider:
         worker = asyncio.create_task(self._run_policy_loop(goal, record, buf), name=f"vla-{goal}")
         self._workers[goal] = worker
 
-        def _drop_worker(_t: asyncio.Task[None], g: str = goal) -> None:
-            self._workers.pop(g, None)
+        def _drop_worker(finished: asyncio.Task[None]) -> None:
+            self._workers.pop(goal, None)
+            # Even an unexpected client exception or cancellation before the
+            # first tick must not leave a motion running without a worker.
+            if finished.cancelled() or finished.exception() is not None:
+                task = self._tasks[goal]
+                if task["phase"] == "ACTIVE":
+                    buf.trigger_safe_hold("policy_worker_failed")
+                    task.update(phase="ABORTED", reason="policy_worker_failed")
 
         worker.add_done_callback(_drop_worker)
         return {"kind": "accepted", "value": goal}
@@ -518,6 +542,12 @@ class VlaPolicyProvider:
             if task_rec["phase"] == "ACTIVE":
                 task_rec["phase"] = "CANCELED"
                 task_rec["reason"] = "cancelled"
+        except (ValueError, TypeError, ArithmeticError):
+            # Invalid JSON or malformed inference data must not reuse a previous
+            # action chunk. Keep a concurrent stop's original terminal reason.
+            if task_rec["phase"] == "ACTIVE":
+                buf.trigger_safe_hold("invalid_chunk")
+                task_rec.update(phase="ABORTED", reason="invalid_chunk")
         finally:
             self._seq += 1
 
