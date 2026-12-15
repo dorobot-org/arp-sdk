@@ -89,8 +89,24 @@ def test_should_refuse_socket_when_standalone_lifespan_is_disabled(rpc):
     with pytest.raises(WebSocketDisconnect) as error:
         with client.websocket_connect("/execution/v2"):
             pass
-    # Then: no unsupervised RPC may run.
-    assert error.value.code == 1013
+    # Then: the HTTP upgrade is declined for availability, not authentication.
+    assert error.value.status_code == 503
+    rpc.authenticate.assert_not_called()
+
+
+@pytest.mark.anyio
+async def test_should_send_retryable_close_when_asgi_cannot_deny_upgrade(rpc):
+    # Given: an ASGI implementation without the WebSocket HTTP response extension.
+    app = build_app(rpc=rpc, supervise_period_s=0.005)
+    send = AsyncMock()
+    receive = AsyncMock(return_value={"type": "websocket.connect"})
+    # When: a connection arrives before the supervisor is ready.
+    await app({"type": "websocket", "path": "/execution/v2", "headers": []}, receive, send)
+    # Then: the upgrade exists only long enough to convey the retryable close code.
+    messages = [call.args[0] for call in send.await_args_list]
+    assert [message["type"] for message in messages] == ["websocket.accept", "websocket.close"]
+    assert messages[-1]["code"] == 1013
+    receive.assert_awaited_once()
     rpc.authenticate.assert_not_called()
 
 

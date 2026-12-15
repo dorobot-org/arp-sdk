@@ -8,6 +8,7 @@ import json
 import logging
 
 import anyio
+from starlette.responses import Response
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
 from ws_adapter.auth import bearer_from_headers
@@ -74,7 +75,13 @@ def make_execution_endpoint(rpc, schema='robot-exec/1', *, ready=None):
     from robot_gateway.transports.ws import handle_message
     async def endpoint(websocket: WebSocket) -> None:
         if ready is not None and not ready.is_set():
-            await websocket.close(code=1013)
+            # Closing before the upgrade is an HTTP 403 in ASGI, indistinguishable
+            # from an authentication refusal. Report temporary unavailability.
+            if "websocket.http.response" in websocket.scope.get("extensions", {}):
+                await websocket.send_denial_response(Response(status_code=503))
+            else:
+                await websocket.accept()
+                await websocket.close(code=1013)
             return
         token=bearer_from_headers(websocket.scope.get('headers') or [])
         try:rpc.authenticate(token or '')
