@@ -424,6 +424,70 @@ def test_should_discard_inflight_response_when_execution_invalidates(tmp_path, c
     asyncio.run(run())
 
 
+def test_should_fence_an_undispatched_lease_when_control_is_revoked(tmp_path):
+    # Given: the gateway has renewed a goal, but dispatch is delayed in transit.
+    queried = asyncio.Event()
+
+    async def chunk(payload):
+        queried.set()
+        return dict(payload, positions=[[0.2] * len(JOINTS)], done=True)
+
+    clock, store, coord, provider = _setup_arm_only(tmp_path, chunk)
+    dispatch = provider.dispatch
+    renew = provider.renew
+    renewal = {}
+
+    async def remember(value):
+        renewal.update(value)
+        await renew(value)
+
+    async def delayed(record):
+        # When: a stop wins the race, before the provider sees this goal.
+        await provider.revoke("arm", record["control_epoch"])
+        return await dispatch(record)
+
+    async def run():
+        with store:
+            await _arm_ready(clock, coord)
+            provider.renew = remember
+            provider.dispatch = delayed
+            session = coord.sessions.open_robot(ALICE, "b601")
+            claimed = await coord.claim(ALICE, "b601", session["session_id"], ["arm"])
+            epoch = claimed["claims"][0]["control_epoch"]
+            sub = await coord.submit_motion(
+                ALICE, "b601", session_id=session["session_id"], control_epoch=epoch,
+                request_id={"namespace_id": session["namespace_id"], "sequence": 1},
+                definition_version="1", resource="arm", motion=_vla_motion(),
+            )
+            await coord.drain()
+            record = store.get_dispatch(sub["value"]["task_id"])
+            # Then: neither renewal nor dispatch can bring back the old authority.
+            assert renewal["backend_goal_id"] == record["backend_goal_id"]
+            assert record["backend_goal_id"] not in provider._tasks and not queried.is_set()
+            with pytest.raises(SdkError) as error:
+                await renew(renewal)
+            assert error.value.code == "STALE_EPOCH"
+            with pytest.raises(SdkError) as error:
+                await dispatch(record)
+            assert error.value.code == "STALE_EPOCH"
+
+            # A delayed old revoke cannot close the next, explicitly rearmed epoch.
+            clock.advance_ns(50 * MS)
+            await provider.read_evidence("arm")
+            await provider.rearm("arm", epoch, epoch + 1, "recovered")
+            await provider.revoke("arm", epoch)
+            successor = dict(record, control_epoch=epoch + 1)
+            with pytest.raises(SdkError) as error:
+                await dispatch(successor)
+            assert error.value.code == "LEASE_UNAVAILABLE"
+            await renew(dict(renewal, control_epoch=epoch + 1))
+            await dispatch(successor)
+            await provider._workers[record["backend_goal_id"]]
+            assert queried.is_set()
+
+    asyncio.run(run())
+
+
 def test_vla_policy_plan_only_and_hold_on_revoke_guard(tmp_path):
     called = False
 
