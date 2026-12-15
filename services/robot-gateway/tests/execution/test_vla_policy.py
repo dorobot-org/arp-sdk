@@ -354,6 +354,7 @@ def test_vla_policy_tier_a_and_b_end_to_end(tmp_path, tier, sim_rtt_ms):
 @pytest.mark.parametrize(
     "change, reason",
     [("lease_boundary", "lease_expired"), ("late", "lease_expired"),
+     ("renew_at_expiry", "lease_expired"), ("renew_after_expiry", "lease_expired"),
      ("deadline", "deadline"), ("epoch", "epoch_revoked")],
 )
 def test_should_discard_inflight_response_when_execution_invalidates(tmp_path, change, reason):
@@ -387,12 +388,25 @@ def test_should_discard_inflight_response_when_execution_invalidates(tmp_path, c
                 motion=_vla_motion(budget_ns=500 * MS if change == "deadline" else 30 * S),
             )
             await asyncio.wait_for(queried.wait(), 1.0)
-            goal = store.get_dispatch(sub["value"]["task_id"])["backend_goal_id"]
+            dispatch = store.get_dispatch(sub["value"]["task_id"])
+            goal = dispatch["backend_goal_id"]
             worker = provider._workers[goal]
 
             # When: the epoch changes or local time reaches the lease/deadline during inference.
             if change == "epoch":
                 provider._epoch += 1
+            elif change in {"renew_at_expiry", "renew_after_expiry"}:
+                # The controller's session and task budget remain live. A delayed
+                # supervisor must not bridge a gap in the provider's own execution lease.
+                expiry = provider._leases[goal]
+                clock.advance_ns(S if change == "renew_at_expiry" else S + 100 * MS)
+                await coord.supervise()
+                assert coord.sessions.resource("b601", "arm").latched
+                assert (await provider.lookup(goal))["phase"] == "failed"
+                assert provider._leases[goal] == expiry
+                with pytest.raises(SdkError) as error:
+                    await provider.dispatch(dispatch)
+                assert error.value.code == "REQUEST_CONFLICT"
             else:
                 clock.advance_ns({"lease_boundary": S, "late": S + 100 * MS, "deadline": 500 * MS}[change])
             release.set()

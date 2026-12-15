@@ -348,8 +348,10 @@ class VlaPolicyProvider:
             raise fail("UNSUPPORTED_OPERATION", "non-vla motion without arm delegate")
 
         goal = record["backend_goal_id"]
-        if goal not in self._leases:
-            raise fail("LEASE_UNAVAILABLE", "no lease renewal precedes this vla_policy dispatch")
+        if goal in self._tasks:
+            raise fail("REQUEST_CONFLICT", "vla_policy goal already dispatched")
+        if self.clock.monotonic_ns() >= self._leases.get(goal, 0):
+            raise fail("LEASE_UNAVAILABLE", "vla_policy dispatch requires a live lease")
 
         if motion["plan_only"]:
             self._tasks[goal] = {
@@ -573,8 +575,21 @@ class VlaPolicyProvider:
     async def renew(self, renewal: dict[str, Any]) -> None:
         renewal = _native.validate_model("LeaseRenewalV2", renewal)
         goal = renewal["backend_goal_id"]
-        self._leases[goal] = int(renewal["valid_until_ns"])
-        if self.arm_delegate is not None and goal not in self._tasks:
+        task = self._tasks.get(goal)
+        if task is not None and task["phase"] != "ACTIVE":
+            # A final result may still be awaiting reconciliation.
+            return
+        until = int(renewal["valid_until_ns"])
+        now = self.clock.monotonic_ns()
+        # An outstanding inference cannot observe expiry until it returns. Fence it
+        # here before a late renewal can overwrite the expired execution lease.
+        if now >= min(until, self._leases.get(goal, until)):
+            if task is not None:
+                self._buffers[goal].trigger_safe_hold("lease_expired")
+                task.update(phase="ABORTED", reason="lease_expired")
+            raise fail("LEASE_UNAVAILABLE", "execution lease expired before renewal")
+        self._leases[goal] = until
+        if self.arm_delegate is not None and task is None:
             await self.arm_delegate.renew(renewal)
 
     async def _stop_goal(self, goal: str, reason: str) -> None:
