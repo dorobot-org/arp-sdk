@@ -20,6 +20,7 @@ from typing import Any, Iterator
 
 from .fences import FenceRequest, FenceContext, RearmAttempt
 from ..providers.nav_execution_wire import encode_message, parse_message
+from ..ratelimit import MotionRateLimits, refill
 
 from open_robot_sdk import _native
 from open_robot_sdk.errors import SdkError
@@ -256,9 +257,12 @@ class TaskStore:
             if self._db.execute("PRAGMA user_version").fetchone()[0] == 5:
                 self._db.executescript("BEGIN IMMEDIATE;" + _SCHEMA_V6 + "COMMIT;")
             with self._tx(check_clock=False) as db:
-                previous = {r["key"]: r["value"] for r in db.execute("SELECT * FROM meta")}
+                previous = {r["key"]: r["value"] for r in db.execute("SELECT * FROM meta WHERE key IN ('boot_id','last_ns')")}
                 if previous.get("boot_id") == self._boot_id:
                     self._last_ns = max(self._last_ns, int(previous.get("last_ns", "0")))
+                else:
+                    # Monotonic timestamps from another boot cannot refill this boot's buckets.
+                    db.execute("DELETE FROM meta WHERE key GLOB 'motion_quota:*'")
                 db.execute("UPDATE private_rearms SET status='aborted' WHERE status='pending'")
                 # Restart cannot renew prior sessions/namespaces or infer readiness.
                 db.execute("UPDATE namespaces SET revoked=1")
@@ -331,7 +335,7 @@ class TaskStore:
         return now
 
     @contextmanager
-    def _tx(self, *, check_clock: bool = True) -> Iterator[sqlite3.Connection]:
+    def _tx(self, *, check_clock: bool = True, quota_attached: bool = False) -> Iterator[sqlite3.Connection]:
         with self._lock:
             try:
                 now = self._clock_guard() if check_clock else self._last_ns
@@ -340,6 +344,12 @@ class TaskStore:
                 yield self._db
                 self._db.execute("COMMIT")
             except sqlite3.Error as error:
+                if quota_attached and getattr(error, "sqlite_errorcode", None) in (
+                    sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED
+                ):
+                    if self._db.in_transaction:
+                        self._db.execute("ROLLBACK")
+                    raise fail("STORE_UNAVAILABLE", "admission store busy") from error
                 if self._db.in_transaction:
                     self._db.execute("ROLLBACK")
                 self._failed = True
@@ -372,8 +382,63 @@ class TaskStore:
         request_id = _native.validate_model("RequestId", request_id)
         return principal, robot_id, request_id["namespace_id"], str(request_id["sequence"])
 
+    @contextmanager
+    def _admission_tx(self, limits: MotionRateLimits | None) -> Iterator[sqlite3.Connection]:
+        if limits is None or limits.shared_directory is None:
+            with self._tx() as db:
+                yield db
+            return
+        # Attach only during acceptance. Contention must not block heartbeats, stop or release.
+        with self._lock:
+            db = self._db
+            attached = False
+            try:
+                try:
+                    db.execute("PRAGMA busy_timeout=0")
+                    db.execute("ATTACH DATABASE ? AS quota", (str(limits.ledger_path()),))
+                    attached = True
+                    db.execute("CREATE TABLE IF NOT EXISTS quota.buckets_v1 "
+                               "(key TEXT PRIMARY KEY, balance REAL, stamp INTEGER, boot TEXT)")
+                except (sqlite3.Error, OSError, ValueError) as exc:
+                    raise fail("STORE_UNAVAILABLE", "motion quota storage unavailable") from exc
+                with self._tx(quota_attached=True) as db:
+                    yield db
+            finally:
+                db.execute("PRAGMA busy_timeout=1000")
+                if attached:
+                    db.execute("DETACH DATABASE quota")
+
+    def _charge_motion(self, db: sqlite3.Connection, principal: str, robot_id: str, limits: MotionRateLimits) -> None:
+        """Debit both buckets in the acceptance transaction, including across same-boot restarts."""
+        for scope, owner, rate, burst in (
+            ("principal", principal, limits.max_rps_per_principal, limits.principal_burst),
+            ("robot", robot_id, limits.max_rps_per_robot, limits.robot_burst),
+        ):
+            if limits.shared_directory is not None:
+                key = hashlib.sha256(json.dumps([scope, owner], separators=(",", ":")).encode()).hexdigest()
+                row = db.execute("SELECT balance, stamp, boot FROM quota.buckets_v1 WHERE key=?", (key,)).fetchone()
+                tokens = burst
+                if row and row["boot"] == self._boot_id:
+                    elapsed = max(0, self._last_ns - row["stamp"]) / 1e9
+                    tokens = refill(row["balance"], elapsed, rate, burst)
+                if tokens < 1:
+                    raise fail("RATE_LIMITED", f"motion rate exceeded for {scope}")
+                db.execute("INSERT OR REPLACE INTO quota.buckets_v1 VALUES (?,?,?,?)",
+                           (key, tokens - 1, self._last_ns, self._boot_id))
+                continue
+            key = f"motion_quota:{scope}:{owner}"
+            row = db.execute("SELECT value FROM meta WHERE key=?", (key,)).fetchone()
+            tokens = burst
+            if row is not None:
+                remaining, last_ns = json.loads(row["value"])
+                tokens = refill(remaining, (self._last_ns - last_ns) / 1_000_000_000, rate, burst)
+            if tokens < 1:
+                raise fail("RATE_LIMITED", f"motion rate exceeded for {scope}")
+            db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (key, json.dumps([tokens - 1, self._last_ns])))
+
     def accept(self, principal: str, robot_id: str, request_id: dict, semantic_bytes: bytes,
-               dispatch_record: dict, *, session_id: str | None = None) -> AcceptDecision:
+               dispatch_record: dict, *, session_id: str | None = None,
+               motion_rate_limits: MotionRateLimits | None = None) -> AcceptDecision:
         key = self._key(principal,robot_id,request_id)
         v2 = dispatch_kind(dispatch_record) == "DispatchRecordV2"
         intent = _native.validate_model("DispatchIntentV2" if v2 else "DispatchIntent", dispatch_record)
@@ -382,7 +447,7 @@ class TaskStore:
         if type(semantic_bytes) is not bytes or not semantic_bytes:
             raise fail("INVALID_ARGUMENT", "nonempty canonical submission bytes required")
         digest = hashlib.sha256(semantic_bytes).digest()
-        with self._tx() as db:
+        with self._admission_tx(motion_rate_limits) as db:
             old = db.execute("SELECT * FROM requests WHERE principal=? AND robot_id=? AND namespace_id=? AND sequence=?", key).fetchone()
             if old is not None:
                 if old["digest"] != digest:
@@ -392,6 +457,8 @@ class TaskStore:
             self._namespace(db,principal,robot_id,key[2])
             if intent["boot_id"] != self._boot_id:
                 raise fail("CLOCK_INVALID", "dispatch belongs to a different boot")
+            if motion_rate_limits is not None:
+                self._charge_motion(db, principal, robot_id, motion_rate_limits)
             if db.execute("SELECT COUNT(*) FROM requests").fetchone()[0] >= self.max_tasks:
                 raise fail("STORE_CAPACITY", "request history capacity reached")
             resource = db.execute("SELECT * FROM resources WHERE robot_id=? AND resource=?",(robot_id,intent["resource"])).fetchone()

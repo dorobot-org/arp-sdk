@@ -86,6 +86,13 @@ async def build_nav_execution(profiles, *, store, clock, policy, settings, rpc_f
     from robot_gateway.execution.coordinator import ExecutionCoordinator
     from robot_gateway.execution.robot_profile import ONE_PROVIDER, RobotProfile, assemble_definition
     from robot_gateway.providers.arm_execution import ArmProvider
+    from robot_gateway.ratelimit import MotionRateLimits
+    motion_rate_limits = None
+    if "motion_rate_limits" in settings:
+        try:
+            motion_rate_limits = MotionRateLimits(**settings["motion_rate_limits"])
+        except TypeError as exc:
+            raise ValueError("invalid settings.motion_rate_limits") from exc
     arm_provider_factory=arm_provider_factory or ArmProvider.connect
     providers={};definitions={};ages=[];policies={};evidence_policies={}
     for profile in profiles:
@@ -145,4 +152,5 @@ async def build_nav_execution(profiles, *, store, clock, policy, settings, rpc_f
         evidence_policies=evidence_policies)
     supervisor=Supervisor(sessions,gate_lease_ns=settings['gate_lease_ns'],renewal_period_ns=settings['renewal_period_ns'])
     return ExecutionCoordinator(sessions,supervisor,providers=providers,definitions=definitions,
-        max_state_age_ns=min(ages) if ages else None,provider_timeout_s=settings['provider_timeout_s'],policies=policies)
+        max_state_age_ns=min(ages) if ages else None,provider_timeout_s=settings['provider_timeout_s'],policies=policies,
+        motion_rate_limits=motion_rate_limits)

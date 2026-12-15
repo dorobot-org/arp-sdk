@@ -7,6 +7,7 @@ from collections import defaultdict
 from typing import Any
 from open_robot_sdk import _native
 from open_robot_sdk.errors import SdkError
+from ..ratelimit import MotionRateLimits
 from .evidence import local_deadline, verify_local_state, verify_feedback_after_fence, verify_component_after_fence
 from .fences import FenceContext, VerifiedFence, VerifiedStop
 from .provider import ExecutionProvider, SourceValidatedProvider, VerifiedState
@@ -29,7 +30,7 @@ def _error(code:str, detail:str, record:dict) -> dict:
 class ExecutionCoordinator:
     def __init__(self,sessions:ExecutionSessions,supervisor:Supervisor,*,providers:dict[tuple[str,str],ExecutionProvider],
                  definitions:dict[str,dict],max_state_age_ns:int|None,provider_timeout_s:float,observation_source:Any=None,
-                 policies:dict[str,dict]|None=None):
+                 policies:dict[str,dict]|None=None,motion_rate_limits:MotionRateLimits|None=None):
         # max_state_age_ns bounds base state and arrival; None only when no robot has a base (arm-only robots).
         if max_state_age_ns is None:
             if any(resource=="base" for _,resource in providers):
@@ -39,6 +40,7 @@ class ExecutionCoordinator:
         if not 0<provider_timeout_s<3600:
             raise fail("INVALID_ARGUMENT","explicit provider deadline required")
         self.sessions,self.supervisor,self.store=sessions,supervisor,sessions.store
+        self.motion_rate_limits=motion_rate_limits
         self.providers=dict(providers)
         # definitions: the robot-exec/1 view of every robot; definitions_v2: robots with several components.
         self.definitions,self.definitions_v2={},{}
@@ -392,7 +394,8 @@ class ExecutionCoordinator:
                 if hard<=now:raise fail("REQUEST_EXPIRED","request deadline passed")
                 intent=dict(backend_instance=target.backend_instance,resource=resource,control_epoch=control_epoch,
                             boot_id=self.sessions.clock.boot_id,motion=motion,hard_deadline_ns=hard)
-                decision=self.store.accept(auth.identity,robot_id,request_id,semantic,intent,session_id=session_id)
+                decision=self.store.accept(auth.identity,robot_id,request_id,semantic,intent,session_id=session_id,
+                                           motion_rate_limits=self.motion_rate_limits)
                 if decision.created:self._start_dispatch(decision.handle["task_id"])
                 return {"kind":"accepted","value":decision.handle}
 
@@ -530,7 +533,8 @@ class ExecutionCoordinator:
                 if hard<=now:raise fail("REQUEST_EXPIRED","request or observation deadline passed")
                 intent=dict(backend_instance=target.backend_instance,resource=resource,control_epoch=control_epoch,
                             boot_id=self.sessions.clock.boot_id,motion=motion,hard_deadline_ns=hard)
-                decision=self.store.accept(auth.identity,robot_id,request_id,semantic,intent,session_id=session_id)
+                decision=self.store.accept(auth.identity,robot_id,request_id,semantic,intent,session_id=session_id,
+                                           motion_rate_limits=self.motion_rate_limits)
                 if decision.created:
                     if resource=='base':self._still.pop(key,None)   # a base dispatch voids the still-base proof
                     self._start_dispatch(decision.handle["task_id"])
