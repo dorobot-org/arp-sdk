@@ -728,3 +728,43 @@ def test_a_session_answers_only_its_own_schema(store, clock):
                 assert code(error) == "SCHEMA_MISMATCH", (schema, method.__name__)
             assert state(sid) == before, schema
     asyncio.run(run())
+
+
+def test_should_withdraw_only_affected_claims_after_arm_health_loss(store, clock):
+    async def run():
+        # Given: the controller owns the arm and base, and a second session only observes.
+        c, _, arm = await robot(store, clock)
+        lease = await claimed(c, ["base", "arm"])
+        sid = lease["session_id"]
+        observer = session(c, BOB)["session_id"]
+
+        async def unavailable(now):
+            raise OSError("simulated arm health loss")
+
+        # When: a health pulse fails while both connections are still live.
+        arm.health = unavailable
+        clock.advance_ns(110_000_000)
+        await c.supervise()
+        assert c.sessions.resource("r1", "arm").latched
+        # Then: keep the session for observation, but never renew the arm claim.
+        base = [claim for claim in lease["claims"] if claim["resource"] == "base"]
+        assert c.sessions.get(ALICE, sid)["session"]["claims"] == base
+        for sequence in (1, 2):
+            snapshot = c.sessions.heartbeat(ALICE, sid, sequence)
+            assert not snapshot["released"] and snapshot["session"]["claims"] == base
+        assert c.sessions.claim_set(ALICE, sid, ["base"])["claims"] == base
+        assert c.sessions.controller("r1") == store.controller("r1") == sid
+        assert not c.sessions.heartbeat(BOB, observer, 1)["released"]
+        with pytest.raises(SdkError) as error:
+            await admit(c, lease, "arm")
+        assert code(error) == "NO_CONTROL"
+
+        # Release still reconciles the original claim set, including the latched arm.
+        released = c.sessions.release(ALICE, sid)
+        assert {handle["resource"] for handle in released["stop_handles"]} == {"base", "arm"}
+        assert c.sessions.controller("r1") is None and store.controller("r1") is None
+        with pytest.raises(SdkError) as error:
+            c.sessions.claim_set(ALICE, sid, ["base"])
+        assert code(error) == "SESSION_EXPIRED"
+
+    asyncio.run(run())

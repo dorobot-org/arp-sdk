@@ -97,29 +97,46 @@ class VlaChunkBuffer:
         """Validate and accept one action chunk using local CLOCK_MONOTONIC echo offset."""
         if self.safe_hold:
             return False
-        epoch = int(chunk.get("control_epoch", -1))
+        if not isinstance(chunk, dict):
+            raise ValueError("expected a vla chunk object")
+
+        def unsigned(value: Any) -> int:
+            # JSON peers can echo a timestamp as a decimal string.
+            if isinstance(value, str) and value.isascii() and value.isdecimal():
+                value = int(value)
+            if type(value) is not int or not 0 <= value < 2**64:
+                raise ValueError("invalid vla chunk header")
+            return value
+
+        epoch = unsigned(chunk.get("control_epoch"))
         if epoch != self.control_epoch:
             self.telemetry.chunks_dropped_epoch += 1
             return False
-        seq = int(chunk.get("frame_seq", -1))
+        seq = unsigned(chunk.get("frame_seq"))
         if seq <= self._last_seq:
             self.telemetry.chunks_dropped_order += 1
             return False
 
         positions = chunk.get("positions")
-        dt_s = float(chunk.get("dt_s", 1.0 / 30.0))
-        if not isinstance(positions, list) or not positions or dt_s <= 0.0:
-            self.telemetry.chunks_dropped_expired += 1
-            return False
+        dt_s = chunk.get("dt_s", 1.0 / 30.0)
+        if type(dt_s) not in (int, float) or not math.isfinite(dt_s) or dt_s <= 0:
+            raise ValueError("invalid vla chunk period")
+        if not isinstance(chunk.get("done", False), bool):
+            raise ValueError("invalid vla chunk completion flag")
+        if not isinstance(positions, list) or not positions or any(
+            not isinstance(row, (list, tuple)) or len(row) != self.dof
+            or any(type(q) not in (int, float) or not math.isfinite(q) for q in row)
+            for row in positions
+        ):
+            raise ValueError("invalid vla chunk positions")
 
-        capture_ns = int(chunk.get("edge_capture_monotonic_ns", now_ns))
-        rtt_ns = max(0, int(now_ns) - capture_ns)
+        capture_ns = unsigned(chunk.get("edge_capture_monotonic_ns", now_ns))
+        if capture_ns > now_ns:
+            raise ValueError("vla capture timestamp is in the future")
+        rtt_ns = int(now_ns) - capture_ns
         skip_steps = int(round((rtt_ns * 1e-9) / dt_s))
 
         padded = [list(map(float, row)) for row in positions]
-        if any(len(row) != self.dof for row in padded):
-            self.telemetry.chunks_dropped_expired += 1
-            return False
         if self.tail_hold_steps > 0:
             padded.extend([list(padded[-1]) for _ in range(self.tail_hold_steps)])
 
@@ -287,6 +304,7 @@ class VlaPolicyProvider:
 
         self._invalid = False
         self._epoch = 1
+        self._revoked = False
         self._seq = 1
         self._fence_seq = 0
         self._binding = (
@@ -339,6 +357,9 @@ class VlaPolicyProvider:
             raise fail("INVALID_ARGUMENT", "cloud vla_policy requires an endpoint")
         return validated
 
+    def _live_epoch(self, epoch: int) -> bool:
+        return epoch == self._epoch and not self._revoked
+
     async def dispatch(self, record: dict[str, Any]) -> dict[str, Any]:
         record = _native.validate_model("DispatchRecordV2", record)
         motion = record["motion"]
@@ -348,8 +369,12 @@ class VlaPolicyProvider:
             raise fail("UNSUPPORTED_OPERATION", "non-vla motion without arm delegate")
 
         goal = record["backend_goal_id"]
-        if goal not in self._leases:
-            raise fail("LEASE_UNAVAILABLE", "no lease renewal precedes this vla_policy dispatch")
+        if goal in self._tasks:
+            raise fail("REQUEST_CONFLICT", "vla_policy goal already dispatched")
+        if not self._live_epoch(record["control_epoch"]):
+            raise fail("STALE_EPOCH", "vla_policy dispatch requires the active epoch")
+        if self.clock.monotonic_ns() >= self._leases.get(goal, 0):
+            raise fail("LEASE_UNAVAILABLE", "vla_policy dispatch requires a live lease")
 
         if motion["plan_only"]:
             self._tasks[goal] = {
@@ -398,8 +423,15 @@ class VlaPolicyProvider:
         worker = asyncio.create_task(self._run_policy_loop(goal, record, buf), name=f"vla-{goal}")
         self._workers[goal] = worker
 
-        def _drop_worker(_t: asyncio.Task[None], g: str = goal) -> None:
-            self._workers.pop(g, None)
+        def _drop_worker(finished: asyncio.Task[None]) -> None:
+            self._workers.pop(goal, None)
+            # Even an unexpected client exception or cancellation before the
+            # first tick must not leave a motion running without a worker.
+            if finished.cancelled() or finished.exception() is not None:
+                task = self._tasks[goal]
+                if task["phase"] == "ACTIVE":
+                    buf.trigger_safe_hold("policy_worker_failed")
+                    task.update(phase="ABORTED", reason="policy_worker_failed")
 
         worker.add_done_callback(_drop_worker)
         return {"kind": "accepted", "value": goal}
@@ -440,24 +472,26 @@ class VlaPolicyProvider:
         start_ns = self.clock.monotonic_ns()
         task_rec = self._tasks[goal]
 
+        def may_apply(now_ns: int) -> bool:
+            if task_rec["phase"] != "ACTIVE" or self._tasks.get(goal) is not task_rec:
+                return False
+            if not self._live_epoch(record["control_epoch"]):
+                reason = "epoch_revoked"
+            elif now_ns >= hard_deadline_ns:
+                reason = "deadline"
+            elif now_ns >= self._leases.get(goal, 0):
+                reason = "lease_expired"
+            else:
+                return True
+            buf.trigger_safe_hold(reason)
+            task_rec["phase"] = "CANCELED" if reason == "epoch_revoked" else "ABORTED"
+            task_rec["reason"] = reason
+            return False
+
         try:
             while task_rec["phase"] == "ACTIVE":
                 now_ns = self.clock.monotonic_ns()
-                if now_ns >= hard_deadline_ns:
-                    buf.trigger_safe_hold("deadline")
-                    task_rec["phase"] = "ABORTED"
-                    task_rec["reason"] = "deadline"
-                    break
-                lease_until = self._leases.get(goal, 0)
-                if now_ns > lease_until:
-                    buf.trigger_safe_hold("lease_expired")
-                    task_rec["phase"] = "ABORTED"
-                    task_rec["reason"] = "lease_expired"
-                    break
-                if record["control_epoch"] != self._epoch:
-                    buf.trigger_safe_hold("epoch_revoked")
-                    task_rec["phase"] = "CANCELED"
-                    task_rec["reason"] = "epoch_revoked"
+                if not may_apply(now_ns):
                     break
 
                 if now_ns - last_query_ns >= query_period_ns:
@@ -478,14 +512,21 @@ class VlaPolicyProvider:
                     try:
                         chunk = await asyncio.wait_for(self._query_chunk(motion, payload), timeout=cloud_timeout_s)
                     except (asyncio.TimeoutError, TimeoutError, OSError, RuntimeError):
+                        if not may_apply(self.clock.monotonic_ns()):
+                            break
                         buf.trigger_safe_hold("cloud_chunk_timeout")
                         task_rec["phase"] = "ABORTED"
                         task_rec["reason"] = "cloud_chunk_timeout"
                         break
                     resp_now_ns = self.clock.monotonic_ns()
+                    # A revoke or lease expiry may have occurred while inference was in flight.
+                    if not may_apply(resp_now_ns):
+                        break
                     buf.ingest_chunk(chunk, resp_now_ns)
 
                 step_now_ns = self.clock.monotonic_ns()
+                if not may_apply(step_now_ns):
+                    break
                 self.q = buf.step(step_now_ns, dt_s)
                 if buf.safe_hold:
                     task_rec["phase"] = "ABORTED"
@@ -501,6 +542,12 @@ class VlaPolicyProvider:
             if task_rec["phase"] == "ACTIVE":
                 task_rec["phase"] = "CANCELED"
                 task_rec["reason"] = "cancelled"
+        except (ValueError, TypeError, ArithmeticError):
+            # Invalid JSON or malformed inference data must not reuse a previous
+            # action chunk. Keep a concurrent stop's original terminal reason.
+            if task_rec["phase"] == "ACTIVE":
+                buf.trigger_safe_hold("invalid_chunk")
+                task_rec.update(phase="ABORTED", reason="invalid_chunk")
         finally:
             self._seq += 1
 
@@ -563,12 +610,34 @@ class VlaPolicyProvider:
 
     async def renew(self, renewal: dict[str, Any]) -> None:
         renewal = _native.validate_model("LeaseRenewalV2", renewal)
+        if renewal["resource"] != "arm" and self.arm_delegate is not None:
+            return await self.arm_delegate.renew(renewal)
+        if not self._live_epoch(renewal["control_epoch"]):
+            raise fail("STALE_EPOCH", "vla_policy renewal requires the active epoch")
         goal = renewal["backend_goal_id"]
-        self._leases[goal] = int(renewal["valid_until_ns"])
-        if self.arm_delegate is not None and goal not in self._tasks:
+        task = self._tasks.get(goal)
+        if task is not None and task["phase"] != "ACTIVE":
+            # A final result may still be awaiting reconciliation.
+            return
+        until = int(renewal["valid_until_ns"])
+        now = self.clock.monotonic_ns()
+        # An outstanding inference cannot observe expiry until it returns. Fence it
+        # here before a late renewal can overwrite the expired execution lease.
+        if now >= min(until, self._leases.get(goal, until)):
+            if task is not None:
+                self._buffers[goal].trigger_safe_hold("lease_expired")
+                task.update(phase="ABORTED", reason="lease_expired")
+            raise fail("LEASE_UNAVAILABLE", "execution lease expired before renewal")
+        self._leases[goal] = until
+        if self.arm_delegate is not None and task is None:
             await self.arm_delegate.renew(renewal)
 
     async def _stop_goal(self, goal: str, reason: str) -> None:
+        # Fence the task before cancellation can race with a completed query.
+        rec = self._tasks.get(goal)
+        if rec is not None and rec["phase"] == "ACTIVE":
+            rec["phase"] = "CANCELED"
+            rec["reason"] = reason
         buf = self._buffers.get(goal)
         if buf is not None:
             buf.trigger_safe_hold(reason)
@@ -579,10 +648,6 @@ class VlaPolicyProvider:
                 await worker
             except asyncio.CancelledError:
                 pass
-        rec = self._tasks.get(goal)
-        if rec is not None and rec["phase"] == "ACTIVE":
-            rec["phase"] = "CANCELED"
-            rec["reason"] = reason
 
     async def retire(self, record: dict[str, Any]) -> dict[str, Any]:
         record = _native.validate_model("DispatchRecordV2", record)
@@ -620,8 +685,20 @@ class VlaPolicyProvider:
     async def revoke(self, resource: str, control_epoch: int, *, stop_revision: int = 0) -> dict[str, Any]:
         if resource != "arm" and self.arm_delegate is not None:
             return await self.arm_delegate.revoke(resource, control_epoch, stop_revision=stop_revision)
+        receipt = dict(robot_id=self.robot_id, resource=resource, control_epoch=control_epoch,
+                       backend_instance=self.backend_instance, revoked=True)
+        if control_epoch < self._epoch:
+            # A delayed revoke cannot stop a successor or replace its proof.
+            return receipt
+        # Fence all leases before awaiting cancellation, including renewals for
+        # goals that have not reached dispatch yet. The durable coordinator may
+        # already have reserved a newer epoch when recovering a failed rearm.
+        self._epoch = control_epoch
+        self._revoked = True
         for goal in list(self._tasks):
             await self._stop_goal(goal, "revoked")
+        if control_epoch != self._epoch:
+            return receipt
         # Idempotent revoke for the same (control_epoch, stop_revision) replays its first acknowledgement,
         # preserving the post-fence standstill window across reconcile -> rearm proofs (matches ArmProvider).
         if (
@@ -638,13 +715,7 @@ class VlaPolicyProvider:
             }
         if self.arm_delegate is not None:
             await self.arm_delegate.revoke(resource, control_epoch, stop_revision=stop_revision)
-        return {
-            "robot_id": self.robot_id,
-            "resource": resource,
-            "control_epoch": int(control_epoch),
-            "backend_instance": self.backend_instance,
-            "revoked": True,
-        }
+        return receipt
 
     async def read_evidence(self, resource: str, *, task_id: str | None = None) -> dict[str, Any]:
         if self.arm_delegate is not None and (
@@ -701,18 +772,24 @@ class VlaPolicyProvider:
     async def rearm(self, resource: str, expected_epoch: int, new_epoch: int, reason: str) -> dict[str, Any]:
         if resource != "arm" and self.arm_delegate is not None:
             return await self.arm_delegate.rearm(resource, expected_epoch, new_epoch, reason)
-        if self._revoke is None or self._proven.get(resource) != self._revoke["fence_seq"]:
+        fence = self._revoke
+        if (fence is None or fence["control_epoch"] != expected_epoch
+                or self._proven.get(resource) != fence["fence_seq"]):
             raise fail("RECOVERY_UNPROVEN", "vla rearm requires verified post-revoke stop evidence")
-        if expected_epoch != self._epoch:
+        if expected_epoch != self._epoch or new_epoch <= expected_epoch:
             raise fail("STALE_EPOCH", "vla backend epoch differs from expected_epoch")
         if self.arm_delegate is not None:
             # Ensure arm_delegate also has clean post-revoke evidence before delegating rearm.
             await self.arm_delegate.read_evidence(resource)
             res = await self.arm_delegate.rearm(resource, expected_epoch, new_epoch, reason)
-            self._epoch = int(new_epoch)
-            return res
+            if self._revoke is not fence or self._epoch != expected_epoch:
+                raise fail("STALE_RESET", "a newer stop superseded vla rearm")
+        else:
+            res = {"robot_id": self.robot_id, "resource": resource, "control_epoch": int(new_epoch)}
+        self._leases.clear()
         self._epoch = int(new_epoch)
-        return {"robot_id": self.robot_id, "resource": resource, "control_epoch": int(new_epoch)}
+        self._revoked = False
+        return res
 
     async def read_arm_state(self) -> dict[str, Any]:
         if self.arm_delegate is not None and not self._workers:

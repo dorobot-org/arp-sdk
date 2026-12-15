@@ -17,6 +17,8 @@ first caught were hiding.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
+
 import pytest
 
 from arp_sdk.conformance.runner import ConformanceRunner
@@ -38,6 +40,31 @@ def test_suite_passes_against_live_node(suite_cls):
         report = runner.run_all()
     assert report.total > 0, "suite ran no assertions"
     assert report.failed == 0, "\n".join(report.failures)
+
+
+@pytest.mark.parametrize("order", [(CommonVerbsSuite, LifecycleSuite), (LifecycleSuite, CommonVerbsSuite)])
+def test_should_isolate_terminal_actions_when_running_suites_together(order):
+    # Given: both suites leave the node in a terminal state.
+    events = []
+
+    @contextmanager
+    def fresh_transport():
+        with SimulatedVendorNode(TARGET) as node:
+            events.append("start")
+            yield node.transport
+        events.append("close")
+
+    runner = ConformanceRunner(TARGET, transport_factory=fresh_transport)
+    for suite in order:
+        runner.register_suite(suite())
+
+    # When: one report combines the suites, in either order.
+    report = runner.run_all()
+
+    # Then: the first node was shut down before starting the next one.
+    assert events == ["start", "close", "start", "close"]
+    assert report.failed == 0, "\n".join(report.failures)
+    assert report.verified == 12, report.skips
 
 
 def test_watchdog_is_real_not_simulated():

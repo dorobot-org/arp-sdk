@@ -351,6 +351,143 @@ def test_vla_policy_tier_a_and_b_end_to_end(tmp_path, tier, sim_rtt_ms):
     asyncio.run(run())
 
 
+@pytest.mark.parametrize(
+    "change, reason",
+    [("lease_boundary", "lease_expired"), ("late", "lease_expired"),
+     ("renew_at_expiry", "lease_expired"), ("renew_after_expiry", "lease_expired"),
+     ("deadline", "deadline"), ("epoch", "epoch_revoked")],
+)
+def test_should_discard_inflight_response_when_execution_invalidates(tmp_path, change, reason):
+    # Given: an otherwise valid final chunk, held until after the dispatch has started.
+    queried, release = asyncio.Event(), asyncio.Event()
+
+    async def delayed_chunk(payload):
+        queried.set()
+        await release.wait()
+        return {
+            "control_epoch": payload["control_epoch"],
+            "frame_seq": payload["frame_seq"],
+            "edge_capture_monotonic_ns": payload["edge_capture_monotonic_ns"],
+            "positions": [[0.3] * len(JOINTS) for _ in range(50)],
+            "done": True,
+        }
+
+    clock, store, coord, provider = _setup_arm_only(tmp_path, delayed_chunk)
+
+    async def run():
+        with store:
+            await _arm_ready(clock, coord)
+            session = coord.sessions.open_robot(ALICE, "b601")
+            claimed = await coord.claim(ALICE, "b601", session["session_id"], ["arm"])
+            epoch = claimed["claims"][0]["control_epoch"]
+            initial = list(provider.q)
+            sub = await coord.submit_motion(
+                ALICE, "b601", session_id=session["session_id"], control_epoch=epoch,
+                request_id={"namespace_id": session["namespace_id"], "sequence": 1},
+                definition_version="1", resource="arm",
+                motion=_vla_motion(budget_ns=500 * MS if change == "deadline" else 30 * S),
+            )
+            await asyncio.wait_for(queried.wait(), 1.0)
+            dispatch = store.get_dispatch(sub["value"]["task_id"])
+            goal = dispatch["backend_goal_id"]
+            worker = provider._workers[goal]
+
+            # When: the epoch changes or local time reaches the lease/deadline during inference.
+            if change == "epoch":
+                provider._epoch += 1
+            elif change in {"renew_at_expiry", "renew_after_expiry"}:
+                # The controller's session and task budget remain live. A delayed
+                # supervisor must not bridge a gap in the provider's own execution lease.
+                expiry = provider._leases[goal]
+                clock.advance_ns(S if change == "renew_at_expiry" else S + 100 * MS)
+                await coord.supervise()
+                assert coord.sessions.resource("b601", "arm").latched
+                assert (await provider.lookup(goal))["phase"] == "failed"
+                assert provider._leases[goal] == expiry
+                with pytest.raises(SdkError) as error:
+                    await provider.dispatch(dispatch)
+                assert error.value.code == "REQUEST_CONFLICT"
+            else:
+                clock.advance_ns({"lease_boundary": S, "late": S + 100 * MS, "deadline": 500 * MS}[change])
+            release.set()
+            await asyncio.wait_for(worker, 1.0)
+            await coord.drain()
+
+            # Then: no sample was accepted or applied, even if the response marked the task done.
+            assert provider.q == initial
+            assert provider._buffers[goal].telemetry.chunks_accepted == 0
+            assert provider._buffers[goal].safe_hold_reason == reason
+            assert (await provider.lookup(goal))["phase"] == {
+                "lease_expired": "failed", "deadline": "timed_out", "epoch_revoked": "cancelled"
+            }[reason]
+
+    asyncio.run(run())
+
+
+def test_should_fence_an_undispatched_lease_when_control_is_revoked(tmp_path):
+    # Given: the gateway has renewed a goal, but dispatch is delayed in transit.
+    queried = asyncio.Event()
+
+    async def chunk(payload):
+        queried.set()
+        return dict(payload, positions=[[0.2] * len(JOINTS)], done=True)
+
+    clock, store, coord, provider = _setup_arm_only(tmp_path, chunk)
+    dispatch = provider.dispatch
+    renew = provider.renew
+    renewal = {}
+
+    async def remember(value):
+        renewal.update(value)
+        await renew(value)
+
+    async def delayed(record):
+        # When: a stop wins the race, before the provider sees this goal.
+        await provider.revoke("arm", record["control_epoch"])
+        return await dispatch(record)
+
+    async def run():
+        with store:
+            await _arm_ready(clock, coord)
+            provider.renew = remember
+            provider.dispatch = delayed
+            session = coord.sessions.open_robot(ALICE, "b601")
+            claimed = await coord.claim(ALICE, "b601", session["session_id"], ["arm"])
+            epoch = claimed["claims"][0]["control_epoch"]
+            sub = await coord.submit_motion(
+                ALICE, "b601", session_id=session["session_id"], control_epoch=epoch,
+                request_id={"namespace_id": session["namespace_id"], "sequence": 1},
+                definition_version="1", resource="arm", motion=_vla_motion(),
+            )
+            await coord.drain()
+            record = store.get_dispatch(sub["value"]["task_id"])
+            # Then: neither renewal nor dispatch can bring back the old authority.
+            assert renewal["backend_goal_id"] == record["backend_goal_id"]
+            assert record["backend_goal_id"] not in provider._tasks and not queried.is_set()
+            with pytest.raises(SdkError) as error:
+                await renew(renewal)
+            assert error.value.code == "STALE_EPOCH"
+            with pytest.raises(SdkError) as error:
+                await dispatch(record)
+            assert error.value.code == "STALE_EPOCH"
+
+            # A delayed old revoke cannot close the next, explicitly rearmed epoch.
+            clock.advance_ns(50 * MS)
+            await provider.read_evidence("arm")
+            await provider.rearm("arm", epoch, epoch + 1, "recovered")
+            await provider.revoke("arm", epoch)
+            successor = dict(record, control_epoch=epoch + 1)
+            with pytest.raises(SdkError) as error:
+                await dispatch(successor)
+            assert error.value.code == "LEASE_UNAVAILABLE"
+            await renew(dict(renewal, control_epoch=epoch + 1))
+            await dispatch(successor)
+            await provider._workers[record["backend_goal_id"]]
+            assert queried.is_set()
+
+    asyncio.run(run())
+
+
 def test_vla_policy_plan_only_and_hold_on_revoke_guard(tmp_path):
     called = False
 
@@ -455,6 +592,54 @@ def test_vla_policy_cloud_timeout_triggers_safe_hold_latch_and_rearm(tmp_path):
             assert coord.sessions.resource("b601", "arm").latched is False
         finally:
             store.close()
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("bad", [
+    {"positions": [["bad"] * 6]}, {"positions": [[float("nan")] * 6]}, {"positions": [[0] * 5]},
+    {"dt_s": float("inf")}, {"done": "false"}, {"control_epoch": 2.5}, "invalid_json", "worker_error",
+])
+def test_should_abort_and_hold_when_inference_returns_invalid_data(tmp_path, bad):
+    # Given: a response that cannot safely be applied, or a failing inference client.
+    async def invalid_chunk(payload):
+        if bad == "invalid_json":
+            return json.loads("{")
+        if bad == "worker_error":
+            raise LookupError("client error")
+        return {**payload, "positions": [[0.3] * len(JOINTS)], "done": True, **bad}
+
+    clock, store, coord, provider = _setup_arm_only(tmp_path, invalid_chunk)
+
+    async def run():
+        with store:
+            await _arm_ready(clock, coord)
+            session = coord.sessions.open_robot(ALICE, "b601")
+            claimed = await coord.claim(ALICE, "b601", session["session_id"], ["arm"])
+            initial = list(provider.q)
+            # When: the gateway dispatches and polls the failed task.
+            sub = await coord.submit_motion(
+                ALICE, "b601", session_id=session["session_id"], control_epoch=claimed["claims"][0]["control_epoch"],
+                request_id={"namespace_id": session["namespace_id"], "sequence": 1},
+                definition_version="1", resource="arm", motion=_vla_motion(),
+            )
+            await coord.drain()
+            tid = sub["value"]["task_id"]
+            goal = store.get_dispatch(tid)["backend_goal_id"]
+            for _ in range(10):
+                clock.advance_ns(50 * MS)
+                await coord.poll()
+                snap = store.get_task_v2(ALICE.identity, "b601", tid)
+                if snap["phase"] == "failed" and snap["stop_status"] == "confirmed":
+                    break
+                await asyncio.sleep(0)
+            # Then: the client sees a terminal failure and motion is inhibited.
+            reason = "policy_worker_failed" if bad == "worker_error" else "invalid_chunk"
+            assert snap["phase"] == "failed" and snap["error"]["detail"] == reason
+            assert snap["stop_status"] == "confirmed" and coord.sessions.resource("b601", "arm").latched
+            assert provider._buffers[goal].safe_hold_reason == reason
+            assert provider._buffers[goal].telemetry.chunks_accepted == 0
+            assert provider.q == initial
 
     asyncio.run(run())
 

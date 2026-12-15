@@ -11,8 +11,9 @@ so callers using this as a gate must assert on `total` as well as `failed`.
 
 from __future__ import annotations
 
+from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Iterable, Protocol
+from typing import TYPE_CHECKING, Callable, Iterable, Protocol
 
 if TYPE_CHECKING:
     from arp_sdk.conformance.transport import Transport
@@ -60,11 +61,28 @@ class Suite(Protocol):
 
 
 class ConformanceRunner:
-    """Runs registered suites against a vendor node identified by `target`."""
+    """Run suites for one target, optionally starting a fresh fixture per suite.
 
-    def __init__(self, target: str, transport: "Transport | None" = None) -> None:
+    A supplied transport is shared and remains caller-owned. Stateful fixtures
+    need a separate node per suite because CommonVerbs triggers e-stop and
+    Lifecycle triggers the watchdog and shutdown. Pass a `transport_factory`
+    returning a context manager for each fresh node's transport. The runner
+    exits it before the next suite and never rearms a node on its own.
+    For a resource-free fixture use `lambda: nullcontext(build_transport(target))`.
+    """
+
+    def __init__(
+        self,
+        target: str,
+        transport: Transport | None = None,
+        *,
+        transport_factory: Callable[[], AbstractContextManager[Transport]] | None = None,
+    ) -> None:
+        if transport is not None and transport_factory is not None:
+            raise ValueError("provide either transport or transport_factory")
         self._target = target
         self._transport = transport
+        self._transport_factory = transport_factory
         self._suites: list[Suite] = []
 
     def register_suite(self, suite: Suite) -> None:
@@ -72,17 +90,19 @@ class ConformanceRunner:
 
     def run_all(self) -> ConformanceReport:
         report = ConformanceReport()
-        if self._transport is None:
+        if self._transport is None and self._transport_factory is None:
             return report
         for suite in self._suites:
-            for assertion in suite.run(self._transport, self._target):
-                report.total += 1
-                if assertion.passed:
-                    report.passed += 1
-                    if assertion.skipped:
-                        report.skipped += 1
-                        report.skips.append(f"{suite.name}.{assertion.name}: {assertion.detail}")
-                else:
-                    report.failed += 1
-                    report.failures.append(f"{suite.name}.{assertion.name}: {assertion.detail}")
+            fixture = self._transport_factory() if self._transport_factory is not None else nullcontext(self._transport)
+            with fixture as transport:
+                for assertion in suite.run(transport, self._target):
+                    report.total += 1
+                    if assertion.passed:
+                        report.passed += 1
+                        if assertion.skipped:
+                            report.skipped += 1
+                            report.skips.append(f"{suite.name}.{assertion.name}: {assertion.detail}")
+                    else:
+                        report.failed += 1
+                        report.failures.append(f"{suite.name}.{assertion.name}: {assertion.detail}")
         return report
