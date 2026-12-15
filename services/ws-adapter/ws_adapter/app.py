@@ -38,6 +38,12 @@ def _execution_lifespan(coordinator, period: float, ready: asyncio.Event):
                 due = loop.time() + period
                 await operation()
                 await asyncio.sleep(max(0, due - loop.time()))
+        except asyncio.CancelledError as exc:
+            # TaskGroup otherwise treats an independently cancelled worker as a
+            # normal exit. Shutdown clears readiness before cancelling both workers.
+            if ready.is_set():
+                raise RuntimeError("execution worker cancelled unexpectedly") from exc
+            raise
         finally:
             # A failed worker must block subsequent frames on already open sockets.
             ready.clear()

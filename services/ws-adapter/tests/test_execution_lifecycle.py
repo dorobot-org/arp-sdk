@@ -92,3 +92,35 @@ def test_should_refuse_socket_when_standalone_lifespan_is_disabled(rpc):
     # Then: no unsupervised RPC may run.
     assert error.value.code == 1013
     rpc.authenticate.assert_not_called()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("worker", ["supervise", "reconcile"])
+async def test_should_revoke_authority_when_a_worker_is_cancelled_unexpectedly(rpc, worker):
+    # Given: both workers are running and the application is still serving requests.
+    c = rpc.coordinator
+    running = asyncio.Event()
+
+    async def wait_for_cancel():
+        running.set()
+        await asyncio.Event().wait()
+
+    async def cancel_worker():
+        await running.wait()
+        raise asyncio.CancelledError()
+
+    other = c.reconcile if worker == "supervise" else c.supervise
+    other.side_effect = wait_for_cancel
+    getattr(c, worker).side_effect = cancel_worker
+    app = build_app(rpc=rpc, supervise_period_s=0.005)
+
+    # When: one worker is cancelled without a shutdown from the ASGI server.
+    with pytest.raises(ExceptionGroup) as errors:
+        async with app.router.lifespan_context(app):
+            await asyncio.sleep(1)
+
+    # Then: cancellation terminates the lifespan and withdraws authority immediately.
+    assert "cancelled unexpectedly" in str(errors.value.exceptions[0])
+    c.sessions.invalidate.assert_called_once_with("host_shutdown")
+    c.poll.assert_awaited_once()
+    c.drain.assert_awaited_once()
