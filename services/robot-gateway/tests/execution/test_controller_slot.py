@@ -728,3 +728,36 @@ def test_a_session_answers_only_its_own_schema(store, clock):
                 assert code(error) == "SCHEMA_MISMATCH", (schema, method.__name__)
             assert state(sid) == before, schema
     asyncio.run(run())
+
+
+def test_should_refuse_renewal_after_arm_health_loss(store, clock):
+    async def run():
+        # Given: the controller owns the arm and base, and a second session only observes.
+        c, _, arm = await robot(store, clock)
+        lease = await claimed(c, ["base", "arm"])
+        sid = lease["session_id"]
+        observer = session(c, BOB)["session_id"]
+
+        async def unavailable(now):
+            raise OSError("simulated arm health loss")
+
+        # When: a health pulse fails while both connections are still live.
+        arm.health = unavailable
+        clock.advance_ns(110_000_000)
+        await c.supervise()
+        assert c.sessions.resource("r1", "arm").latched
+        with pytest.raises(SdkError) as error:
+            c.sessions.heartbeat(ALICE, sid, 1)
+
+        # Then: release all claims without extending the deadline or affecting observers.
+        assert code(error) == "SESSION_EXPIRED"
+        snapshot = c.sessions.get(ALICE, sid)
+        assert snapshot["released"] and not snapshot["session"]["claims"]
+        assert snapshot["session"]["expires_at_ns"] == lease["expires_at_ns"]
+        assert c.sessions.controller("r1") is None and store.controller("r1") is None
+        assert not c.sessions.heartbeat(BOB, observer, 1)["released"]
+        with pytest.raises(SdkError) as error:
+            c.sessions.claim_set(ALICE, sid, ["base"])
+        assert code(error) == "SESSION_EXPIRED"
+
+    asyncio.run(run())

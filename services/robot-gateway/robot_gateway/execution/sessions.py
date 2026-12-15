@@ -257,6 +257,15 @@ class ExecutionSessions:
             now=self.store.check_clock()
             self._live(session,now)
             if sequence<=session.sequence:raise fail("STALE_SEQUENCE","heartbeat sequence must increase")
+            # A provider fault can latch a domain without closing the client's
+            # transport. Never echo a renewed claim for that domain. Observers
+            # without claims can still heartbeat while the device is latched.
+            robot = session.value["robot_id"]
+            for resource, epoch in session.claims().items():
+                target = self.resource(robot, resource)
+                if target.latched or target.owner != session_id or target.control_epoch != epoch:
+                    self._release(session, "claim_revoked", best_effort=True)
+                    raise fail("SESSION_EXPIRED", "session no longer owns an active resource")
             # This changes session liveness only. It never changes a task budget.
             previous_value,previous_sequence=dict(session.value),session.sequence
             session.sequence=sequence
