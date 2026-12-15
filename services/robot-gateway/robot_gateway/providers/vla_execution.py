@@ -440,24 +440,26 @@ class VlaPolicyProvider:
         start_ns = self.clock.monotonic_ns()
         task_rec = self._tasks[goal]
 
+        def may_apply(now_ns: int) -> bool:
+            if task_rec["phase"] != "ACTIVE" or self._tasks.get(goal) is not task_rec:
+                return False
+            if record["control_epoch"] != self._epoch:
+                reason = "epoch_revoked"
+            elif now_ns >= hard_deadline_ns:
+                reason = "deadline"
+            elif now_ns >= self._leases.get(goal, 0):
+                reason = "lease_expired"
+            else:
+                return True
+            buf.trigger_safe_hold(reason)
+            task_rec["phase"] = "CANCELED" if reason == "epoch_revoked" else "ABORTED"
+            task_rec["reason"] = reason
+            return False
+
         try:
             while task_rec["phase"] == "ACTIVE":
                 now_ns = self.clock.monotonic_ns()
-                if now_ns >= hard_deadline_ns:
-                    buf.trigger_safe_hold("deadline")
-                    task_rec["phase"] = "ABORTED"
-                    task_rec["reason"] = "deadline"
-                    break
-                lease_until = self._leases.get(goal, 0)
-                if now_ns > lease_until:
-                    buf.trigger_safe_hold("lease_expired")
-                    task_rec["phase"] = "ABORTED"
-                    task_rec["reason"] = "lease_expired"
-                    break
-                if record["control_epoch"] != self._epoch:
-                    buf.trigger_safe_hold("epoch_revoked")
-                    task_rec["phase"] = "CANCELED"
-                    task_rec["reason"] = "epoch_revoked"
+                if not may_apply(now_ns):
                     break
 
                 if now_ns - last_query_ns >= query_period_ns:
@@ -478,14 +480,21 @@ class VlaPolicyProvider:
                     try:
                         chunk = await asyncio.wait_for(self._query_chunk(motion, payload), timeout=cloud_timeout_s)
                     except (asyncio.TimeoutError, TimeoutError, OSError, RuntimeError):
+                        if not may_apply(self.clock.monotonic_ns()):
+                            break
                         buf.trigger_safe_hold("cloud_chunk_timeout")
                         task_rec["phase"] = "ABORTED"
                         task_rec["reason"] = "cloud_chunk_timeout"
                         break
                     resp_now_ns = self.clock.monotonic_ns()
+                    # A revoke or lease expiry may have occurred while inference was in flight.
+                    if not may_apply(resp_now_ns):
+                        break
                     buf.ingest_chunk(chunk, resp_now_ns)
 
                 step_now_ns = self.clock.monotonic_ns()
+                if not may_apply(step_now_ns):
+                    break
                 self.q = buf.step(step_now_ns, dt_s)
                 if buf.safe_hold:
                     task_rec["phase"] = "ABORTED"
@@ -569,6 +578,11 @@ class VlaPolicyProvider:
             await self.arm_delegate.renew(renewal)
 
     async def _stop_goal(self, goal: str, reason: str) -> None:
+        # Fence the task before cancellation can race with a completed query.
+        rec = self._tasks.get(goal)
+        if rec is not None and rec["phase"] == "ACTIVE":
+            rec["phase"] = "CANCELED"
+            rec["reason"] = reason
         buf = self._buffers.get(goal)
         if buf is not None:
             buf.trigger_safe_hold(reason)
@@ -579,10 +593,6 @@ class VlaPolicyProvider:
                 await worker
             except asyncio.CancelledError:
                 pass
-        rec = self._tasks.get(goal)
-        if rec is not None and rec["phase"] == "ACTIVE":
-            rec["phase"] = "CANCELED"
-            rec["reason"] = reason
 
     async def retire(self, record: dict[str, Any]) -> dict[str, Any]:
         record = _native.validate_model("DispatchRecordV2", record)

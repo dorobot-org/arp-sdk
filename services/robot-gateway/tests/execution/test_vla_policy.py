@@ -351,6 +351,65 @@ def test_vla_policy_tier_a_and_b_end_to_end(tmp_path, tier, sim_rtt_ms):
     asyncio.run(run())
 
 
+@pytest.mark.parametrize(
+    "change, reason",
+    [("lease_boundary", "lease_expired"), ("late", "lease_expired"),
+     ("deadline", "deadline"), ("epoch", "epoch_revoked")],
+)
+def test_should_discard_inflight_response_when_execution_invalidates(tmp_path, change, reason):
+    # Given: an otherwise valid final chunk, held until after the dispatch has started.
+    queried, release = asyncio.Event(), asyncio.Event()
+
+    async def delayed_chunk(payload):
+        queried.set()
+        await release.wait()
+        return {
+            "control_epoch": payload["control_epoch"],
+            "frame_seq": payload["frame_seq"],
+            "edge_capture_monotonic_ns": payload["edge_capture_monotonic_ns"],
+            "positions": [[0.3] * len(JOINTS) for _ in range(50)],
+            "done": True,
+        }
+
+    clock, store, coord, provider = _setup_arm_only(tmp_path, delayed_chunk)
+
+    async def run():
+        with store:
+            await _arm_ready(clock, coord)
+            session = coord.sessions.open_robot(ALICE, "b601")
+            claimed = await coord.claim(ALICE, "b601", session["session_id"], ["arm"])
+            epoch = claimed["claims"][0]["control_epoch"]
+            initial = list(provider.q)
+            sub = await coord.submit_motion(
+                ALICE, "b601", session_id=session["session_id"], control_epoch=epoch,
+                request_id={"namespace_id": session["namespace_id"], "sequence": 1},
+                definition_version="1", resource="arm",
+                motion=_vla_motion(budget_ns=500 * MS if change == "deadline" else 30 * S),
+            )
+            await asyncio.wait_for(queried.wait(), 1.0)
+            goal = store.get_dispatch(sub["value"]["task_id"])["backend_goal_id"]
+            worker = provider._workers[goal]
+
+            # When: the epoch changes or local time reaches the lease/deadline during inference.
+            if change == "epoch":
+                provider._epoch += 1
+            else:
+                clock.advance_ns({"lease_boundary": S, "late": S + 100 * MS, "deadline": 500 * MS}[change])
+            release.set()
+            await asyncio.wait_for(worker, 1.0)
+            await coord.drain()
+
+            # Then: no sample was accepted or applied, even if the response marked the task done.
+            assert provider.q == initial
+            assert provider._buffers[goal].telemetry.chunks_accepted == 0
+            assert provider._buffers[goal].safe_hold_reason == reason
+            assert (await provider.lookup(goal))["phase"] == {
+                "lease_expired": "failed", "deadline": "timed_out", "epoch_revoked": "cancelled"
+            }[reason]
+
+    asyncio.run(run())
+
+
 def test_vla_policy_plan_only_and_hold_on_revoke_guard(tmp_path):
     called = False
 
