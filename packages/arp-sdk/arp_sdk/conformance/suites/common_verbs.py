@@ -1,9 +1,10 @@
 """CommonVerbsSuite — verifies the four common verbs (SPEC-VENDOR-NODE-V1 §8.1).
 
-Six assertions:
+Seven assertions:
   - get_capabilities.returns_required_fields
   - heartbeat.returns_deadline_ms
   - heartbeat.idempotent
+  - controller_exclusion.conflicting_principal_rejected
   - estop.returns_applied
   - estop.idempotent
   - release_control.noop_when_not_holder
@@ -97,10 +98,10 @@ class CommonVerbsSuite:
     def _check_controller_exclusion(self, transport, target) -> SuiteAssertion:
         """V2 §15.1-15.2: the motion slot is exclusive to one principal.
 
-        The first accepted motion command claims the slot; a conflicting
-        principal must receive CONTROLLER_BUSY rather than silently sharing
-        control of a moving robot. This was the only §23.2 check group with no
-        assertion behind it.
+        The first accepted motion command normally claims the slot. Explicit
+        lease fixtures expose control_session(principal) to open a session and
+        release it on context exit. Both the claim and the subsequent vendor
+        motion request must enforce exclusion in that mode.
 
         Skipped rather than failed when the node advertises no motion verb: a
         sensor-only robot is legitimately unable to demonstrate exclusion, and
@@ -108,6 +109,10 @@ class CommonVerbsSuite:
         """
         name = "controller_exclusion.conflicting_principal_rejected"
         verb = self._motion_verb(transport, target)
+        if callable(getattr(transport, "control_session", None)):
+            if not verb:
+                return SuiteAssertion(name, False, "explicit lease fixture advertised no motion verb")
+            return self._check_explicit_lease(transport, target, verb, name)
         if verb is None:
             return SuiteAssertion(name, True, "skipped: node advertises no motion verb")
 
@@ -132,6 +137,34 @@ class CommonVerbsSuite:
         # change the outcome of a later assertion.
         transport.send(_request(target, "robot.release_control", principal="conformance-a"))
         return SuiteAssertion(name, True)
+
+    def _check_explicit_lease(self, transport, target, verb, name) -> SuiteAssertion:
+        """A lease fixture supplies a session id, claim outcome and valid motion parameters."""
+        a, b = "conformance-a", "conformance-b"
+        with transport.control_session(a) as owner, transport.control_session(b) as contender:
+            if not owner.session_id or not contender.session_id or owner.session_id == contender.session_id:
+                return SuiteAssertion(name, False, "two distinct control sessions are required")
+            first = owner.claim()
+            if first.get("status") != "ok" or (first.get("value") or {}).get("claimed") is not True:
+                return SuiteAssertion(name, False, "the first session did not acquire control")
+            conflict = contender.claim()
+            if conflict.get("status") != "error" or (conflict.get("error") or {}).get("code") not in (
+                "LEASE_CONFLICT", "CONTROLLER_BUSY"
+            ):
+                return SuiteAssertion(name, False, "a competing claim must report a control conflict")
+
+            def invoke(session, principal):
+                request = _request(target, verb, principal=principal, params=owner.motion_params)
+                request["auth"]["cmd_token"] = session.session_id
+                return transport.send(request)
+
+            accepted = invoke(owner, a)
+            if not accepted.get("ok") or (accepted.get("data") or {}).get("applied") is not True:
+                return SuiteAssertion(name, False, "the claimed session could not enable motion")
+            rejected = invoke(contender, b)
+            if rejected.get("ok") is not False or rejected.get("code") != "CONTROLLER_BUSY":
+                return SuiteAssertion(name, False, "non-holder motion must return CONTROLLER_BUSY")
+            return SuiteAssertion(name, True)
 
     def _motion_verb(self, transport, target) -> str | None:
         """First advertised verb carrying a motion safety tier."""

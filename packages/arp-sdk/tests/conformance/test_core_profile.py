@@ -37,6 +37,18 @@ def test_core_profile_passes_against_fixture(transport):
     assert report.failed == 0, "\n".join(report.failures)
 
 
+def test_should_fail_explicit_lease_check_when_no_motion_is_advertised(transport):
+    # Given: a lease-capable fixture with a missing motion capability.
+    transport.control_session = lambda principal: pytest.fail("no motion was advertised")
+    transport.register_verb("robot.get_capabilities", lambda params, envelope: {"commands": []})
+    # When: the suite looks for a command to exercise with competing leases.
+    results = CommonVerbsSuite().run(transport, TARGET)
+    # Then: an absent motion check must not count as proof of exclusion.
+    exclusion, = [a for a in results if a.name == "controller_exclusion.conflicting_principal_rejected"]
+    assert not exclusion.passed
+    assert not exclusion.skipped
+
+
 def test_gate_actually_ran_assertions(transport):
     """A report of zero assertions must never read as success.
 
