@@ -428,6 +428,8 @@ Multi-component models for mobile manipulators (`base` < `arm` < `gripper` lock 
   - `ApiVersion`, `ComponentKind`, `MobileBaseLimits`, `JointLimit`, `Workspace`, `ArmLimits`, `GripperKind`, `UnitRange`, `GripperRange`, `GripperLimits`, `ComponentLimits`, `ComponentDefinition`, `OperationDefinitionV2` (with `v1_view()`), `DeviceDefinitionV2` (with `v1_view()`), `DiscoveryEntry`
 - **Motion, Results & Snapshots:**
   - `Motion` (with `Motion::component_kind(&self) -> ComponentKind`), `PlanSummary`, `MeasuredJoints`, `GripperOutcome`, `MeasuredGripper`, `TaskResult`, `TaskEvidenceV2`, `TaskSnapshotV2`, `DispatchIntentV2`, `DispatchRecordV2`, `LeaseRenewalV2`
+  - `VlaTier` selects edge or cloud inference for `Motion::VlaPolicy`. Its wire values are `edge` and `cloud`.
+  - `MeasuredVlaStop` records the final arm joint positions, source ID, sequence and sample time. `TaskResult::VlaPolicy` includes this sample in `measured` only when the motion executed.
 - **Multi-Resource Sessions & Stops:**
   - `ResourceClaim`, `SessionV2`, `SessionSnapshotV2`, `StopScope` (constructors `StopScope::robot()`, `StopScope::resource_only(resource)`; predicate `StopScope::is_robot(&self) -> bool`), `AdapterStopState`, `AdapterStop`, `ArmStopEvidence`, `GripperState`, `GripperStopEvidence`, `StopEvidenceV2`, `ResourceStop`, `ResourceStops` (with `ResourceStops::entries(&self)`), `StopSnapshotV2`
 - **Robot & Arm State:**
