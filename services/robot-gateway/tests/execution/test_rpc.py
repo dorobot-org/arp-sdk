@@ -202,6 +202,41 @@ def test_execution_asgi_mount_has_no_legacy_motion_route(store,clock):
     asyncio.run(run())
 
 
+def test_should_expire_disconnected_claim_when_ws_owns_supervision(store, clock):
+    from starlette.testclient import TestClient
+    from robot_gateway.execution.rpc import ExecutionRpc
+    from ws_adapter.app import build_execution_app
+    from .test_coordinator import make_service
+
+    # Given: a standalone WS authority with a simulated backend and no external poll loop.
+    c, provider = make_service(store, clock)
+    rpc = ExecutionRpc(c, StaticTokenVerifier({"good": Principal("alice")}))
+    clock.advance_ns(20_000_000)
+    app = build_execution_app(rpc, supervise_period_s=0.005)
+    with TestClient(app) as client:
+        assert ("revoke", 1) in provider.calls  # recovery before service
+        client.portal.call(clock.advance_ns, 20_000_000)
+        with client.websocket_connect("/execution/v1", headers={"Authorization": "Bearer good"}) as ws:
+            ws.send_bytes(request("rearm", dict(resource="base", expected_epoch=1, reason="startup")))
+            assert ws.receive_json()["outcome"]["status"] == "ok"
+            ws.send_bytes(request("open_session", dict(resource="base")))
+            session_id = ws.receive_json()["outcome"]["value"]["session_id"]
+            ws.send_bytes(request("claim", dict(resource="base", session_id=session_id)))
+            assert ws.receive_json()["outcome"]["value"]["claimed"]
+
+        # When: the logical lease expires after the client disconnects, with no further RPC.
+        async def wait_for_revoke():
+            assert c.sessions.resource("r1", "base").owner == session_id
+            clock.advance_ns(c.sessions.session_timeout_ns)
+            async with asyncio.timeout(2):
+                while ("revoke", 2) not in provider.calls:
+                    await asyncio.sleep(0.005)
+            assert c.sessions.resource("r1", "base").owner is None
+
+        # Then: the supervisor withdraws the claim and propagates a revoke.
+        client.portal.call(wait_for_revoke)
+
+
 def test_reserved_discovery_robot_rejected(store,clock):
     async def run():
         from robot_gateway.execution.rpc import ExecutionRpc

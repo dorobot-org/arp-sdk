@@ -65,7 +65,7 @@ def make_ws_endpoint(gateway, *, driving_idle_timeout_s: float = 10.0):
     return endpoint
 
 
-def make_execution_endpoint(rpc, schema='robot-exec/1'):
+def make_execution_endpoint(rpc, schema='robot-exec/1', *, ready=None):
     """New contract delegates authentication/semantics to the execution service.
 
     Disconnect ends this socket, not another caller's logical session; explicit
@@ -73,6 +73,9 @@ def make_execution_endpoint(rpc, schema='robot-exec/1'):
     """
     from robot_gateway.transports.ws import handle_message
     async def endpoint(websocket: WebSocket) -> None:
+        if ready is not None and not ready.is_set():
+            await websocket.close(code=1013)
+            return
         token=bearer_from_headers(websocket.scope.get('headers') or [])
         try:rpc.authenticate(token or '')
         except Exception:
@@ -82,6 +85,9 @@ def make_execution_endpoint(rpc, schema='robot-exec/1'):
             while True:
                 raw=await websocket.receive()
                 if raw['type']=='websocket.disconnect':break
+                if ready is not None and not ready.is_set():
+                    await websocket.close(code=1013)
+                    break
                 value=raw.get('text') if raw.get('text') is not None else raw.get('bytes')
                 await websocket.send_text((await handle_message(rpc,token,value,schema)).decode())
         except WebSocketDisconnect:pass

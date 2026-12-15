@@ -1,0 +1,94 @@
+"""Deployment ownership and fail-closed supervision for the execution routes."""
+
+import asyncio
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+from starlette.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from ws_adapter import build_app
+
+
+@pytest.fixture
+def rpc():
+    coordinator = SimpleNamespace(
+        recover=AsyncMock(), supervise=AsyncMock(), reconcile=AsyncMock(),
+        sessions=SimpleNamespace(invalidate=Mock()), poll=AsyncMock(), drain=AsyncMock(),
+    )
+    return SimpleNamespace(coordinator=coordinator, authenticate=Mock())
+
+
+@pytest.mark.parametrize("period", [0, -1, True, float("nan"), float("inf"), "1"])
+def test_should_reject_invalid_supervision_period(rpc, period):
+    with pytest.raises(ValueError, match="supervise_period_s"):
+        build_app(rpc=rpc, supervise_period_s=period)
+
+
+@pytest.mark.anyio
+async def test_should_leave_shared_authority_running_when_ws_unmounts(rpc):
+    # Given: a caller-owned RPC already supervised outside ASGI.
+    app = build_app(rpc=rpc)
+    # When: the adapter starts and stops.
+    async with app.router.lifespan_context(app):
+        await asyncio.sleep(0)
+    # Then: no second recovery, polling or authority withdrawal.
+    c = rpc.coordinator
+    for operation in [c.recover, c.supervise, c.reconcile, c.poll, c.drain, c.sessions.invalidate]:
+        operation.assert_not_called()
+
+
+@pytest.mark.anyio
+async def test_should_keep_supervising_when_reconciliation_blocks(rpc):
+    # Given: reconciliation stalls on a backend call.
+    c = rpc.coordinator
+    blocked, tick = asyncio.Event(), asyncio.Event()
+
+    async def reconcile():
+        blocked.set()
+        await asyncio.Event().wait()
+
+    c.reconcile.side_effect = reconcile
+    c.supervise.side_effect = tick.set
+    app = build_app(rpc=rpc, supervise_period_s=0.005)
+    # When: a second supervision cycle is due.
+    async with app.router.lifespan_context(app):
+        await asyncio.wait_for(blocked.wait(), 1)
+        tick.clear()
+        await asyncio.wait_for(tick.wait(), 1)
+    # Then: the lease loop progressed and teardown revoked authority exactly once.
+    c.recover.assert_awaited_once()
+    c.sessions.invalidate.assert_called_once_with("host_shutdown")
+    c.poll.assert_awaited_once()
+    c.drain.assert_awaited_once()
+
+
+@pytest.mark.anyio
+async def test_should_revoke_authority_when_supervision_fails(rpc):
+    # Given: a coordinator that fails on its first tick.
+    c = rpc.coordinator
+    c.supervise.side_effect = RuntimeError("supervision failed")
+    app = build_app(rpc=rpc, supervise_period_s=0.005)
+    # When: the failed loop terminates the ASGI lifecycle.
+    with pytest.raises(ExceptionGroup) as errors:
+        async with app.router.lifespan_context(app):
+            await asyncio.sleep(1)
+    # Then: failure surfaces only after revocation and cleanup.
+    assert str(errors.value.exceptions[0]) == "supervision failed"
+    c.sessions.invalidate.assert_called_once_with("host_shutdown")
+    c.poll.assert_awaited_once()
+    c.drain.assert_awaited_once()
+
+
+def test_should_refuse_socket_when_standalone_lifespan_is_disabled(rpc):
+    # Given: an ASGI server with lifespan disabled.
+    app = build_app(rpc=rpc, supervise_period_s=0.005)
+    client = TestClient(app)
+    # When: the transport receives a connection before recovery.
+    with pytest.raises(WebSocketDisconnect) as error:
+        with client.websocket_connect("/execution/v2"):
+            pass
+    # Then: no unsupervised RPC may run.
+    assert error.value.code == 1013
+    rpc.authenticate.assert_not_called()
