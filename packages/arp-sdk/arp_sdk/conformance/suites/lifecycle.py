@@ -26,11 +26,10 @@ real-time waits. Real deployment transports do not need these attributes.
 from __future__ import annotations
 
 import time
-import uuid
-from datetime import datetime, timezone
 from typing import Any
 
 from arp_sdk.conformance.runner import SuiteAssertion
+from .common_verbs import _heartbeat_sender
 
 
 class LifecycleSuite:
@@ -97,9 +96,7 @@ class LifecycleSuite:
         return SuiteAssertion("lifecycle.watchdog_arms_on_first_heartbeat", True)
 
     def _check_deadman_timeout_triggers_safe_stop(self, transport, target) -> SuiteAssertion:
-        # 1. Send a heartbeat (arms the watchdog)
-        transport.send(_request(target, "robot.heartbeat"))
-        # 2. Trigger the simulated timeout
+        # The controller must still own the lease when the watchdog fires.
         simulate = getattr(transport, "simulate_deadman_timeout", None)
         if not callable(simulate):
             return SuiteAssertion(
@@ -107,8 +104,13 @@ class LifecycleSuite:
                 False,
                 "transport fixture missing simulate_deadman_timeout hook",
             )
-        simulate()
-        # 3. Verify safety_event stream now contains deadman_timeout. Spec §11
+        with _heartbeat_sender(transport, target) as beat:
+            if not beat().get("ok"):
+                return SuiteAssertion(
+                    "lifecycle.deadman_timeout_triggers_safe_stop", False, "heartbeat was refused"
+                )
+            simulate()
+        # Verify safety_event stream now contains deadman_timeout. Spec §11
         # wraps safety events as a §7.3 stream envelope; the event name lives
         # at payload.event, not the top level.
         events = list(transport.subscribe("robot.safety_event"))
@@ -176,16 +178,3 @@ def _await_stream(transport, stream: str, predicate, timeout_s: float = 8.0) -> 
         if matching or time.monotonic() >= deadline:
             return matching
         time.sleep(0.05)
-
-
-def _request(target: str, verb: str) -> dict[str, Any]:
-    return {
-        "envelope_version": "1.0",
-        "spec_version": "1.0.0",
-        "verb": verb,
-        "target": target,
-        "request_id": str(uuid.uuid4()),
-        "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z"),
-        "auth": {},
-        "params": {},
-    }

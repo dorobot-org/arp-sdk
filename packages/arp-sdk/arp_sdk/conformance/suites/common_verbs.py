@@ -13,6 +13,7 @@ Seven assertions:
 from __future__ import annotations
 
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
 
@@ -22,14 +23,40 @@ from arp_sdk.conformance.runner import SuiteAssertion
 _REQUIRED_CAPABILITIES_FIELDS = ("spec_version", "robot_id", "vendor", "model", "node_version", "commands")
 
 
+@contextmanager
+def _heartbeat_sender(transport, target, *, explicit=True):
+    """Keep the same claimed session for all beats of one test, including timeout simulation."""
+    control_session = getattr(transport, "control_session", None)
+    if not explicit or not callable(control_session):
+        yield lambda: transport.send(_request(target, "robot.heartbeat"))
+        return
+
+    principal = "conformance-a"
+    with control_session(principal) as owner:
+        claim = owner.claim()
+        if not owner.session_id or claim.get("status") != "ok" or (claim.get("value") or {}).get("claimed") is not True:
+            yield lambda: {"ok": False, "code": "CLAIM_FAILED"}
+            return
+
+        def send():
+            request = _request(target, "robot.heartbeat", principal=principal)
+            request["auth"]["cmd_token"] = owner.session_id
+            return transport.send(request)
+
+        yield send
+
+
 class CommonVerbsSuite:
     name = "common_verbs"
 
     def run(self, transport: Any, target: str) -> list[SuiteAssertion]:
-        return [
-            self._check_get_capabilities(transport, target),
-            self._check_heartbeat_returns_deadline(transport, target),
-            self._check_heartbeat_idempotent(transport, target),
+        results = [self._check_get_capabilities(transport, target)]
+        # Sensor-only transports have no motion lease to acquire.
+        explicit = callable(getattr(transport, "control_session", None)) and bool(self._motion_verb(transport, target))
+        with _heartbeat_sender(transport, target, explicit=explicit) as beat:
+            results.append(self._check_heartbeat_returns_deadline(beat))
+            results.append(self._check_heartbeat_idempotent(beat))
+        return results + [
             # Controller exclusion runs BEFORE the e-stop assertions. V2 §10.3
             # makes e-stop terminal until an explicit vendor re-arm, so a node
             # that genuinely holds state refuses motion afterwards with
@@ -61,8 +88,8 @@ class CommonVerbsSuite:
             )
         return SuiteAssertion("get_capabilities.returns_required_fields", True)
 
-    def _check_heartbeat_returns_deadline(self, transport, target) -> SuiteAssertion:
-        response = transport.send(_request(target, "robot.heartbeat"))
+    def _check_heartbeat_returns_deadline(self, beat) -> SuiteAssertion:
+        response = beat()
         if not response.get("ok"):
             return SuiteAssertion(
                 "heartbeat.returns_deadline_ms",
@@ -84,9 +111,9 @@ class CommonVerbsSuite:
             )
         return SuiteAssertion("heartbeat.returns_deadline_ms", True)
 
-    def _check_heartbeat_idempotent(self, transport, target) -> SuiteAssertion:
-        first = transport.send(_request(target, "robot.heartbeat"))
-        second = transport.send(_request(target, "robot.heartbeat"))
+    def _check_heartbeat_idempotent(self, beat) -> SuiteAssertion:
+        first = beat()
+        second = beat()
         if not (first.get("ok") and second.get("ok")):
             return SuiteAssertion(
                 "heartbeat.idempotent",
