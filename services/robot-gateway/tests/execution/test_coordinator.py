@@ -549,3 +549,285 @@ def test_supervise_renews_while_reconcile_waits_on_a_slow_backend_lookup(store,c
         release.set();await reconcile
         assert ("lookup",goal) in p.calls and len(p.renewals)==2
     asyncio.run(run())
+
+
+def test_drain_does_not_livelock_when_worker_completes_before_done_callback(tmp_path,motion):
+    # TDPI F-08 diagnostic: _start_dispatch removes finished workers in a done_callback
+    # scheduled on the next loop turn. If drain() runs in the same turn right after a
+    # worker completes (before its done_callback executes), `while self._workers:
+    # await asyncio.gather(*list(self._workers.values()))` awaits an already-done
+    # GatheringFuture without yielding to the event loop, starving the done_callback.
+    # Run in a bounded subprocess so a livelock regression fails promptly across all
+    # platforms/threads without mutating process-global SIGALRM state, and trigger at
+    # _dispatch's post-_io update_task step so the race window is hit on Python 3.11+.
+    import json,os,subprocess,sys
+    from pathlib import Path
+
+    path=tmp_path/"drain_livelock.sqlite"
+    script=r'''
+import asyncio,json,sys
+from open_robot_sdk.testing import FakeClock
+from robot_gateway.execution.store import TaskStore
+from tests.execution.test_coordinator import auth,make_service,submit
+
+clock=FakeClock(boot_id="test-boot")
+with TaskStore(sys.argv[1],clock=clock,namespace_ttl_ns=2_000_000_000,history_ttl_ns=4_000_000_000,max_tasks=100) as store:
+    motion=json.loads(sys.argv[2])
+
+    async def run():
+        c,p=make_service(store,clock)
+        clock.advance_ns(20_000_000)
+        await c.rearm(auth(),"r1","base",1,"test startup")
+        s=c.sessions.claim(auth(),c.sessions.open(auth(),"r1","base")["session_id"])
+        loop=asyncio.get_running_loop()
+        control_ready=loop.create_future()
+        hit_precondition=False
+        drained_tid=None
+
+        async def control_loop():
+            nonlocal hit_precondition,drained_tid
+            await control_ready
+            # Verify the exact race window was hit: worker is done() yet still in _workers
+            # because its done_callback has not run yet.
+            assert c._workers and all(w.done() for w in c._workers.values())
+            hit_precondition=True
+            drained_tid=next(iter(c._workers))
+            await c.drain()
+            assert not c._workers
+            # Negative guard: if a replacement worker for the same task_id is registered
+            # before the old worker's delayed done_callback fires, the stale callback must
+            # not evict the replacement.
+            replacement=loop.create_future()
+            c._workers[drained_tid]=replacement
+            await asyncio.sleep(0)  # allow old worker's done_callback to execute
+            assert c._workers.get(drained_tid) is replacement
+            c._workers.pop(drained_tid,None)
+
+        orig_update_task=store.update_task
+        def hooked_update_task(task_id,**changes):
+            result=orig_update_task(task_id,**changes)
+            if changes.get("phase")=="running" and not control_ready.done():
+                control_ready.set_result(None)
+            return result
+        store.update_task=hooked_update_task
+
+        ctrl_task=asyncio.create_task(control_loop())
+        await submit(c,s,motion)
+        await ctrl_task
+        assert hit_precondition and drained_tid is not None
+        assert not c._workers
+        assert p.executions==1
+
+    asyncio.run(run())
+'''
+    env=dict(os.environ,PYTHONPATH=os.pathsep.join(filter(None,[str(Path(__file__).resolve().parents[2]),os.environ.get("PYTHONPATH")])))
+    result=subprocess.run([sys.executable,"-c",script,str(path),json.dumps(motion)],env=env,timeout=10,capture_output=True,text=True)
+    assert result.returncode==0,result.stderr or result.stdout
+
+
+def test_drain_cleans_up_failed_worker_on_exception(store,clock):
+    async def run():
+        c,_,_=await setup(store,clock)
+        async def boom():
+            raise RuntimeError("boom")
+        task=asyncio.create_task(boom())
+        c._workers["t-err"]=task
+        task.add_done_callback(lambda t:c._workers.pop("t-err",None) if c._workers.get("t-err") is t else None)
+        with pytest.raises(RuntimeError,match="boom"):
+            await c.drain()
+        assert "t-err" not in c._workers
+        # Re-entering drain() in the same turn must not re-raise or livelock.
+        await c.drain()
+    asyncio.run(run())
+
+
+def test_drain_cleans_up_already_failed_worker_before_done_callback(store,clock):
+    async def run():
+        c,_,_=await setup(store,clock)
+        loop=asyncio.get_running_loop()
+        ready=loop.create_future()
+        hit_precondition=False
+
+        async def boom(_task_id):
+            ready.set_result(None)
+            raise RuntimeError("boom")
+
+        async def control():
+            nonlocal hit_precondition
+            await ready
+            # Precondition: task has already failed (done() == True) while its
+            # done_callback is still queued, so drain()'s finally block must pop it.
+            assert "t-err" in c._workers and c._workers["t-err"].done()
+            hit_precondition=True
+            with pytest.raises(RuntimeError,match="boom"):
+                await c.drain()
+            assert "t-err" not in c._workers
+            # Negative guard: delayed _start_dispatch done_callback from the failed
+            # worker must not evict a replacement worker registered under the same task_id.
+            replacement=loop.create_future()
+            c._workers["t-err"]=replacement
+            await asyncio.sleep(0)
+            assert c._workers.get("t-err") is replacement
+            c._workers.pop("t-err",None)
+            await c.drain()
+
+        c._dispatch=boom
+        ctrl=asyncio.create_task(control())
+        c._start_dispatch("t-err")
+        await ctrl
+        assert hit_precondition
+        assert not c._workers
+    asyncio.run(run())
+
+
+def test_drain_waits_for_sibling_workers_when_one_fails(store,clock):
+    async def run():
+        c,_,_=await setup(store,clock)
+        release_sibling=asyncio.Event()
+        sibling_finished=False
+
+        async def dispatch(task_id):
+            nonlocal sibling_finished
+            if task_id=="t-err":
+                raise RuntimeError("boom")
+            await release_sibling.wait()
+            sibling_finished=True
+
+        async def unblocker():
+            await asyncio.sleep(0)
+            await asyncio.sleep(0)
+            release_sibling.set()
+
+        c._dispatch=dispatch
+        c._start_dispatch("t-err")
+        c._start_dispatch("t-ok")
+        unblock=asyncio.create_task(unblocker())
+
+        with pytest.raises(RuntimeError,match="boom"):
+            await c.drain()
+        assert sibling_finished
+        assert not c._workers
+        await unblock
+    asyncio.run(run())
+
+
+def test_drain_preserves_and_drains_replacement_worker_registered_mid_drain(store,clock):
+    async def run():
+        c,_,_=await setup(store,clock)
+        release_old=asyncio.Event()
+        release_new=asyncio.Event()
+        new_finished=False
+        calls=0
+
+        async def dispatch(_task_id):
+            nonlocal calls,new_finished
+            calls+=1
+            if calls==1:
+                await release_old.wait()
+                # Register a replacement worker under the same task_id while drain()
+                # is still awaiting the first worker's batch.
+                c._start_dispatch("t-rep")
+                return
+            await release_new.wait()
+            new_finished=True
+
+        c._dispatch=dispatch
+        c._start_dispatch("t-rep")
+        first_worker=c._workers["t-rep"]
+        draining=asyncio.create_task(c.drain())
+        await asyncio.sleep(0)
+        release_old.set()
+        await first_worker
+        # Yield enough turns for gather's callback and drain()'s finally block to run
+        # before releasing the replacement worker.
+        for _ in range(3):
+            await asyncio.sleep(0)
+        # drain()'s finally for the finished first worker must not pop the replacement.
+        assert "t-rep" in c._workers and not c._workers["t-rep"].done()
+        assert not draining.done()
+        release_new.set()
+        await draining
+        assert new_finished
+        assert not c._workers
+    asyncio.run(run())
+
+
+def test_drain_handles_cancelled_worker_and_prioritizes_base_exception(store,clock):
+    async def run():
+        c,_,_=await setup(store,clock)
+        started=asyncio.Event()
+        release_sibling=asyncio.Event()
+        sibling_finished=False
+
+        async def dispatch(task_id):
+            nonlocal sibling_finished
+            if task_id=="t-err":
+                raise RuntimeError("ordinary error")
+            if task_id=="t-cancel":
+                started.set()
+                await asyncio.Event().wait()
+            await release_sibling.wait()
+            sibling_finished=True
+
+        async def driver():
+            await started.wait()
+            c._workers["t-cancel"].cancel()
+            await asyncio.sleep(0)
+            release_sibling.set()
+
+        c._dispatch=dispatch
+        c._start_dispatch("t-err")
+        c._start_dispatch("t-cancel")
+        c._start_dispatch("t-ok")
+        drv=asyncio.create_task(driver())
+
+        # Non-Exception BaseException (CancelledError) must not be masked by an earlier
+        # ordinary Exception, and the pending sibling must still finish draining.
+        with pytest.raises(asyncio.CancelledError):
+            await c.drain()
+        assert sibling_finished
+        assert not c._workers
+        await drv
+    asyncio.run(run())
+
+
+def test_drain_cancellation_propagates_and_keeps_unfinished_workers_tracked(store,clock):
+    async def run():
+        c,_,_=await setup(store,clock)
+        entered=asyncio.Event()
+        release_later=asyncio.Event()
+        later_finished=False
+
+        async def dispatch(task_id):
+            nonlocal later_finished
+            if task_id=="t-slow":
+                entered.set()
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    c._start_dispatch("t-later")
+                    raise
+            await release_later.wait()
+            later_finished=True
+
+        c._dispatch=dispatch
+        c._start_dispatch("t-slow")
+        await entered.wait()
+        done_fut=asyncio.get_running_loop().create_future()
+        done_fut.set_result(None)
+        c._workers["t-done"]=done_fut
+
+        draining=asyncio.create_task(c.drain())
+        await asyncio.sleep(0)
+        draining.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await draining
+        assert "t-done" not in c._workers
+        assert "t-slow" not in c._workers
+        assert "t-later" in c._workers and not c._workers["t-later"].done()
+
+        release_later.set()
+        await c.drain()
+        assert later_finished
+        assert not c._workers
+    asyncio.run(run())
