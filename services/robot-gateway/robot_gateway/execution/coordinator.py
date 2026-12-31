@@ -402,7 +402,7 @@ class ExecutionCoordinator:
     def _start_dispatch(self,task_id:str)->None:
         worker=asyncio.create_task(self._dispatch(task_id),name="dispatch-"+task_id)
         self._workers[task_id]=worker
-        worker.add_done_callback(lambda task,tid=task_id:self._workers.pop(tid,None))
+        worker.add_done_callback(lambda task,tid=task_id:self._workers.pop(tid,None) if self._workers.get(tid) is task else None)
 
     def backend_binding(self,auth,robot_id:str,resource:str)->dict:
         """The arm-exec/2 instance behind an arm or gripper resource, for a caller with ``read``: the
@@ -678,8 +678,22 @@ class ExecutionCoordinator:
                                 self.sessions.queue_revoke(target,"renewal_failed")
 
     async def drain(self)->None:
+        failure:BaseException|None=None
         while self._workers:
-            await asyncio.gather(*list(self._workers.values()))
+            workers=list(self._workers.items())
+            try:
+                results=await asyncio.gather(*(worker for _,worker in workers),return_exceptions=True)
+            finally:
+                for tid,worker in workers:
+                    if worker.done() and self._workers.get(tid) is worker:
+                        self._workers.pop(tid,None)
+            for result in results:
+                if isinstance(result,BaseException) and (
+                    failure is None or (isinstance(failure,Exception) and not isinstance(result,Exception))
+                ):
+                    failure=result
+        if failure is not None:
+            raise failure
 
     def get_task(self,auth,handle:dict)->dict:
         auth=self.sessions._auth(auth)
