@@ -285,6 +285,73 @@ def test_chunk_buffer_braking_envelope_no_overshoot_and_timeout_safe_hold():
     assert buf.telemetry.safe_hold_count == 1
 
 
+def _clocked_policy(monkeypatch, hz, *, done_at=None, timeout_ms=2000, second_query_ms=0):
+    clock = FakeClock(boot_id="rate-test", now_ns=0)
+    samples = []
+    queries = []
+
+    async def chunk(payload):
+        queries.append(clock.monotonic_ns())
+        if len(queries) == 2:
+            clock.advance_ns(second_query_ms * MS)
+        return {"control_epoch": 1, "frame_seq": payload["frame_seq"], "positions": [[2.5] * 6] * 50,
+                "done": payload["frame_seq"] == done_at}
+
+    provider = VlaPolicyProvider(
+        robot_id="b601", clock=clock, joint_names=JOINTS, stop_evidence=STOP_EVIDENCE,
+        execution=EXECUTION, chunk_client=chunk, control_hz=hz,
+    )
+    buf = VlaChunkBuffer(JOINTS, provider.q, control_epoch=1, cloud_timeout_ms=timeout_ms, handover_duration_s=0)
+    provider._tasks["goal"] = {"phase": "ACTIVE"}
+    provider._leases["goal"] = 2 * S
+    record = {"motion": _vla_motion(query_hz=20, cloud_timeout_ms=timeout_ms),
+              "control_epoch": 1, "hard_deadline_ns": S}
+    step = buf.step
+
+    def track(now_ns, dt_s):
+        q = step(now_ns, dt_s)
+        samples.append((now_ns, q[0]))
+        return q
+
+    async def advance(delay):
+        clock.advance_ns(round(delay * S))
+
+    monkeypatch.setattr(buf, "step", track)
+    monkeypatch.setattr(asyncio, "sleep", advance)
+    asyncio.run(provider._run_policy_loop("goal", record, buf))
+    return provider, queries, samples
+
+
+@pytest.mark.parametrize("hz", [10, 50, 200])
+def test_policy_polls_do_not_advance_the_limiter_early(hz, monkeypatch):
+    provider, queries, samples = _clocked_policy(monkeypatch, hz)
+    assert provider._tasks["goal"]["reason"] == "deadline"
+    assert queries == list(range(0, S, 50 * MS))
+    assert [t for t, _ in samples] == list(range(0, S, S // hz))
+    for (t0, q0), (t1, q1) in zip(samples, samples[1:]):
+        assert abs(q1 - q0) <= provider.max_vel_rad_s * (t1 - t0) / S + 1e-12
+
+
+def test_late_chunk_does_not_trigger_a_catch_up_step(monkeypatch):
+    _, _, samples = _clocked_policy(monkeypatch, 50, second_query_ms=29)
+    # The 50 ms query returns at 79 ms. The next step after that is not at 80 ms.
+    assert [t for t, _ in samples[:5]] == [0, 20 * MS, 40 * MS, 79 * MS, 99 * MS]
+
+
+def test_final_chunk_waits_for_control_tick_without_requery(monkeypatch):
+    provider, queries, samples = _clocked_policy(monkeypatch, 10, done_at=2)
+    assert provider._tasks["goal"]["phase"] == "SUCCEEDED"
+    assert queries == [0, 50 * MS]
+    assert [t for t, _ in samples] == [0, 100 * MS]
+
+
+def test_chunk_timeout_is_polled_between_control_ticks(monkeypatch):
+    provider, queries, samples = _clocked_policy(monkeypatch, 10, timeout_ms=30)
+    assert provider._tasks["goal"]["reason"] == "cloud_chunk_timeout"
+    assert 30 * MS < provider.clock.monotonic_ns() < 50 * MS
+    assert queries == [0] and len(samples) == 1
+
+
 # ---- ExecutionCoordinator + ExecutionRpc end-to-end tests --------------------------------------------------
 
 
