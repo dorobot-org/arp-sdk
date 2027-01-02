@@ -190,11 +190,15 @@ class VlaChunkBuffer:
         self.telemetry.max_joint_step_rad = max(self.telemetry.max_joint_step_rad, max_step)
         return out
 
+    def check_timeout(self, now_ns: int) -> None:
+        """Poll for stale chunks without advancing the control state."""
+        if not self.safe_hold and self._last_chunk_ns is not None:
+            if int(now_ns) - self._last_chunk_ns > self.cloud_timeout_ns:
+                self.trigger_safe_hold("cloud_chunk_timeout")
+
     def step(self, now_ns: int, dt_s: float) -> list[float]:
         """Compute one rate-limited edge control setpoint at `now_ns`."""
-        if not self.safe_hold:
-            if self._last_chunk_ns is not None and (int(now_ns) - self._last_chunk_ns) > self.cloud_timeout_ns:
-                self.trigger_safe_hold("cloud_chunk_timeout")
+        self.check_timeout(now_ns)
         if self.safe_hold or self._chunk is None:
             target = self._hold_q if self._hold_q is not None else self.q
             return self._rate_limit(target, dt_s)
@@ -464,12 +468,14 @@ class VlaPolicyProvider:
         query_hz = float(motion.get("query_hz") or 2.0)
         query_period_ns = int(1e9 / max(0.2, min(30.0, query_hz)))
         dt_s = 1.0 / self.control_hz
+        control_period_ns = math.ceil(1e9 / self.control_hz)
         hard_deadline_ns = int(record["hard_deadline_ns"])
         cloud_timeout_s = max(0.01, float(motion["cloud_timeout_ms"]) * 1e-3)
 
         frame_seq = 0
         last_query_ns = -query_period_ns
         start_ns = self.clock.monotonic_ns()
+        next_step_ns = start_ns
         task_rec = self._tasks[goal]
 
         def may_apply(now_ns: int) -> bool:
@@ -494,7 +500,7 @@ class VlaPolicyProvider:
                 if not may_apply(now_ns):
                     break
 
-                if now_ns - last_query_ns >= query_period_ns:
+                if not buf.policy_done and now_ns - last_query_ns >= query_period_ns:
                     last_query_ns = now_ns
                     frame_seq += 1
                     payload = {
@@ -527,16 +533,23 @@ class VlaPolicyProvider:
                 step_now_ns = self.clock.monotonic_ns()
                 if not may_apply(step_now_ns):
                     break
-                self.q = buf.step(step_now_ns, dt_s)
+                # A watchdog poll is not a control tick. Schedule from the actual
+                # step so a delayed response cannot cause a burst of catch-up steps.
+                step_due = step_now_ns >= next_step_ns
+                if step_due:
+                    self.q = buf.step(step_now_ns, dt_s)
+                    next_step_ns = step_now_ns + control_period_ns
+                else:
+                    buf.check_timeout(step_now_ns)
                 if buf.safe_hold:
                     task_rec["phase"] = "ABORTED"
                     task_rec["reason"] = buf.safe_hold_reason or "safe_hold"
                     break
-                if buf.policy_done:
+                if step_due and buf.policy_done:
                     task_rec["phase"] = "SUCCEEDED"
                     task_rec["measured"] = self._stamp_positions(min(self.clock.monotonic_ns(), hard_deadline_ns))
                     break
-                await asyncio.sleep(min(dt_s, 0.005))
+                await asyncio.sleep(min((next_step_ns - step_now_ns) * 1e-9, 0.005))
         except asyncio.CancelledError:
             buf.trigger_safe_hold("cancelled")
             if task_rec["phase"] == "ACTIVE":
